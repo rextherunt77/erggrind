@@ -27,14 +27,14 @@ th:nth-child(2),td:nth-child(2){text-align:left;white-space:nowrap}td i{display:
 #live.on{display:flex}
 #lvTop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-weight:600}#lvTop b{color:var(--txt);font-size:clamp(15px,2.2vw,28px)}#lvClk{font-size:clamp(28px,5vw,72px);font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
 #lvBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
-#lvMe .main{font-size:min(23vw,20vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#lvMe .ml{text-align:center;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:700}#lvMe .main.rest{color:var(--acc2)}#lvMe .main.ok{color:var(--ok)}
+#lvMe .main{font-size:min(23vw,20vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#lvMe .main{padding-bottom:.1em}#lvMe .ml{text-align:center;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:700}#lvMe .main.rest{color:var(--acc2)}#lvMe .main.ok{color:var(--ok)}
 #lvMe .tile{background:#1b2027}#lvMe .tile b{font-size:min(8.4vw,6vh)}#lvMe .tiles{margin-top:8px}
 #lvBd .br{background:#1b2027}
 #lvCd{position:absolute;inset:0;background:#0b0d10ee;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:1;pointer-events:none}#lvCd.on{display:flex}#lvCd b{font-size:min(55vw,55vh);line-height:1;color:var(--warn);font-variant-numeric:tabular-nums}#lvCd.go b{color:var(--ok)}#lvCd span{font-size:clamp(18px,4vw,40px);color:var(--mut)}
 #lvBtn{display:flex;gap:8px;z-index:2}#lvBtn button{flex:1}
 button.stop.armed{background:#b3261e;color:#fff}
 @media (min-width:760px){#live.noerg .br{padding:5px 10px}#live.noerg .sb{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
- #live:not(.noerg) #lvBody{flex-direction:row}#live:not(.noerg) #lvBody>div{flex:1;min-width:0}#lvMe .main{font-size:min(12vw,34vh)}#lvMe .tile b{font-size:min(4vw,9vh)}}
+ #live:not(.noerg) #lvBody{flex-direction:row}#live:not(.noerg) #lvBody>div{flex:1;min-width:0}#lvMe .main{font-size:min(12vw,34vh)}#lvMe .tile b,#lvMe .t4 .tile b{font-size:min(2.9vw,8vh)}}
 
 /* app switcher, as in WODGrind */
 #appMenu{position:fixed;top:calc(52px + env(safe-area-inset-top));right:12px;z-index:25;background:#1b2027;border:1px solid var(--line);border-radius:14px;padding:6px;display:none;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -60,5 +60,9 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #stSub{display:flex;justify-content:space-between;gap:.15em 1em;font-size:1.45em;color:#d5dbe3}#stSub b{color:#fff}
 #pile{flex:1;min-height:0;width:100%;border:.25em solid #ffffff59;border-top-color:transparent;border-radius:.6em .6em 2em 2em;margin-top:.4em}
 #stLink{font-size:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
-#stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3}
+#stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3;white-space:nowrap}
 @media (orientation:portrait){body.stream #stream{font-size:min(2.35vw,1.25vh)}#stBox{left:1em;right:1em;top:auto;width:auto;bottom:1em;height:56%}#stWho{left:1em;top:1em;bottom:auto}}
+#chTest{position:fixed;inset:0;z-index:50;background:#0b0d10;display:flex;flex-direction:column}#chTest iframe{flex:1;border:0;width:100%}#chTest button{margin:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#stTest{display:none;position:absolute;left:1.2em;top:1.2em;background:#ff8c00;color:#14171c;font-weight:800;border-radius:.5em;padding:.25em .7em;font-size:1.5em}body.test #stTest{display:block}
+.tiles.t4{grid-template-columns:repeat(4,1fr);gap:6px}.t4 .tile{padding:8px 2px}.t4 .tile b{font-size:clamp(16px,5.1vw,24px)}#lvMe .t4 .tile b{font-size:min(6vw,5vh)}
+@media (orientation:portrait){#stTest{top:auto;bottom:39em}}

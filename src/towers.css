@@ -8,3 +8,4 @@
 #towRow .new{animation:drop .5s ease-in}@keyframes drop{from{transform:translateY(-120px);opacity:0}}@keyframes towin{from{opacity:0}}
 @media (orientation:portrait){#stTow{left:1em;right:1em;top:1em;bottom:calc(56% + 2em)}}
 @media (prefers-reduced-motion:reduce){#towRow .new,#stTow{animation:none}}
+body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.test #stTow{top:1em;bottom:calc(56% + 5em)}#stTest{bottom:calc(56% + 1em)!important}}

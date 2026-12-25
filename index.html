@@ -94,14 +94,14 @@ th:nth-child(2),td:nth-child(2){text-align:left;white-space:nowrap}td i{display:
 #live.on{display:flex}
 #lvTop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-weight:600}#lvTop b{color:var(--txt);font-size:clamp(15px,2.2vw,28px)}#lvClk{font-size:clamp(28px,5vw,72px);font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
 #lvBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
-#lvMe .main{font-size:min(23vw,20vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#lvMe .ml{text-align:center;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:700}#lvMe .main.rest{color:var(--acc2)}#lvMe .main.ok{color:var(--ok)}
+#lvMe .main{font-size:min(23vw,20vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#lvMe .main{padding-bottom:.1em}#lvMe .ml{text-align:center;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:700}#lvMe .main.rest{color:var(--acc2)}#lvMe .main.ok{color:var(--ok)}
 #lvMe .tile{background:#1b2027}#lvMe .tile b{font-size:min(8.4vw,6vh)}#lvMe .tiles{margin-top:8px}
 #lvBd .br{background:#1b2027}
 #lvCd{position:absolute;inset:0;background:#0b0d10ee;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:1;pointer-events:none}#lvCd.on{display:flex}#lvCd b{font-size:min(55vw,55vh);line-height:1;color:var(--warn);font-variant-numeric:tabular-nums}#lvCd.go b{color:var(--ok)}#lvCd span{font-size:clamp(18px,4vw,40px);color:var(--mut)}
 #lvBtn{display:flex;gap:8px;z-index:2}#lvBtn button{flex:1}
 button.stop.armed{background:#b3261e;color:#fff}
 @media (min-width:760px){#live.noerg .br{padding:5px 10px}#live.noerg .sb{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
- #live:not(.noerg) #lvBody{flex-direction:row}#live:not(.noerg) #lvBody>div{flex:1;min-width:0}#lvMe .main{font-size:min(12vw,34vh)}#lvMe .tile b{font-size:min(4vw,9vh)}}
+ #live:not(.noerg) #lvBody{flex-direction:row}#live:not(.noerg) #lvBody>div{flex:1;min-width:0}#lvMe .main{font-size:min(12vw,34vh)}#lvMe .tile b,#lvMe .t4 .tile b{font-size:min(2.9vw,8vh)}}
 
 /* app switcher, as in WODGrind */
 #appMenu{position:fixed;top:calc(52px + env(safe-area-inset-top));right:12px;z-index:25;background:#1b2027;border:1px solid var(--line);border-radius:14px;padding:6px;display:none;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -127,8 +127,12 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #stSub{display:flex;justify-content:space-between;gap:.15em 1em;font-size:1.45em;color:#d5dbe3}#stSub b{color:#fff}
 #pile{flex:1;min-height:0;width:100%;border:.25em solid #ffffff59;border-top-color:transparent;border-radius:.6em .6em 2em 2em;margin-top:.4em}
 #stLink{font-size:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
-#stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3}
+#stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3;white-space:nowrap}
 @media (orientation:portrait){body.stream #stream{font-size:min(2.35vw,1.25vh)}#stBox{left:1em;right:1em;top:auto;width:auto;bottom:1em;height:56%}#stWho{left:1em;top:1em;bottom:auto}}
+#chTest{position:fixed;inset:0;z-index:50;background:#0b0d10;display:flex;flex-direction:column}#chTest iframe{flex:1;border:0;width:100%}#chTest button{margin:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#stTest{display:none;position:absolute;left:1.2em;top:1.2em;background:#ff8c00;color:#14171c;font-weight:800;border-radius:.5em;padding:.25em .7em;font-size:1.5em}body.test #stTest{display:block}
+.tiles.t4{grid-template-columns:repeat(4,1fr);gap:6px}.t4 .tile{padding:8px 2px}.t4 .tile b{font-size:clamp(16px,5.1vw,24px)}#lvMe .t4 .tile b{font-size:min(6vw,5vh)}
+@media (orientation:portrait){#stTest{top:auto;bottom:39em}}
 /* the live screen's looks: the rider's colour view and the race lanes */
 #live{container-type:size}
 #lvMe{visibility:visible;position:absolute;inset:0;background:#1b2027;transition:background-color .5s;overflow:hidden}
@@ -171,6 +175,7 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #towRow .new{animation:drop .5s ease-in}@keyframes drop{from{transform:translateY(-120px);opacity:0}}@keyframes towin{from{opacity:0}}
 @media (orientation:portrait){#stTow{left:1em;right:1em;top:1em;bottom:calc(56% + 2em)}}
 @media (prefers-reduced-motion:reduce){#towRow .new,#stTow{animation:none}}
+body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.test #stTow{top:1em;bottom:calc(56% + 5em)}#stTest{bottom:calc(56% + 1em)!important}}
 </style></head>
 <body>
 <header><h1><img src="icons/erggrind-icon.svg" width="26" height="26" alt="" style="margin-right:7px"><span class="wm">ERG<b>GRIND</b></span>&nbsp;<small id="ver" style="color:var(--mut);font-weight:500;letter-spacing:0"></small></h1><div class="pill"><button id="runPill" style="display:none"></button><button id="wodBadge"></button>
@@ -195,7 +200,7 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 <section class="pane" data-t="wod"><div class="card" id="wodCard"></div><div class="card" id="charCard"></div></section>
 <section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="effCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
 <div id="live"><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvClose"></button><button id="lvEnd" class="stop"></button></div></div>
-<div id="stream" class="wait"><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
+<div id="stream" class="wait"><div id="stTest"></div><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
 <div id="dlg"><div class="dbox"><p id="dlgT"></p><input type="text" id="dlgI" maxlength="20" style="width:100%;margin-bottom:12px"><div class="dl2"><button id="dlgNo"></button><button class="p" id="dlgOk">OK</button></div></div></div>
 <nav id="tabbar">
   <button data-t="erg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="tb_erg"></span></button>
@@ -327,7 +332,7 @@ const PM5 = (() => {
     if (id === 0x31 && n >= 20) return { id, t: u24(1) / 100, d: u24(4) / 10, type: u8(7), ivType: u8(8), ws: u8(9), rowing: u8(10), stroke: u8(11), dur: u24(15), durType: u8(18), df: u8(19) };
     if (id === 0x32 && n >= 17) { const h = u8(7); return { id, speed: u16(4) / 1000, rate: u8(6), hr: h && h < 255 ? h : 0, pace500: u16(8) / 100, rest: u24(14) / 100, avgW: n >= 19 ? u16(17) : 0, mt: n >= 20 ? u8(19) : null }; }
     if (id === 0x33 && n >= 19) return { id, iv: u8(4), cal: u16(5) };
-    if (id === 0x36 && n >= 10) return { id, watts: u16(4), strokes: u16(8) };
+    if (id === 0x36 && n >= 10) return { id, watts: u16(4), calh: u16(6), strokes: u16(8) };
     if (id === 0x37 && n >= 19) return { id, st: u24(7) / 10, sd: u24(10), no: u8(18) };
     if (id === 0x39 && n >= 19) return { id, t: u24(5) / 100, d: u24(8) / 10, rate: u8(11), hr: u8(13) && u8(13) < 255 ? u8(13) : 0, df: u8(16), type: u8(18) };
     if (id === 0x3A && n >= 19) return { id, cal: u16(8), watts: u16(10) };
@@ -366,7 +371,7 @@ const PM5 = (() => {
       tr.onmux = v => { try { this.data(parse(v)); } catch (e) { this.log("data " + e); } };
       tr.onctl = v => this.ctl(v); tr.onclose = () => this.closed();
     }
-    reset() { this.b = { t: 0, d: 0, c: 0 }; this.l = { t: 0, d: 0, c: 0 }; this.ivs = []; this.sum = {}; this.speed = 0; this.pace500 = 0; this.rate = 0; this.hr = 0; this.watts = 0; this.avgW = 0; this.wAt = 0; this.rest = 0; this.iv = 0; this.ended = false; this.hrs = [0, 0]; this.laps = 0; this.stale = 0; }
+    reset() { this.b = { t: 0, d: 0, c: 0 }; this.l = { t: 0, d: 0, c: 0 }; this.ivs = []; this.sum = {}; this.speed = 0; this.pace500 = 0; this.rate = 0; this.hr = 0; this.watts = 0; this.calh = 0; this.avgW = 0; this.wAt = 0; this.rest = 0; this.iv = 0; this.ended = false; this.hrs = [0, 0]; this.laps = 0; this.stale = 0; }
     get t() { return this.b.t + this.l.t; } get d() { return this.b.d + this.l.d; } get cal() { return this.b.c + this.l.c; }
     get riding() { return RIDING(this.ws) && this.t > 0; } get resting() { return REST(this.ws); }
     async connect() { this.log("ble connecting"); await this.tr.open(); this.on = true; this.lost = false; this.log("ble connected"); this.onchange(); }
@@ -394,7 +399,7 @@ const PM5 = (() => {
         this.wake = this.wake.filter(f => !f());
       } else if (o.id === 0x32) { this.speed = o.speed; this.pace500 = o.pace500; this.rate = o.rate; this.hr = o.hr; if (o.hr && this.riding) { this.hrs[0] += o.hr; this.hrs[1]++; } this.rest = o.rest; if (o.avgW) this.avgW = o.avgW; if (o.mt != null) this.m = machine(o.mt); }
       else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); }
-      else if (o.id === 0x36) { this.watts = o.watts; this.wAt = Date.now(); }
+      else if (o.id === 0x36) { this.watts = o.watts; this.calh = o.calh || Math.round(o.watts * 3.4416 + 300); this.wAt = Date.now(); }
       else if (o.id === 0x37 && this.type === 8 && o.st > 0) { const i = this.ivs.findIndex(x => x.no === o.no); const x = { no: o.no, t: o.st, d: o.sd }; if (i >= 0) this.ivs[i] = x; else this.ivs.push(x); }
       else if (o.id === 0x39) this.sum.a = o; else if (o.id === 0x3A) this.sum.b = o;
       this.onchange();
@@ -500,7 +505,7 @@ class SimErg {
     this.emit(0x31, [...le(this.t * 100, 3), ...le(this.d * 10, 3), this.p.type, 0, this.ws, on ? 1 : 0, on ? 2 : 0, ...le(this.D, 3), ...le(g.u ? (g.u === "s" ? g.v * 100 : g.v) : 0, 3), g.u === "s" || !g.u ? 0 : g.u === "c" ? 64 : 128, 112]);
     this.emit(0x32, [...le(this.t * 100, 3), ...le(on ? this.v * 1000 : 0, 2), rate, this.prof ? this.ph || 0 : 140 + Math.round(Math.min(30, (this.T + this.t) / 10)), ...le(on && this.v > .5 ? 50000 / this.v : 0, 2), 0, 0, 0, 0, ...le(Math.max(0, this.rest) * 100, 3), ...le(this.wSum / Math.max(1, this.T + this.t), 2), mt]);
     this.emit(0x33, [...le(this.t * 100, 3), this.i, ...le(this.cSum, 2), ...Array(12).fill(0)]);
-    if (on) this.emit(0x36, [...le(this.t * 100, 3), ...le(this.w, 2), 0, 0, ...le(this.t / 2, 2), ...Array(8).fill(0)]);
+    if (on) this.emit(0x36, [...le(this.t * 100, 3), ...le(this.w, 2), ...le(this.w * 3.4416 + 300, 2), ...le(this.t / 2, 2), ...Array(8).fill(0)]);
   }
   summary() {
     const le = this.le, T = this.T + this.t, D = this.D + this.d;
@@ -521,14 +526,18 @@ const FI = {
 "vihreä kuula": "vihreä kuula", "pieces": "kpl", "Eaten {0}, still to eat {1}": "Syöty {0}, syömättä {1}", "Charity stream": "Hyväntekeväisyyslähetys", "Turn biked calories into food": "Muuta poljetut kalorit ruoaksi", "All ergs count, in every workout and also without one.": "Kaikki laitteet lasketaan, treenissä ja ilman treeniä.", "+1 eaten": "+1 syöty", "Share the stream link": "Jaa lähetyksen linkki", "Open the stream view": "Avaa lähetysnäkymä", "Add the link as a web widget in PRISM Live or as a browser source in OBS.": "Lisää linkki PRISM Liveen Web-widgetiksi tai OBS:ään selainlähteeksi.", "Event settings": "Tapahtuman asetukset", "Title": "Otsikko", "Donation link": "Lahjoituslinkki", "Food": "Herkku", "Target (kcal)": "Tavoite (kcal)", "One piece (g)": "Yksi kappale (g)", "kcal in 100 g": "kcal / 100 g", "Start from zero": "Aloita nollasta", "Waiting for the coach's phone…": "Odotetaan valmentajan puhelinta…", "eaten": "syöty", "to eat": "syömättä",
 "lihapiirakka": "lihapiirakka", "korvapuusti": "korvapuusti", "Sponsor": "Sponsori", "Weights and calories are estimates. Weigh a few pieces and check the package.": "Painot ja kalorit ovat arvioita. Punnitse muutama kappale ja tarkista pakkaus.",
 "{0} kcal = {1} kg = {2} pieces of {3}": "{0} kcal = {1} kg = {2} kpl ({3})", "Target in kcal": "Tavoite kaloreina", "Target in kg": "Tavoite kiloina", "Target (kg)": "Tavoite (kg)", "Eaten {0}, still to bike {1} kcal": "Syöty {0}, polkematta {1} kcal", "kcal to bike": "kcal polkematta",
-"Set what is already done": "Aseta jo tehty määrä", "If a phone crashed or its data is gone, type the totals here. Counting goes on from them.": "Jos puhelin kaatui tai tiedot katosivat, kirjoita summat tähän. Laskenta jatkuu niistä.", "Done (kg)": "Tehty (kg)", "Done (kcal)": "Tehty (kcal)", "Eaten (pieces)": "Syöty (kpl)", "Set": "Aseta"
+"Set what is already done": "Aseta jo tehty määrä", "If a phone crashed or its data is gone, type the totals here. Counting goes on from them.": "Jos puhelin kaatui tai tiedot katosivat, kirjoita summat tähän. Laskenta jatkuu niistä.", "Done (kg)": "Tehty (kg)", "Done (kcal)": "Tehty (kcal)", "Eaten (pieces)": "Syöty (kpl)", "Set": "Aseta",
+"TEST · made-up numbers": "TESTI · keksityt luvut", "Charity ride": "Hyväntekeväisyysajo", "Test": "Testi", "Close the test": "Sulje testi", "Try with test data": "Kokeile testidatalla", "Shows the stream picture with made-up riders for a minute. Nothing is saved.": "Näyttää lähetyskuvan keksityillä pyöräilijöillä minuutin ajan. Mitään ei tallenneta.",
+"Every erg rides freely towards the shared goal. Riders can swap at any time.": "Jokainen laite polkee vapaasti kohti yhteistä tavoitetta. Pyöräilijää voi vaihtaa milloin vain.", "Change the goal": "Muuta tavoitetta", "Start the ride": "Aloita ajo", "kg left together": "kg yhdessä jäljellä", "kcal left together": "kcal yhdessä jäljellä", "Goal reached!": "Tavoite täynnä!"
 };
 const NEWS = [
+ ["0.5.0", ["The live screen fills up on the way to the goal and changes colour with your effort. Set your own limit in Setup.", "Big screen: race lanes for everyone, with watts and cal/h.", "Charity stream: towers show how much food each rider has earned. New foods: munkki, munkkirinkeli and viineri."], ["Livenäyttö täyttyy matkalla tavoitteeseen ja vaihtaa väriä tehon mukaan. Aseta oma raja asetuksissa.", "Iso näyttö: kilparadat kaikille, watit ja cal/h.", "Hyväntekeväisyyslähetys: tornit näyttävät, paljonko ruokaa kukin on ansainnut. Uudet ruoat: munkki, munkkirinkeli ja viineri."]],
+ ["0.4.0", ["Calories per hour (cal/h) on the live screen, the leaderboard, in results and on the stream.", "Charity: the goal you set is the workout. Every erg is set up by itself and rides towards the shared goal.", "Charity stream: Try with test data shows how it works with one tap."], ["Kalorit tunnissa (cal/h) live-näkymässä, tulostaululla, tuloksissa ja lähetyksessä.", "Hyväntekeväisyys: asettamasi tavoite on treeni. Jokainen laite asetetaan itsestään ja polkee yhteistä tavoitetta kohti.", "Hyväntekeväisyyslähetys: Kokeile testidatalla näyttää yhdellä napautuksella, miten se toimii."]],
  ["0.3.0", ["Charity stream: biked calories turn into a live pile of vihreät kuulat. Add the stream link to PRISM Live or OBS."], ["Hyväntekeväisyyslähetys: poljetut kalorit kasvattavat vihreiden kuulien kasaa livenä. Lisää linkki PRISM Liveen tai OBS:ään."]],
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.3.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.5.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -553,7 +562,7 @@ const T = (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), S.l
 function cleanW(o) {                                              // also run on what other phones send
   const n = (x, a, b, d) => { x = Math.round(+x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; }; o = o || {};
   const w = { k: ["one", "iv", "free"].includes(o.k) ? o.k : "one", u: ["m", "s", "c"].includes(o.u) ? o.u : "m", sc: o.sc === "c" ? "c" : "m", x2: !!o.x2, clk: o.clk === "go" ? "go" : "pm" }, L = PM5.LIM[w.u];
-  w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
+  if (o.ch) return { ...w, k: "free", ch: 1, v: W0.v, n: 5, r: 60, x2: false }; w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
   w.n = n(o.n, 2, 50, 5); w.r = n(o.r, 0, 595, 60); return w;
 }
 const mult = (w, m) => w.x2 && m === "bike" ? 2 : 1;
@@ -562,6 +571,7 @@ const plan = (w, m) => w.k === "free" ? { k: "free" } : w.k === "one" ? { k: "on
 const ft = (s, dec) => { s = Math.max(0, s); const k = dec ? 10 : 1; s = Math.floor(s * k + 1e-6) / k; const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = (s % 60).toFixed(dec ? 1 : 0).padStart(dec ? 4 : 2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
 const amount = (u, v) => u === "s" ? ft(v) : v + (u === "m" ? " m" : " cal");
 function title(w) {
+  if (w.ch) { const v = chView(); return T("Charity ride") + (v ? " · " + chGoalText(v) : ""); }
   const a = amount(w.u, w.v), t = w.k === "free" ? T("Free") : w.k === "one" ? a : `${w.n} × ${a}${w.r ? " / " + ft(w.r) + " " + T("rest") : ""}`;
   return t + (w.k !== "free" && w.u === "s" ? " · " + T(w.sc === "c" ? "max cal" : "max metres") : "") + (w.x2 && w.u !== "c" && w.k !== "free" ? " · BikeErg ×2" : "");
 }
@@ -569,7 +579,8 @@ const MN = { bike: "BikeErg", row: "RowErg", ski: "SkiErg" };
 const per = m => m === "bike" ? 1000 : 500, rateU = m => m === "bike" ? "rpm" : "spm";
 const timed = w => w.k === "free" || w.u === "s";
 const total = (w, m) => (w.k === "iv" ? w.n : 1) * target(w, m);
-const score = (w, l) => w.sc === "c" && w.k !== "free" ? l.cal : l.d / mult(w, l.m);
+const byCal = w => w.ch || w.sc === "c" && w.k !== "free", calOf = (w, l) => w.ch ? l.nc || 0 : l.cal;   // in a charity ride a rider's calories go on over breaks
+const score = (w, l) => byCal(w) ? calOf(w, l) : l.d / mult(w, l.m);
 const have = (w, l) => w.u === "m" ? l.d : w.u === "s" ? l.t : l.cal;
 const prog = (w, l) => w.k === "free" ? 0 : l.s === 6 ? 1 : Math.min(1, have(w, l) / total(w, l.m));
 const ftime = (w, l) => w.clk === "go" && l.ti ? l.ti : l.t;
@@ -598,9 +609,10 @@ function setX(n) {
 }
 const newSid = () => Math.floor(Math.random() * 2 ** 31) + 1;
 const busy = () => X.phase === "run" && Object.values(lanes).some(l => l.s === 4 || l.s === 5);
-async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: cleanW(S.w), go: 0 }); }
+async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: nextW(), go: 0 }); }
+const nextW = () => cleanW(CE.on ? { ch: 1 } : S.w);                  // with the charity goal on, that is the workout
 async function startWorkout() {
-  const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(cleanW(S.w));
+  const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW());
   if (!same) { await sendWorkout(); if (X.phase !== "set") return; }
   const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9);
   if (same && not.length && !await ask(T("Not ready: {0}. Start anyway?", not.map(l => l.n).join(", ")), true)) return;
@@ -642,14 +654,16 @@ function ended(r) {
   if (my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
   if (my.fin) { if (r.official && my.fin.done === r.done) { my.fin = Object.assign(r, { ti: my.fin.ti, n: my.fin.n }); myTick(true); } return; }
   my.fin = Object.assign(r, { n: S.name, ti: Math.max(0, (r.at + off - X.go) / 1000), done: r.done || X.w.k === "free" });
+  if (X.w.ch && X.phase === "run") { const x = X.sid; dlog("charity: piece over, ready again"); setTimeout(() => { if (X.sid === x && X.phase === "run" && my.fin && erg && erg.on) { my.fin = null; my.sid = 0; programMine(); } }, 6000); return; }   // a rider got off: the erg waits for the next one
   dlog("finished " + JSON.stringify(r).slice(0, 200)); myTick(true); if (r.done) { beep("finish"); say(T("Finished")); }
 }
+const calH = (c, t) => t > 0 ? Math.round(c * 3600 / t) : 0;          // average calories an hour
 function mine() {
   if (!erg) return null; const g = erg, f = my.fin, on = PM5.RIDING(g.ws) || g.resting, pace = g.m === "bike" || !g.pace500 ? (g.speed > .1 ? per(g.m) / g.speed : 0) : g.pace500;
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
   const fresh = Date.now() - g.wAt < 4000 && g.speed > .1;
-  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, pw: pwOf(f ? f.n : S.name), iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
+  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, ch: f ? calH(f.cal, f.t) : fresh ? g.calh : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, pw: pwOf(f ? f.n : S.name), iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
 }
 let sentAt = 0, sentS = -1;
 function myTick(force) {
@@ -665,7 +679,7 @@ function onLane(o, peer) {
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
   chTake(id, o.ev, o.tc);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -673,25 +687,26 @@ const freeColor = () => { const u = Object.values(lanes).map(l => l.ci); for (le
 const COL = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"], col = i => COL[i] || "#8a95a3";
 setInterval(() => {
   for (const k in lanes) if (Date.now() - lanes[k].at > 15000 && !(lanes[k].t > 0 && X.phase !== "idle")) { delete lanes[k]; draw(); }
-  if (Wod.role !== "athlete" && X.phase === "run" && cnow() > X.go + 3000) { const a = Object.values(lanes).filter(l => l.s >= 3); if (a.length && a.every(l => l.s === 6 || l.s === 7)) { if (!autoAt) autoAt = Date.now(); else if (Date.now() - autoAt > 2500) { autoAt = 0; setX(Object.assign({}, X, { phase: "done" })); } } else autoAt = 0; }
+  if (Wod.role !== "athlete" && X.phase === "run" && !X.w.ch && cnow() > X.go + 3000) { const a = Object.values(lanes).filter(l => l.s >= 3); if (a.length && a.every(l => l.s === 6 || l.s === 7)) { if (!autoAt) autoAt = Date.now(); else if (Date.now() - autoAt > 2500) { autoAt = 0; setX(Object.assign({}, X, { phase: "done" })); } } else autoAt = 0; }
 }, 1000);
 let autoAt = 0;
 
 /* ================= results and history (kept on this phone) ================= */
 let saved = 0;
 function saveSession() {
+  if (X.w.ch) return;                                              // the charity total is kept with the event
   if (!X.go || saved === X.sid && X.phase !== "done") return; const ls = Object.values(lanes).filter(l => l.t > 0); if (!ls.length) return;
   const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
   const h = load("eg_hist", []).filter(x => x.sid !== e.sid); h.push(e); while (h.length > 60) h.shift();
   while (!store("eg_hist", h) && h.length > 1) h.shift();
   if (saved !== X.sid && S.tab === "erg") { closeLive(); showTab("res"); } saved = X.sid; renderRes(); renderHist();
 }
-const resVal = (w, l) => timed(w) ? (w.sc === "c" && w.k !== "free" ? l.cal + " cal" : l.d + " m") : l.s === 6 ? ft(ftime(w, l), 1) : T("stopped at {0}", w.u === "m" ? l.d + " m" : l.cal + " cal");
+const resVal = (w, l) => timed(w) ? (byCal(w) ? calOf(w, l) + " cal" : l.d + " m") : l.s === 6 ? ft(ftime(w, l), 1) : T("stopped at {0}", w.u === "m" ? l.d + " m" : l.cal + " cal");
 const pace = l => l.d > 0 && l.t > 0 ? ft(per(l.m) * l.t / l.d, 1) + "/" + per(l.m) : "–";
 const day = t => new Date(t).toLocaleString(S.lang === "fi" ? "fi-FI" : [], { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 function table(e) {
   const w = e.w, two = !timed(w);
-  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
+  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
   const iv = e.lanes.filter(l => l.ivs && l.ivs.length > 1);
   if (iv.length) { const N = Math.max(...iv.map(l => l.ivs.length)); h += `<h2 style="margin-top:14px">${T("Rounds")}</h2><div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th>${Array.from({ length: N }, (_, i) => `<th>${i + 1}</th>`).join("")}</tr></thead><tbody>${iv.map(l => `<tr><td></td><td>${esc(l.n)}</td>${Array.from({ length: N }, (_, i) => `<td>${l.ivs[i] ? (w.u === "s" ? l.ivs[i][1] + " m" : ft(l.ivs[i][0], 1)) : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   return h;
@@ -739,7 +754,7 @@ function renderHist() {
 function saveFile(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
-function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
+function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
 function tcx(e, l) {
   const iso = s => new Date(e.at + s * 1000).toISOString(), x = s => esc(s);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${l.t}</TotalTimeSeconds><DistanceMeters>${l.d}</DistanceMeters><Calories>${l.cal}</Calories>${l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${l.tr.map(r => `<Trackpoint><Time>${iso(r[0])}</Time><DistanceMeters>${r[1]}</DistanceMeters>${r[5] ? `<HeartRateBpm><Value>${r[5]}</Value></HeartRateBpm>` : ""}<Cadence>${Math.min(254, r[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${r[2]}</Watts></TPX></Extensions></Trackpoint>`).join("\n")}\n</Track></Lap><Notes>${x("ERGGrind " + title(e.w) + " " + MN[l.m] + ": " + resVal(e.w, l))}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
@@ -835,14 +850,19 @@ let hid = 0; document.addEventListener("visibilitychange", () => { if (document.
    Each phone counts the calories its own erg adds, whatever the workout, and sends its running total. The coach's phone adds the
    phones up, keeps the event and tells everyone. ?stream=CODE is the picture for the live stream (web widget in PRISM Live or OBS). */
 const STREAM = qp.get("stream") || "";
-const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 90000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 10, k: 359, eaten: 0, base: 0, by: {} };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
+const TEST = STREAM === "test";                                      // the picture with made-up riders: no connection, nothing is saved
+const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 90000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 10, k: 359, eaten: 0, tow: "auto", base: 0, by: {} };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
 const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
 let CE = null, CS = null, CV = null, chAt = 0;                      // CE the coach's event, CS what this phone has biked, CV what the coach says
 const chNum = (x, a, b, d) => { x = +x; return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
 const chWhole = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0);
 const chGoal = () => CE.tu === "kg" ? CE.goalKg * CE.k * 10 : CE.goalK;
 const chFull = v => v && Object.assign(v, { goal: v.goalK / v.k / 10 });      // the same target in kg
-const chView = () => isCoach() ? CE.on ? chFull({ on: 1, ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: CE.eaten, cal: chWhole() }) : null : CV;
+const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: CE.eaten, tow: CE.tow, cal: chWhole() }) : null : CV;
+const chGoalText = v => v.tu === "kg" ? nf(v.goal, v.goal % 1 ? 1 : 0) + " kg" : nf(v.goalK, 0) + " kcal";
+function renderChForm() {                                         // the WOD tab while the charity goal is on: nothing more to set up
+  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p><div class="row"><button id="chEdit">${T("Change the goal")}</button></div>`; renderBtns();
+}
 const chKg = (v, cal) => cal / v.k / 10;                            // kcal -> kg of food
 function chInit() { CE = Object.assign({}, EV0, load("eg_event", {})); if (!FOODS[CE.kind]) CE.kind = "kuula"; if (!CE.by || typeof CE.by !== "object") CE.by = {}; CS = Object.assign({ ev: "", tc: 0, by: {} }, load("eg_mycal", {})); }
 const chSave = () => store("eg_event", CE);
@@ -856,7 +876,7 @@ function chTake(id, ev, tc) {                                       // coach: a 
 function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); Wod.send("ch", chView() || { on: 0 }); }
 function chHear(m) {                                                // everyone else: the event as the coach tells it
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
-  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 90000), g: chNum(m.g, .1, 1e4, 10), k: chNum(m.k, 1, 900, 359), eaten: chNum(m.eaten, 0, 1e7, 0), cal: chNum(m.cal, 0, 1e8, 0) });
+  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 90000), g: chNum(m.g, .1, 1e4, 10), k: chNum(m.k, 1, 900, 359), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", cal: chNum(m.cal, 0, 1e8, 0) });
   chStat();
 }
 const nf = (x, d) => x.toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -864,19 +884,22 @@ function chLine(v) { const kg = chKg(v, v.cal), n = Math.floor(kg * 1000 / v.g +
 function chStat() {
   const v = chView(), e = $("chStat"); if (!e || !v) return; const x = chLine(v);
   paint(e, `<div class="tiles"><div class="tile"><b>${nf(v.cal, 0)}</b><span>kcal / ${nf(v.goalK, 0)}</span></div><div class="tile"><b>${nf(x.kg, 2)}</b><span>kg / ${nf(v.goal, 1)}</span></div><div class="tile"><b>${nf(x.n, 0)}</b><span>${T("pieces")} / ${nf(v.goalK / v.k * 100 / v.g, 0)}</span></div></div><p class="note">${x.owe ? T("Eaten {0}, still to bike {1} kcal", nf(v.eaten, 0), nf(x.owe, 0)) : T("Eaten {0}, still to eat {1}", nf(v.eaten, 0), nf(x.left, 0))}</p>`);
+  const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
 }
 const chOpen = {};
 function renderChar() {
   const c = $("charCard"); c.style.display = isCoach() ? "" : "none"; if (!isCoach()) return;
   const f = (id, l, v, mode) => `<div class="fld"><span>${l}</span><input type="text" id="${id}" ${mode ? 'inputmode="decimal"' : 'style="width:55%"'} value="${esc(v)}"></div>`;
-  c.innerHTML = `<h2>${T("Charity stream")}</h2><label class="sw"><span>${T("Turn biked calories into food")}<br><span class="note">${T("All ergs count, in every workout and also without one.")}</span></span><input type="checkbox" id="chOn" ${CE.on ? "checked" : ""}></label>` + (CE.on ? `<div id="chStat"></div>
+  c.innerHTML = `<h2>${T("Charity stream")}</h2><label class="sw"><span>${T("Turn biked calories into food")}<br><span class="note">${T("All ergs count, in every workout and also without one.")}</span></span><input type="checkbox" id="chOn" ${CE.on ? "checked" : ""}></label><div class="row"><button id="chTry">${T("Try with test data")}</button></div><p class="note">${T("Shows the stream picture with made-up riders for a minute. Nothing is saved.")}</p>` + (CE.on ? `<div id="chStat"></div><div id="chBtns"></div>
     <div class="row"><button class="p" data-eat="1">${T("+1 eaten")}</button><button data-eat="5">+5</button><button data-eat="-1">−1</button></div>
     <div class="row"><button id="chShare">${T("Share the stream link")}</button><button id="chOpen">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")}</p>
+    <div class="note" style="margin-top:12px">${T("Food towers on the stream")}</div><div class="seg" id="chTow">${[["auto", "Now and then"], ["on", "Always"], ["off", "Off"]].map(([k, n]) => `<button data-v="${k}" class="${CE.tow === k ? "sel" : ""}">${T(n)}</button>`).join("")}</div>
     <details id="chDone"><summary class="note">${T("Set what is already done")}</summary><p class="note">${T("If a phone crashed or its data is gone, type the totals here. Counting goes on from them.")}</p>${f("chDoneV", CE.tu === "kg" ? T("Done (kg)") : T("Done (kcal)"), "", 1)}${f("chDoneE", T("Eaten (pieces)"), "", 1)}<div class="row"><button class="p" id="chSet">${T("Set")}</button></div></details>
-    <details id="chEvent"><summary class="note">${T("Event settings")}</summary><div class="seg" id="chTu"><button data-v="kcal" class="${CE.tu === "kg" ? "" : "sel"}">${T("Target in kcal")}</button><button data-v="kg" class="${CE.tu === "kg" ? "sel" : ""}">${T("Target in kg")}</button></div>${CE.tu === "kg" ? f("chGoal", T("Target (kg)"), CE.goalKg, 1) : f("chGoal", T("Target (kcal)"), CE.goalK, 1)}<p class="note" id="chMeans"></p><div class="seg" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p>${f("chTitle", T("Title"), CE.title)}${f("chSponsor", T("Sponsor"), CE.sponsor)}${f("chLink", T("Donation link"), CE.link)}${f("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${f("chG", T("One piece (g)"), CE.g, 1)}${f("chK", T("kcal in 100 g"), CE.k, 1)}<div class="row"><button class="stop" id="chNew">${T("Start from zero")}</button></div></details>` : "");
-  const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), up = o => { Object.assign(CE, o); chSave(); chSend(true); chStat(); means(); };
+    <details id="chEvent"><summary class="note">${T("Event settings")}</summary><div class="seg" id="chTu"><button data-v="kcal" class="${CE.tu === "kg" ? "" : "sel"}">${T("Target in kcal")}</button><button data-v="kg" class="${CE.tu === "kg" ? "sel" : ""}">${T("Target in kg")}</button></div>${CE.tu === "kg" ? f("chGoal", T("Target (kg)"), CE.goalKg, 1) : f("chGoal", T("Target (kcal)"), CE.goalK, 1)}<p class="note" id="chMeans"></p><div class="chips" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p>${f("chTitle", T("Title"), CE.title)}${f("chSponsor", T("Sponsor"), CE.sponsor)}${f("chLink", T("Donation link"), CE.link)}${f("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${f("chG", T("One piece (g)"), CE.g, 1)}${f("chK", T("kcal in 100 g"), CE.k, 1)}<div class="row"><button class="stop" id="chNew">${T("Start from zero")}</button></div></details>` : "");
+  const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), up = o => { Object.assign(CE, o); chSave(); chSend(true); chStat(); means(); if (CE.on && !$("woBox").contains(document.activeElement)) renderSetup(); drawLive(); };
   const means = () => { const e = $("chMeans"), v = chView(); if (e && v) e.textContent = T("{0} kcal = {1} kg = {2} pieces of {3}", nf(v.goalK, 0), nf(v.goal, 1), nf(v.goalK / v.k * 100 / v.g, 0), v.food); };
-  $("chOn").onchange = e => { up({ on: e.target.checked, ev: CE.ev || Math.random().toString(36).slice(2, 10) }); renderChar(); myTick(true); };
+  $("chOn").onchange = e => { up({ on: e.target.checked, ev: CE.ev || Math.random().toString(36).slice(2, 10) }); renderChar(); renderSetup(); myTick(true); if (CE.on ? !busy() : X.w.ch && X.phase === "set") CE.on ? sendWorkout() : endWorkout(); else if (!CE.on && X.w.ch && X.phase === "run") endWorkout(); };
+  $("chTry").onclick = chTest;
   if (!CE.on) return;
   for (const [id, k, n] of [["chTitle", "title", 60], ["chSponsor", "sponsor", 60], ["chLink", "link", 80], ["chFood", "food", 30]]) $(id).onchange = e => up({ [k]: e.target.value.trim().slice(0, n) });
   for (const [id, k, a, b] of [CE.tu === "kg" ? ["chGoal", "goalKg", .01, 1e4] : ["chGoal", "goalK", 10, 1e7], ["chG", "g", .1, 1e4], ["chK", "k", 1, 900]]) $(id).onchange = e => { up({ [k]: chNum(num(e.target.value), a, b, CE[k]) }); e.target.value = CE[k]; };
@@ -886,6 +909,7 @@ function renderChar() {
   };
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
   $("chTu").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === CE.tu) return; const v = chView(); up(b.dataset.v === "kg" ? { tu: "kg", goalKg: Math.round(v.goal * 10) / 10 } : { tu: "kcal", goalK: Math.round(v.goalK) }); renderChar(); };
+  $("chTow").onclick = e => { const b = e.target.closest("button"); if (b) { up({ tow: b.dataset.v }); renderChar(); } };
   $("chKind").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.v; up({ kind: k, food: "", g: FOODS[k][1], k: FOODS[k][2] }); renderChar(); };
   c.querySelectorAll("[data-eat]").forEach(b => b.onclick = () => up({ eaten: Math.max(0, CE.eaten + +b.dataset.eat) }));
   const url = () => location.origin + location.pathname + "?stream=" + Wod.code + "&lang=" + S.lang + (LOCAL ? "&net=local" : "") + (qp.get("relay") ? "&relay=" + encodeURIComponent(qp.get("relay")) : "");
@@ -988,7 +1012,7 @@ const Pile = {
   }
 };
 function streamDraw() {
-  const v = CV, on = !!v && Wod.role; $("stream").classList.toggle("wait", !on); if (!on) { paint($("stMsg"), `<b>ERGGrind</b> ${T("Waiting for the coach's phone…")}`); return; }
+  const v = CV, on = !!v && (Wod.role || TEST); $("stream").classList.toggle("wait", !on); if (!on) { paint($("stMsg"), `<b>ERGGrind</b> ${T("Waiting for the coach's phone…")}`); return; }
   const cal = Pile.shown, kg = chKg(v, cal), x = chLine(v), one = chKg(v, 1) * 1000 / v.g, part = (kg * 1000 / v.g) % 1;
   paint($("stTitle"), esc(v.title)); paint($("stSponsor"), v.sponsor ? `${T("Sponsor")}: <b>${esc(v.sponsor)}</b>` : ""); $("stSponsor").style.display = v.sponsor ? "" : "none"; $("stTitle").style.display = v.title ? "" : "none";
   const inKg = v.tu === "kg", K = nf(cal, 0), KG = nf(kg, kg < 100 ? 3 : 2), tK = nf(v.goalK, 0), tKG = nf(v.goal, v.goal % 1 ? 1 : 0);
@@ -998,8 +1022,20 @@ function streamDraw() {
   paint($("stSub"), `<span><b>${nf(x.n, 0)}</b> ${T("pieces")}</span><span><b>${nf(v.eaten, 0)}</b> ${T("eaten")}</span>${x.owe ? `<span><b>${nf(x.owe, 0)}</b> ${T("kcal to bike")}</span>` : `<span><b>${nf(x.left, 0)}</b> ${T("to eat")}</span>`}`);
   $("stream").classList.toggle("bake", v.kind !== "kuula"); paint($("stFood"), esc(v.food)); $("stNext").style.background = `conic-gradient(var(--fc) ${(part * 360).toFixed(0)}deg,#ffffff2e 0)`; $("stLink").textContent = v.link; $("stLink").style.display = v.link ? "" : "none";
   const ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s && l.s < 9).sort((a, b) => b.w - a.w || a.ci - b.ci).slice(0, 8);
-  paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
-  $("stream").classList.toggle("tow", towNow() && towers(v));
+  paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${l.ch ? Math.round(l.ch) + " cal/h" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
+  $("stream").classList.toggle("tow", towNow(v) && towers(v));
+}
+function chDemo() {                                               // three made-up riders fill the coach's own target in about a minute
+  document.body.classList.add("test"); $("stTest").textContent = T("TEST · made-up numbers");
+  const v = Object.assign(chView(true), { cal: 0, eaten: 0 }), who = [["Testi 1", "bike", 210], ["Testi 2", "row", 180], ["Testi 3", "ski", 150]], sum = [0, 0, 0], t0 = Date.now(); let last = t0;
+  if (!v.title) v.title = T("Charity ride"); CV = v; const all = who.reduce((s, x) => s + x[2], 0);
+  setInterval(() => {
+    const n = Date.now(), dt = Math.min(1, (n - last) / 1000), add = v.cal < v.goalK ? v.goalK / 60 * dt : 0; last = n; v.cal = Math.min(v.goalK, v.cal + add); v.eaten = Math.floor(chKg(v, v.cal) * 1000 / v.g * Math.min(.7, (n - t0) / 80000));
+    who.forEach(([name, m, w], i) => { sum[i] += add * w / all; const W = w + 14 * Math.sin(n / 1700 + i * 2); onLane({ aid: "test" + i, n: name, m, s: 4, sid: X.sid, t: 1, w: W, ch: W * 3.4416 + 300, nc: sum[i] }, "test" + i); });
+  }, 250);
+}
+function chTest() {                                               // over the app, so an erg or a room stays connected behind it
+  const d = document.createElement("div"); d.id = "chTest"; d.innerHTML = `<iframe src="${location.pathname}?stream=test&bg=dark&lang=${S.lang}" title="${T("Test")}"></iframe><button class="p">${T("Close the test")}</button>`; d.querySelector("button").onclick = () => d.remove(); document.body.appendChild(d);
 }
 /* ---- the charity leaderboard as towers of food: side views, drawn in a 100-wide box; h is how much one adds to the tower ---- */
 const bun = (y, h, a, b, more) => `<rect x="0" y="${y}" width="100" height="${h}" rx="${h / 2}" fill="${b}"/><path d="M0 ${y + h * .55}Q0 ${y} ${h * .6} ${y}H${100 - h * .6}Q100 ${y} 100 ${y + h * .55}Q50 ${y + h * .8} 0 ${y + h * .55}z" fill="${a}"/>${more || ""}`;
@@ -1012,10 +1048,14 @@ const TOWER = {
   pulla: { h: 24, per: 1, s: bun(0, 29, "#c9812f", "#8f4f1a", '<path d="M14 20Q32 4 50 14T88 16" fill="none" stroke="#5b2a0c" stroke-width="3" stroke-linecap="round"/><g fill="#fffdf6"><rect x="24" y="3" width="4" height="3"/><rect x="44" y="5" width="4" height="3"/><rect x="60" y="2" width="4" height="3"/><rect x="78" y="6" width="4" height="3"/></g>') },
   piirakka: { h: 22, per: 1, s: bun(0, 27, "#d99a45", "#a8662a", '<path d="M8 17l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 4 4" fill="none" stroke="#6b3a12" stroke-width="1.6"/>') }
 };
+function towRiders() {                                            // what this page has heard from each rider since it opened
+  for (const l of Object.values(lanes)) if (l.nc > 0) { const k = l.id + l.n; Tow.seen[k] = { n: l.n, cal: Math.max(l.nc, (Tow.seen[k] || { cal: 0 }).cal) }; }
+  const by = {}; for (const r of Object.values(Tow.seen)) by[r.n] = (by[r.n] || 0) + r.cal; return { by: "athlete", rows: Object.entries(by).map(([n, cal]) => ({ n, cal })).sort((a, b) => b.cal - a.cal) };
+}
 /* each picture stands for a round number of pieces, so that the highest tower fits */
-const Tow = { key: "", unit: 1, n: {} };
+const Tow = { key: "", unit: 1, n: {}, seen: {} };
 function towers(v) {
-  const bd = typeof chBoard === "function" ? chBoard() : null, rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
+  const bd = typeof chBoard === "function" ? chBoard() : towRiders(), rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
   if (!rows.length) return false; const pcs = rows.map(r => Math.floor(r.cal / one + 1e-9)), H = row.clientHeight, em = row.clientWidth / Math.max(1, rows.length);
   const wide = Math.min(em - 10, parseFloat(getComputedStyle(row).fontSize) * 10, H * 80 / (30 + 10 * k.h)) || 100, fit = Math.max(1, Math.floor((H * .8 / wide * 100 - 30) / k.h)) * k.per, top = Math.max(...pcs);
   const key = [v.ev, v.kind, v.g].join(); if (key !== Tow.key) { Tow.key = key; Tow.unit = 1; Tow.n = {}; }
@@ -1028,12 +1068,12 @@ function towers(v) {
     return `<div><b>${nf(pcs[i], 0)}</b><svg style="width:${wide.toFixed(0)}px" viewBox="0 0 100 ${h}">${s}</svg></div>`;
   }).join("")); paint($("towNm"), rows.map(r => `<span>${esc(r.n)}</span>`).join("")); return true;
 }
-const TOWM = qp.get("towers") || "";                               // &towers=on or off in the stream link; otherwise 20 seconds of every minute
-const towNow = () => TOWM === "on" || TOWM !== "off" && Date.now() / 1000 % 60 < 20;
+const TOWM = qp.get("towers") || "";                               // &towers=on or off in the stream link wins over the coach's choice; auto is 20 seconds of every minute
+const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m === "on" || m !== "off" && (TEST ? s % 24 < 12 : s % 60 < 20); };
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
-  Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
-  const f = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (CV) { if (first) { first = false; Pile.shown = CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+  if (TEST) chDemo(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
+  const f = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
 /* ================= screens ================= */
 const ST = () => ["", T("connected"), T("setting up…"), T("ready"), "", T("rest"), T("finished"), T("stopped"), T("set-up failed"), T("Bluetooth lost")];
@@ -1044,15 +1084,15 @@ function board(w, big) {
     const n = ls.length, c = n > 14 ? 3 : n > 6 ? 2 : 1, rows = Math.ceil(n / c), H = $("lvBody").clientHeight; sty = ` style="grid-template-columns:repeat(${c},minmax(0,1fr));grid-template-rows:repeat(${rows},auto);grid-auto-flow:column;font-size:${Math.max(10, Math.min(34, (H / rows - 32) / 2.75, innerWidth / c / 21)).toFixed(1)}px"`; }
   return `<div class="bd"${sty}>` + ls.map((l, i) => {
     const old = l.id !== aid && Date.now() - l.at > 5000, st = ST()[l.s]; let v = "", ok = "";
-    if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
+    if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = byCal(w) ? Math.floor(calOf(w, l)) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
     else v = `<span style="font-size:.75em;color:${l.s === 3 ? "var(--ok)" : l.s >= 8 ? "var(--warn)" : "var(--mut)"}">${l.s === 3 ? "✓ " : ""}${st}</span>`;
-    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (w.sc === "c" && w.k !== "free" ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
+    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
     if (l.early) sb.push(`<span class="warn">${T("early start")}</span>`); if (old) sb.push(`<span class="warn">${T("no signal")}</span>`);
     return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small></span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
   }).join("") + "</div>";
 }
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-function tiles(l) { return `<div class="tiles">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
+function tiles(l) { return `<div class="tiles t4">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.ch ? Math.round(l.ch) : "–", "cal/h")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(ft(l.t), T("time"))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
 const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderErg() {
   const l = erg ? mine() : null, on = erg && erg.on; let h = `<h2>${T("Your erg")}</h2>`;
@@ -1071,7 +1111,7 @@ function renderRoom() {
 }
 const secs = t => { t = String(t).trim().replace(",", "."); if (/^\d+(\.\d+)?$/.test(t)) return +t * 60; const p = t.split(":").map(Number); return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };   // "20" = 20 minutes, "1:30", "1:00:00"
 function renderSetup() {                                          // the coach's workout form
-  $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
+  $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; if (CE.on) return renderChForm(); const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
   const pre = w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
   $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div>` + (w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
     <div class="chips">${pre.map(p => `<button data-p="${p.join()}">${p.length > 2 ? p[2] + " × " : ""}${amount(p[0], p[1])}</button>`).join("")}</div>
@@ -1086,7 +1126,7 @@ function renderSetup() {                                          // the coach's
   renderBtns();
 }
 function renderBtns() {
-  const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(cleanW(S.w)), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
+  const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW()), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
   paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button><button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
 }
 function renderWod() {
@@ -1110,7 +1150,7 @@ function drawLive() {
 /* ================= the live screen's looks =================
    Colour: the rider's whole screen fills up on the way to the goal, in the colour of the effort. Race lanes: everyone on the way to the finish.
    Effort is watts against the rider's own hard limit (S.pw by name, sent along as pw): easy under 60 %, steady under 100 %, hard under 150 %, then max. */
-Object.assign(FI, { "Earned by team": "Joukkueiden ansaitsemat", "Earned by athlete": "Urheilijoiden ansaitsemat", "piece": "kpl", "munkki": "munkki",  "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
+Object.assign(FI, { "Earned by team": "Joukkueiden ansaitsemat", "Earned by athlete": "Urheilijoiden ansaitsemat", "piece": "kpl", "Food towers on the stream": "Ruokatornit lähetyksessä", "Now and then": "Välillä", "Always": "Aina", "Off": "Pois",  "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
   "Hard starts at": "Kova alkaa", "for {0}": "urheilijalle {0}", "Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.": "Jokaisella urheilijalla voi olla oma raja. Se värittää livenäytön ja oman radan tulostaululla.", "Less": "Vähemmän", "More": "Enemmän" });
 const PW0 = 200, ZONES = [["Easy", "#3fb6ff", "#0e3450", 0], ["Steady", "#3ccf7a", "#0f3d26", .6], ["Hard", "#ffb020", "#4a3206", 1], ["Max", "#ff5a4f", "#4d1512", 1.5]];
 const pwOf = n => { const v = S.pw && +S.pw[n]; return v >= 40 && v <= 1500 ? v : PW0; };
@@ -1125,7 +1165,8 @@ const num = v => v ? nf(Math.round(v), 0) : "–";
 const zoneKey = () => `<span class="zl">${ZONES.map(z => `<span><i style="background:${z[1]}"></i>${T(z[0])}</span>`).join("")}</span>`;
 /* what: the big number, its label, and how full the screen is */
 function goalOf(w, l) {
-  if (l.s === 6 || l.s === 7) return { v: timed(w) ? (w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : w.sc === "c" && w.k !== "free" || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
+  const c = w.ch && chView(); if (c) { const kg = c.tu === "kg", left = Math.max(0, kg ? c.goal - chKg(c, c.cal) : c.goalK - c.cal), n = left || (kg ? chKg(c, c.cal) : c.cal); return { v: nf(n, kg ? 2 : 0), lab: T(!left ? "Goal reached!" : kg ? "kg left together" : "kcal left together"), f: Math.min(1, c.cal / c.goalK) }; }
+  if (l.s === 6 || l.s === 7) return { v: timed(w) ? (byCal(w) ? Math.floor(calOf(w, l)) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : byCal(w) || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
   if (w.k === "free") return { v: ft(l.t), lab: T("time"), f: 1 };
   const one = total(w, l.m) / (w.k === "iv" ? w.n : 1), x = have(w, l), rnd = w.k === "iv" ? ` · ${T("round")} ${Math.min(w.n, Math.floor(x / one + 1e-6) + 1)}/${w.n}` : "";
   if (l.s === 5) return { v: ft(l.rest), lab: rnd.slice(3) || T("rest"), f: w.r ? 1 - Math.min(1, l.rest / w.r) : 1 };
@@ -1136,8 +1177,8 @@ function colourView(w, l, clk) {
   const z = l.s === 4 ? zoneOf(l) : null, g = goalOf(w, l), all = Object.values(lanes), el = $("lvMe");
   const [name, c, dark] = l.s === 5 ? [T("Rest"), "#a9b8ca", "#28323e"] : l.s === 6 ? [T("Finished"), "#e9edf2", "#28323e"] : z ? [T(z[0]), z[1], z[2]] : [l.s === 4 ? T("Not moving") : ST()[l.s] || "", "#8a95a3", "#1b2027"];
   const lab = g.lab + (all.length > 1 && l.t > 0 ? ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}` : ""), wide = innerWidth >= 760;
-  const size = Math.min(64, 165 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-  const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(calH(l)), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
+  const size = Math.min(64, 152 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(l.ch), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
   if (!el.firstChild) el.innerHTML = '<div class="ly"></div><div class="ly fill" aria-hidden="true"></div>';
   const [a, b] = el.children; paint(a, h); paint(b, h); el.style.backgroundColor = dark; b.style.backgroundColor = c; b.style.clipPath = `inset(${((1 - g.f) * 100).toFixed(1)}% 0 0 0)`;
 }
@@ -1145,9 +1186,9 @@ function colourView(w, l, clk) {
 function raceLanes(w) {
   const el = $("lvBd"), ran = X.phase === "run" || X.phase === "done", all = Object.values(lanes), ls = ran ? rank(w, all) : all.sort((a, b) => a.ci - b.ci), n = ls.length;
   if (!n) { el._k = ""; paint(el, `<p class="note">${T("No ergs yet.")}</p>`); return; }
-  const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 34) / n - 3)), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
-  const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = w.sc === "c" && w.k !== "free";
-  const key = ls.map(l => l.id).join() + flag + tv + S.lang + JSON.stringify(w);
+  const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 6) / (n * 1.12 + .95))), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
+  const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = byCal(w);
+  const key = [n, flag].join() + tv + S.lang + JSON.stringify(w);
   if (el._k !== key) {                                            // rows stay in place between updates, so the bars glide
     el._k = key; el._h = null;
     el.innerHTML = `<div class="lanes ${flag ? "flag" : ""}"><div class="lh"><span></span><span></span><span class="fi"><span></span><span>${flag ? T("Finish") + ", " + esc(w.k === "iv" ? title(w) : w.x2 && w.u === "m" ? title(w) : amount(w.u, w.v)) : ""}</span></span><span class="nu wd">watts</span><span class="nu">cal/h</span></div>${ls.map(() => `<div class="ln"><span class="rk"></span><span class="nm"></span><div class="tr"><i></i><b></b><em></em></div><span class="nu wd"></span><span class="nu"></span></div>`).join("")}</div>`;
@@ -1156,12 +1197,12 @@ function raceLanes(w) {
   ls.forEach((l, i) => {
     const r = box.children[i + 1], [rk, nm, tr, wt, ch] = r.children, [bar, val, inf] = tr.children, z = l.s === 4 ? zoneOf(l) : null, on = ran && l.t > 0, old = l.id !== aid && Date.now() - l.at > 5000;
     const f = !on ? 0 : w.k === "free" ? score(w, l) / top * .9 : timed(w) ? score(w, l) / top * (l.s === 6 ? 1 : Math.max(...ls.map(q => prog(w, q)))) : prog(w, l);
-    const v = !on ? "" : timed(w) ? Math.floor(calS ? l.cal : l.d) + (calS ? " cal" : " m") : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)) + (w.u === "m" ? " m" : " cal");
+    const v = !on ? "" : timed(w) ? Math.floor(calS ? calOf(w, l) : l.d) + (calS ? " cal" : " m") : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)) + (w.u === "m" ? " m" : " cal");
     r.className = "ln" + (l.id === aid ? " me" : "") + (old ? " old" : ""); paint(rk, on ? String(placeOf(w, ls, l)) : ""); paint(nm, esc(l.n)); nm.title = l.n;
     bar.style.width = (f * 100).toFixed(1) + "%"; bar.style.backgroundColor = l.s === 6 ? "#e9edf2" : z ? z[1] : "#8a95a3";
     const inside = f * tr.clientWidth > (v.length + 1) * fs * .62; val.className = inside ? "in" : ""; val.style.width = inside ? (f * 100).toFixed(1) + "%" : ""; val.style.marginLeft = inside || !f ? "" : (f * 100).toFixed(1) + "%"; paint(val, v);
     const st = old ? T("no signal") : l.s === 5 ? T("rest") + " " + ft(l.rest) : l.s === 4 || on && l.s === 6 ? "" : (l.s === 3 ? "✓ " : "") + (ST()[l.s] || ""), note = (l.early ? `<span class="warn">${T("early start")}</span> ` : "") + (l.s >= 8 || old ? `<span class="warn">${st}</span>` : st);
-    paint(inf, f > .7 && note ? "" : note); paint(wt, num(l.w)); paint(ch, num(calH(l)));
+    paint(inf, f > .7 && note ? "" : note); paint(wt, num(l.w)); paint(ch, num(l.ch));
   });
 }
 let lvAll = false;
@@ -1176,13 +1217,12 @@ function renderEff() {
   const set = v => { v = Math.round(v); if (v >= 40 && v <= 1500) { S.pw = Object.assign({}, S.pw, { [S.name]: v }); save(); myTick(true); } renderEff(); };
   $("effCard").querySelectorAll("[data-e]").forEach(x => x.onclick = () => set(pwOf(S.name) + +x.dataset.e)); $("effW").onchange = e => set(+e.target.value);
 }
-const calH = l => l.w > 0 ? l.w * 3.4416 + 300 : 0;
 function cues() {
   if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
   if (left <= 0 && left > -1.5) once(0, () => { beep("long"); say(T("Go!")); });
 }
-let dq = 0; function draw() { if (dq) return; dq = 1; setTimeout(() => { dq = 0; if (Wod.role === "coach") renderWod(); renderErg(); renderRoom(); renderBtns(); drawLive(); }, 100); }
+let dq = 0; function draw() { if (dq) return; dq = 1; setTimeout(() => { dq = 0; if (Wod.role === "coach") renderWod(); chStat(); renderErg(); renderRoom(); renderBtns(); drawLive(); }, 100); }
 setInterval(() => { cues(); drawLive(); }, 100); setInterval(draw, 1000);
 function showTab(t) { S.tab = t; save(); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.t === t)); document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); scrollTo(0, 0); }
 function arm(b, f) { if (b.classList.contains("armed")) { b.classList.remove("armed"); f(); } else { b.classList.add("armed"); const t = b.textContent; b.textContent = T("Tap again to end"); setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = t; } }, 2500); } }
@@ -1200,7 +1240,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { chOpen.chEvent = true; renderChar(); showTab("wod"); $("chEvent").scrollIntoView({ block: "center" }); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };

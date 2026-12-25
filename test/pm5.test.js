@@ -46,3 +46,8 @@ test("REAL capture: 3 x 250 m / 0:30 rest from a RowErg's PM5 (raw Bluetooth byt
   assert.equal(e.m, "row"); assert.equal(e.df > 100, true); assert.equal(back <= 1, true);   // one reset, when the first piece is armed
   const rest = seen.filter(x => x[0] === "intervalRest"); assert.ok(rest.length > 50); const z = rest[rest.length - 5]; assert.ok(Math.abs(z[1] - (first[0] + 60.31)) < .1 && Math.abs(z[2] - first[1] - 250) < .1, JSON.stringify(z));
 });
+
+test("calories an hour: the monitor's number, or Concept2's formula when it sends none", () => {
+  const e = new PM5.Erg({ ...T0 }), msg = (w, c) => new DataView(Uint8Array.from([0x36, 0, 0, 0, w & 255, w >> 8, c & 255, c >> 8, 0, 0, ...Array(9).fill(0)]).buffer);
+  e.tr.onmux(msg(200, 988)); assert.equal(e.calh, 988); e.tr.onmux(msg(200, 0)); assert.equal(e.calh, 988);
+});

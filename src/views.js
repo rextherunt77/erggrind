@@ -1,7 +1,7 @@
 /* ================= the live screen's looks =================
    Colour: the rider's whole screen fills up on the way to the goal, in the colour of the effort. Race lanes: everyone on the way to the finish.
    Effort is watts against the rider's own hard limit (S.pw by name, sent along as pw): easy under 60 %, steady under 100 %, hard under 150 %, then max. */
-Object.assign(FI, { "Earned by team": "Joukkueiden ansaitsemat", "Earned by athlete": "Urheilijoiden ansaitsemat", "piece": "kpl", "munkki": "munkki",  "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
+Object.assign(FI, { "Earned by team": "Joukkueiden ansaitsemat", "Earned by athlete": "Urheilijoiden ansaitsemat", "piece": "kpl", "Food towers on the stream": "Ruokatornit lähetyksessä", "Now and then": "Välillä", "Always": "Aina", "Off": "Pois",  "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
   "Hard starts at": "Kova alkaa", "for {0}": "urheilijalle {0}", "Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.": "Jokaisella urheilijalla voi olla oma raja. Se värittää livenäytön ja oman radan tulostaululla.", "Less": "Vähemmän", "More": "Enemmän" });
 const PW0 = 200, ZONES = [["Easy", "#3fb6ff", "#0e3450", 0], ["Steady", "#3ccf7a", "#0f3d26", .6], ["Hard", "#ffb020", "#4a3206", 1], ["Max", "#ff5a4f", "#4d1512", 1.5]];
 const pwOf = n => { const v = S.pw && +S.pw[n]; return v >= 40 && v <= 1500 ? v : PW0; };
@@ -16,7 +16,8 @@ const num = v => v ? nf(Math.round(v), 0) : "–";
 const zoneKey = () => `<span class="zl">${ZONES.map(z => `<span><i style="background:${z[1]}"></i>${T(z[0])}</span>`).join("")}</span>`;
 /* what: the big number, its label, and how full the screen is */
 function goalOf(w, l) {
-  if (l.s === 6 || l.s === 7) return { v: timed(w) ? (w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : w.sc === "c" && w.k !== "free" || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
+  const c = w.ch && chView(); if (c) { const kg = c.tu === "kg", left = Math.max(0, kg ? c.goal - chKg(c, c.cal) : c.goalK - c.cal), n = left || (kg ? chKg(c, c.cal) : c.cal); return { v: nf(n, kg ? 2 : 0), lab: T(!left ? "Goal reached!" : kg ? "kg left together" : "kcal left together"), f: Math.min(1, c.cal / c.goalK) }; }
+  if (l.s === 6 || l.s === 7) return { v: timed(w) ? (byCal(w) ? Math.floor(calOf(w, l)) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : byCal(w) || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
   if (w.k === "free") return { v: ft(l.t), lab: T("time"), f: 1 };
   const one = total(w, l.m) / (w.k === "iv" ? w.n : 1), x = have(w, l), rnd = w.k === "iv" ? ` · ${T("round")} ${Math.min(w.n, Math.floor(x / one + 1e-6) + 1)}/${w.n}` : "";
   if (l.s === 5) return { v: ft(l.rest), lab: rnd.slice(3) || T("rest"), f: w.r ? 1 - Math.min(1, l.rest / w.r) : 1 };
@@ -28,7 +29,7 @@ function colourView(w, l, clk) {
   const [name, c, dark] = l.s === 5 ? [T("Rest"), "#a9b8ca", "#28323e"] : l.s === 6 ? [T("Finished"), "#e9edf2", "#28323e"] : z ? [T(z[0]), z[1], z[2]] : [l.s === 4 ? T("Not moving") : ST()[l.s] || "", "#8a95a3", "#1b2027"];
   const lab = g.lab + (all.length > 1 && l.t > 0 ? ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}` : ""), wide = innerWidth >= 760;
   const size = Math.min(64, 152 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-  const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(calH(l)), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
+  const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(l.ch), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
   if (!el.firstChild) el.innerHTML = '<div class="ly"></div><div class="ly fill" aria-hidden="true"></div>';
   const [a, b] = el.children; paint(a, h); paint(b, h); el.style.backgroundColor = dark; b.style.backgroundColor = c; b.style.clipPath = `inset(${((1 - g.f) * 100).toFixed(1)}% 0 0 0)`;
 }
@@ -37,7 +38,7 @@ function raceLanes(w) {
   const el = $("lvBd"), ran = X.phase === "run" || X.phase === "done", all = Object.values(lanes), ls = ran ? rank(w, all) : all.sort((a, b) => a.ci - b.ci), n = ls.length;
   if (!n) { el._k = ""; paint(el, `<p class="note">${T("No ergs yet.")}</p>`); return; }
   const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 6) / (n * 1.12 + .95))), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
-  const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = w.sc === "c" && w.k !== "free";
+  const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = byCal(w);
   const key = [n, flag].join() + tv + S.lang + JSON.stringify(w);
   if (el._k !== key) {                                            // rows stay in place between updates, so the bars glide
     el._k = key; el._h = null;
@@ -47,12 +48,12 @@ function raceLanes(w) {
   ls.forEach((l, i) => {
     const r = box.children[i + 1], [rk, nm, tr, wt, ch] = r.children, [bar, val, inf] = tr.children, z = l.s === 4 ? zoneOf(l) : null, on = ran && l.t > 0, old = l.id !== aid && Date.now() - l.at > 5000;
     const f = !on ? 0 : w.k === "free" ? score(w, l) / top * .9 : timed(w) ? score(w, l) / top * (l.s === 6 ? 1 : Math.max(...ls.map(q => prog(w, q)))) : prog(w, l);
-    const v = !on ? "" : timed(w) ? Math.floor(calS ? l.cal : l.d) + (calS ? " cal" : " m") : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)) + (w.u === "m" ? " m" : " cal");
+    const v = !on ? "" : timed(w) ? Math.floor(calS ? calOf(w, l) : l.d) + (calS ? " cal" : " m") : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)) + (w.u === "m" ? " m" : " cal");
     r.className = "ln" + (l.id === aid ? " me" : "") + (old ? " old" : ""); paint(rk, on ? String(placeOf(w, ls, l)) : ""); paint(nm, esc(l.n)); nm.title = l.n;
     bar.style.width = (f * 100).toFixed(1) + "%"; bar.style.backgroundColor = l.s === 6 ? "#e9edf2" : z ? z[1] : "#8a95a3";
     const inside = f * tr.clientWidth > (v.length + 1) * fs * .62; val.className = inside ? "in" : ""; val.style.width = inside ? (f * 100).toFixed(1) + "%" : ""; val.style.marginLeft = inside || !f ? "" : (f * 100).toFixed(1) + "%"; paint(val, v);
     const st = old ? T("no signal") : l.s === 5 ? T("rest") + " " + ft(l.rest) : l.s === 4 || on && l.s === 6 ? "" : (l.s === 3 ? "✓ " : "") + (ST()[l.s] || ""), note = (l.early ? `<span class="warn">${T("early start")}</span> ` : "") + (l.s >= 8 || old ? `<span class="warn">${st}</span>` : st);
-    paint(inf, f > .7 && note ? "" : note); paint(wt, num(l.w)); paint(ch, num(calH(l)));
+    paint(inf, f > .7 && note ? "" : note); paint(wt, num(l.w)); paint(ch, num(l.ch));
   });
 }
 let lvAll = false;
@@ -67,4 +68,3 @@ function renderEff() {
   const set = v => { v = Math.round(v); if (v >= 40 && v <= 1500) { S.pw = Object.assign({}, S.pw, { [S.name]: v }); save(); myTick(true); } renderEff(); };
   $("effCard").querySelectorAll("[data-e]").forEach(x => x.onclick = () => set(pwOf(S.name) + +x.dataset.e)); $("effW").onchange = e => set(+e.target.value);
 }
-const calH = l => l.w > 0 ? l.w * 3.4416 + 300 : 0;

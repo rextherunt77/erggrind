@@ -1,4 +1,4 @@
-const VERSION = "0.3.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.5.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -23,7 +23,7 @@ const T = (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), S.l
 function cleanW(o) {                                              // also run on what other phones send
   const n = (x, a, b, d) => { x = Math.round(+x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; }; o = o || {};
   const w = { k: ["one", "iv", "free"].includes(o.k) ? o.k : "one", u: ["m", "s", "c"].includes(o.u) ? o.u : "m", sc: o.sc === "c" ? "c" : "m", x2: !!o.x2, clk: o.clk === "go" ? "go" : "pm" }, L = PM5.LIM[w.u];
-  w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
+  if (o.ch) return { ...w, k: "free", ch: 1, v: W0.v, n: 5, r: 60, x2: false }; w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
   w.n = n(o.n, 2, 50, 5); w.r = n(o.r, 0, 595, 60); return w;
 }
 const mult = (w, m) => w.x2 && m === "bike" ? 2 : 1;
@@ -32,6 +32,7 @@ const plan = (w, m) => w.k === "free" ? { k: "free" } : w.k === "one" ? { k: "on
 const ft = (s, dec) => { s = Math.max(0, s); const k = dec ? 10 : 1; s = Math.floor(s * k + 1e-6) / k; const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = (s % 60).toFixed(dec ? 1 : 0).padStart(dec ? 4 : 2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
 const amount = (u, v) => u === "s" ? ft(v) : v + (u === "m" ? " m" : " cal");
 function title(w) {
+  if (w.ch) { const v = chView(); return T("Charity ride") + (v ? " · " + chGoalText(v) : ""); }
   const a = amount(w.u, w.v), t = w.k === "free" ? T("Free") : w.k === "one" ? a : `${w.n} × ${a}${w.r ? " / " + ft(w.r) + " " + T("rest") : ""}`;
   return t + (w.k !== "free" && w.u === "s" ? " · " + T(w.sc === "c" ? "max cal" : "max metres") : "") + (w.x2 && w.u !== "c" && w.k !== "free" ? " · BikeErg ×2" : "");
 }
@@ -39,7 +40,8 @@ const MN = { bike: "BikeErg", row: "RowErg", ski: "SkiErg" };
 const per = m => m === "bike" ? 1000 : 500, rateU = m => m === "bike" ? "rpm" : "spm";
 const timed = w => w.k === "free" || w.u === "s";
 const total = (w, m) => (w.k === "iv" ? w.n : 1) * target(w, m);
-const score = (w, l) => w.sc === "c" && w.k !== "free" ? l.cal : l.d / mult(w, l.m);
+const byCal = w => w.ch || w.sc === "c" && w.k !== "free", calOf = (w, l) => w.ch ? l.nc || 0 : l.cal;   // in a charity ride a rider's calories go on over breaks
+const score = (w, l) => byCal(w) ? calOf(w, l) : l.d / mult(w, l.m);
 const have = (w, l) => w.u === "m" ? l.d : w.u === "s" ? l.t : l.cal;
 const prog = (w, l) => w.k === "free" ? 0 : l.s === 6 ? 1 : Math.min(1, have(w, l) / total(w, l.m));
 const ftime = (w, l) => w.clk === "go" && l.ti ? l.ti : l.t;
@@ -68,9 +70,10 @@ function setX(n) {
 }
 const newSid = () => Math.floor(Math.random() * 2 ** 31) + 1;
 const busy = () => X.phase === "run" && Object.values(lanes).some(l => l.s === 4 || l.s === 5);
-async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: cleanW(S.w), go: 0 }); }
+async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: nextW(), go: 0 }); }
+const nextW = () => cleanW(CE.on ? { ch: 1 } : S.w);                  // with the charity goal on, that is the workout
 async function startWorkout() {
-  const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(cleanW(S.w));
+  const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW());
   if (!same) { await sendWorkout(); if (X.phase !== "set") return; }
   const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9);
   if (same && not.length && !await ask(T("Not ready: {0}. Start anyway?", not.map(l => l.n).join(", ")), true)) return;
@@ -112,14 +115,16 @@ function ended(r) {
   if (my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
   if (my.fin) { if (r.official && my.fin.done === r.done) { my.fin = Object.assign(r, { ti: my.fin.ti, n: my.fin.n }); myTick(true); } return; }
   my.fin = Object.assign(r, { n: S.name, ti: Math.max(0, (r.at + off - X.go) / 1000), done: r.done || X.w.k === "free" });
+  if (X.w.ch && X.phase === "run") { const x = X.sid; dlog("charity: piece over, ready again"); setTimeout(() => { if (X.sid === x && X.phase === "run" && my.fin && erg && erg.on) { my.fin = null; my.sid = 0; programMine(); } }, 6000); return; }   // a rider got off: the erg waits for the next one
   dlog("finished " + JSON.stringify(r).slice(0, 200)); myTick(true); if (r.done) { beep("finish"); say(T("Finished")); }
 }
+const calH = (c, t) => t > 0 ? Math.round(c * 3600 / t) : 0;          // average calories an hour
 function mine() {
   if (!erg) return null; const g = erg, f = my.fin, on = PM5.RIDING(g.ws) || g.resting, pace = g.m === "bike" || !g.pace500 ? (g.speed > .1 ? per(g.m) / g.speed : 0) : g.pace500;
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
   const fresh = Date.now() - g.wAt < 4000 && g.speed > .1;
-  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, pw: pwOf(f ? f.n : S.name), iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
+  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, ch: f ? calH(f.cal, f.t) : fresh ? g.calh : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, pw: pwOf(f ? f.n : S.name), iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
 }
 let sentAt = 0, sentS = -1;
 function myTick(force) {
@@ -135,7 +140,7 @@ function onLane(o, peer) {
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
   chTake(id, o.ev, o.tc);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -143,25 +148,26 @@ const freeColor = () => { const u = Object.values(lanes).map(l => l.ci); for (le
 const COL = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"], col = i => COL[i] || "#8a95a3";
 setInterval(() => {
   for (const k in lanes) if (Date.now() - lanes[k].at > 15000 && !(lanes[k].t > 0 && X.phase !== "idle")) { delete lanes[k]; draw(); }
-  if (Wod.role !== "athlete" && X.phase === "run" && cnow() > X.go + 3000) { const a = Object.values(lanes).filter(l => l.s >= 3); if (a.length && a.every(l => l.s === 6 || l.s === 7)) { if (!autoAt) autoAt = Date.now(); else if (Date.now() - autoAt > 2500) { autoAt = 0; setX(Object.assign({}, X, { phase: "done" })); } } else autoAt = 0; }
+  if (Wod.role !== "athlete" && X.phase === "run" && !X.w.ch && cnow() > X.go + 3000) { const a = Object.values(lanes).filter(l => l.s >= 3); if (a.length && a.every(l => l.s === 6 || l.s === 7)) { if (!autoAt) autoAt = Date.now(); else if (Date.now() - autoAt > 2500) { autoAt = 0; setX(Object.assign({}, X, { phase: "done" })); } } else autoAt = 0; }
 }, 1000);
 let autoAt = 0;
 
 /* ================= results and history (kept on this phone) ================= */
 let saved = 0;
 function saveSession() {
+  if (X.w.ch) return;                                              // the charity total is kept with the event
   if (!X.go || saved === X.sid && X.phase !== "done") return; const ls = Object.values(lanes).filter(l => l.t > 0); if (!ls.length) return;
   const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
   const h = load("eg_hist", []).filter(x => x.sid !== e.sid); h.push(e); while (h.length > 60) h.shift();
   while (!store("eg_hist", h) && h.length > 1) h.shift();
   if (saved !== X.sid && S.tab === "erg") { closeLive(); showTab("res"); } saved = X.sid; renderRes(); renderHist();
 }
-const resVal = (w, l) => timed(w) ? (w.sc === "c" && w.k !== "free" ? l.cal + " cal" : l.d + " m") : l.s === 6 ? ft(ftime(w, l), 1) : T("stopped at {0}", w.u === "m" ? l.d + " m" : l.cal + " cal");
+const resVal = (w, l) => timed(w) ? (byCal(w) ? calOf(w, l) + " cal" : l.d + " m") : l.s === 6 ? ft(ftime(w, l), 1) : T("stopped at {0}", w.u === "m" ? l.d + " m" : l.cal + " cal");
 const pace = l => l.d > 0 && l.t > 0 ? ft(per(l.m) * l.t / l.d, 1) + "/" + per(l.m) : "–";
 const day = t => new Date(t).toLocaleString(S.lang === "fi" ? "fi-FI" : [], { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 function table(e) {
   const w = e.w, two = !timed(w);
-  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
+  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
   const iv = e.lanes.filter(l => l.ivs && l.ivs.length > 1);
   if (iv.length) { const N = Math.max(...iv.map(l => l.ivs.length)); h += `<h2 style="margin-top:14px">${T("Rounds")}</h2><div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th>${Array.from({ length: N }, (_, i) => `<th>${i + 1}</th>`).join("")}</tr></thead><tbody>${iv.map(l => `<tr><td></td><td>${esc(l.n)}</td>${Array.from({ length: N }, (_, i) => `<td>${l.ivs[i] ? (w.u === "s" ? l.ivs[i][1] + " m" : ft(l.ivs[i][0], 1)) : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   return h;
@@ -209,7 +215,7 @@ function renderHist() {
 function saveFile(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
-function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
+function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
 function tcx(e, l) {
   const iso = s => new Date(e.at + s * 1000).toISOString(), x = s => esc(s);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${l.t}</TotalTimeSeconds><DistanceMeters>${l.d}</DistanceMeters><Calories>${l.cal}</Calories>${l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${l.tr.map(r => `<Trackpoint><Time>${iso(r[0])}</Time><DistanceMeters>${r[1]}</DistanceMeters>${r[5] ? `<HeartRateBpm><Value>${r[5]}</Value></HeartRateBpm>` : ""}<Cadence>${Math.min(254, r[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${r[2]}</Watts></TPX></Extensions></Trackpoint>`).join("\n")}\n</Track></Lap><Notes>${x("ERGGrind " + title(e.w) + " " + MN[l.m] + ": " + resVal(e.w, l))}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
@@ -311,15 +317,15 @@ function board(w, big) {
     const n = ls.length, c = n > 14 ? 3 : n > 6 ? 2 : 1, rows = Math.ceil(n / c), H = $("lvBody").clientHeight; sty = ` style="grid-template-columns:repeat(${c},minmax(0,1fr));grid-template-rows:repeat(${rows},auto);grid-auto-flow:column;font-size:${Math.max(10, Math.min(34, (H / rows - 32) / 2.75, innerWidth / c / 21)).toFixed(1)}px"`; }
   return `<div class="bd"${sty}>` + ls.map((l, i) => {
     const old = l.id !== aid && Date.now() - l.at > 5000, st = ST()[l.s]; let v = "", ok = "";
-    if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
+    if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = byCal(w) ? Math.floor(calOf(w, l)) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
     else v = `<span style="font-size:.75em;color:${l.s === 3 ? "var(--ok)" : l.s >= 8 ? "var(--warn)" : "var(--mut)"}">${l.s === 3 ? "✓ " : ""}${st}</span>`;
-    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (w.sc === "c" && w.k !== "free" ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
+    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
     if (l.early) sb.push(`<span class="warn">${T("early start")}</span>`); if (old) sb.push(`<span class="warn">${T("no signal")}</span>`);
     return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small></span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
   }).join("") + "</div>";
 }
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-function tiles(l) { return `<div class="tiles">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
+function tiles(l) { return `<div class="tiles t4">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.ch ? Math.round(l.ch) : "–", "cal/h")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(ft(l.t), T("time"))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
 const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderErg() {
   const l = erg ? mine() : null, on = erg && erg.on; let h = `<h2>${T("Your erg")}</h2>`;
@@ -338,7 +344,7 @@ function renderRoom() {
 }
 const secs = t => { t = String(t).trim().replace(",", "."); if (/^\d+(\.\d+)?$/.test(t)) return +t * 60; const p = t.split(":").map(Number); return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };   // "20" = 20 minutes, "1:30", "1:00:00"
 function renderSetup() {                                          // the coach's workout form
-  $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
+  $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; if (CE.on) return renderChForm(); const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
   const pre = w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
   $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div>` + (w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
     <div class="chips">${pre.map(p => `<button data-p="${p.join()}">${p.length > 2 ? p[2] + " × " : ""}${amount(p[0], p[1])}</button>`).join("")}</div>
@@ -353,7 +359,7 @@ function renderSetup() {                                          // the coach's
   renderBtns();
 }
 function renderBtns() {
-  const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(cleanW(S.w)), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
+  const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW()), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
   paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button><button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
 }
 function renderWod() {
@@ -380,7 +386,7 @@ function cues() {
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
   if (left <= 0 && left > -1.5) once(0, () => { beep("long"); say(T("Go!")); });
 }
-let dq = 0; function draw() { if (dq) return; dq = 1; setTimeout(() => { dq = 0; if (Wod.role === "coach") renderWod(); renderErg(); renderRoom(); renderBtns(); drawLive(); }, 100); }
+let dq = 0; function draw() { if (dq) return; dq = 1; setTimeout(() => { dq = 0; if (Wod.role === "coach") renderWod(); chStat(); renderErg(); renderRoom(); renderBtns(); drawLive(); }, 100); }
 setInterval(() => { cues(); drawLive(); }, 100); setInterval(draw, 1000);
 function showTab(t) { S.tab = t; save(); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.t === t)); document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); scrollTo(0, 0); }
 function arm(b, f) { if (b.classList.contains("armed")) { b.classList.remove("armed"); f(); } else { b.classList.add("armed"); const t = b.textContent; b.textContent = T("Tap again to end"); setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = t; } }, 2500); } }
@@ -398,7 +404,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { chOpen.chEvent = true; renderChar(); showTab("wod"); $("chEvent").scrollIntoView({ block: "center" }); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };

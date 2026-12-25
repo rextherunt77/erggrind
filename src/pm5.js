@@ -54,7 +54,7 @@ const PM5 = (() => {
     if (id === 0x31 && n >= 20) return { id, t: u24(1) / 100, d: u24(4) / 10, type: u8(7), ivType: u8(8), ws: u8(9), rowing: u8(10), stroke: u8(11), dur: u24(15), durType: u8(18), df: u8(19) };
     if (id === 0x32 && n >= 17) { const h = u8(7); return { id, speed: u16(4) / 1000, rate: u8(6), hr: h && h < 255 ? h : 0, pace500: u16(8) / 100, rest: u24(14) / 100, avgW: n >= 19 ? u16(17) : 0, mt: n >= 20 ? u8(19) : null }; }
     if (id === 0x33 && n >= 19) return { id, iv: u8(4), cal: u16(5) };
-    if (id === 0x36 && n >= 10) return { id, watts: u16(4), strokes: u16(8) };
+    if (id === 0x36 && n >= 10) return { id, watts: u16(4), calh: u16(6), strokes: u16(8) };
     if (id === 0x37 && n >= 19) return { id, st: u24(7) / 10, sd: u24(10), no: u8(18) };
     if (id === 0x39 && n >= 19) return { id, t: u24(5) / 100, d: u24(8) / 10, rate: u8(11), hr: u8(13) && u8(13) < 255 ? u8(13) : 0, df: u8(16), type: u8(18) };
     if (id === 0x3A && n >= 19) return { id, cal: u16(8), watts: u16(10) };
@@ -93,7 +93,7 @@ const PM5 = (() => {
       tr.onmux = v => { try { this.data(parse(v)); } catch (e) { this.log("data " + e); } };
       tr.onctl = v => this.ctl(v); tr.onclose = () => this.closed();
     }
-    reset() { this.b = { t: 0, d: 0, c: 0 }; this.l = { t: 0, d: 0, c: 0 }; this.ivs = []; this.sum = {}; this.speed = 0; this.pace500 = 0; this.rate = 0; this.hr = 0; this.watts = 0; this.avgW = 0; this.wAt = 0; this.rest = 0; this.iv = 0; this.ended = false; this.hrs = [0, 0]; this.laps = 0; this.stale = 0; }
+    reset() { this.b = { t: 0, d: 0, c: 0 }; this.l = { t: 0, d: 0, c: 0 }; this.ivs = []; this.sum = {}; this.speed = 0; this.pace500 = 0; this.rate = 0; this.hr = 0; this.watts = 0; this.calh = 0; this.avgW = 0; this.wAt = 0; this.rest = 0; this.iv = 0; this.ended = false; this.hrs = [0, 0]; this.laps = 0; this.stale = 0; }
     get t() { return this.b.t + this.l.t; } get d() { return this.b.d + this.l.d; } get cal() { return this.b.c + this.l.c; }
     get riding() { return RIDING(this.ws) && this.t > 0; } get resting() { return REST(this.ws); }
     async connect() { this.log("ble connecting"); await this.tr.open(); this.on = true; this.lost = false; this.log("ble connected"); this.onchange(); }
@@ -121,7 +121,7 @@ const PM5 = (() => {
         this.wake = this.wake.filter(f => !f());
       } else if (o.id === 0x32) { this.speed = o.speed; this.pace500 = o.pace500; this.rate = o.rate; this.hr = o.hr; if (o.hr && this.riding) { this.hrs[0] += o.hr; this.hrs[1]++; } this.rest = o.rest; if (o.avgW) this.avgW = o.avgW; if (o.mt != null) this.m = machine(o.mt); }
       else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); }
-      else if (o.id === 0x36) { this.watts = o.watts; this.wAt = Date.now(); }
+      else if (o.id === 0x36) { this.watts = o.watts; this.calh = o.calh || Math.round(o.watts * 3.4416 + 300); this.wAt = Date.now(); }
       else if (o.id === 0x37 && this.type === 8 && o.st > 0) { const i = this.ivs.findIndex(x => x.no === o.no); const x = { no: o.no, t: o.st, d: o.sd }; if (i >= 0) this.ivs[i] = x; else this.ivs.push(x); }
       else if (o.id === 0x39) this.sum.a = o; else if (o.id === 0x3A) this.sum.b = o;
       this.onchange();

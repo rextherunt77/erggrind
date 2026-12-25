@@ -57,7 +57,7 @@ class SimErg {
     this.emit(0x31, [...le(this.t * 100, 3), ...le(this.d * 10, 3), this.p.type, 0, this.ws, on ? 1 : 0, on ? 2 : 0, ...le(this.D, 3), ...le(g.u ? (g.u === "s" ? g.v * 100 : g.v) : 0, 3), g.u === "s" || !g.u ? 0 : g.u === "c" ? 64 : 128, 112]);
     this.emit(0x32, [...le(this.t * 100, 3), ...le(on ? this.v * 1000 : 0, 2), rate, this.prof ? this.ph || 0 : 140 + Math.round(Math.min(30, (this.T + this.t) / 10)), ...le(on && this.v > .5 ? 50000 / this.v : 0, 2), 0, 0, 0, 0, ...le(Math.max(0, this.rest) * 100, 3), ...le(this.wSum / Math.max(1, this.T + this.t), 2), mt]);
     this.emit(0x33, [...le(this.t * 100, 3), this.i, ...le(this.cSum, 2), ...Array(12).fill(0)]);
-    if (on) this.emit(0x36, [...le(this.t * 100, 3), ...le(this.w, 2), 0, 0, ...le(this.t / 2, 2), ...Array(8).fill(0)]);
+    if (on) this.emit(0x36, [...le(this.t * 100, 3), ...le(this.w, 2), ...le(this.w * 3.4416 + 300, 2), ...le(this.t / 2, 2), ...Array(8).fill(0)]);
   }
   summary() {
     const le = this.le, T = this.T + this.t, D = this.D + this.d;
