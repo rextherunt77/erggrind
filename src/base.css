@@ -1,0 +1,53 @@
+/* same look as REPGrind and WODGrind */
+:root{--bg:#111418;--card:#1b2027;--line:#2a313b;--txt:#e9edf2;--mut:#8a95a3;--acc:#ff8c00;--ink:#14171c;--acc2:#3fb6ff;--ok:#3ccf7a;--warn:#ffc53d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 12px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+h1{font-size:17px;margin:0;letter-spacing:.5px;display:flex;align-items:center}
+.wm b{color:var(--acc)}
+.pill{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}
+.dot.on{background:var(--ok)}.dot.wait{background:var(--warn)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px}
+button{background:#262d36;color:var(--txt);border:0;border-radius:10px;padding:13px 4px;font-size:14px;font-weight:600;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35}
+button.p{background:var(--acc);color:var(--ink)}
+button.big{font-size:20px;padding:16px 4px}
+button svg{width:20px;height:20px;flex:none}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.row>button{flex:1}
+select,input{background:#151a20;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px;font-family:inherit}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+.note{color:var(--mut);font-size:13px}
+.bad{color:var(--warn)}
+label{display:flex;gap:8px;align-items:center}
+input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--acc)}
+.gear{background:none;padding:6px;line-height:0;color:var(--mut);border-radius:50%}
+.gear svg{width:24px;height:24px;display:block}
+.crow{display:flex;align-items:center;gap:6px;background:#111418;border:1px solid #2c333d;border-radius:12px;padding:6px 8px;margin:8px 0}
+.crow .cl{flex:1;font-size:15px}
+.crow input{width:72px;text-align:center;font-weight:700;padding:8px 4px;font-size:18px;font-variant-numeric:tabular-nums}
+.crow button{width:46px;height:42px;padding:0;font-size:22px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;color:var(--mut);font-size:13px}
+.sum b{font-size:22px;color:var(--txt);font-variant-numeric:tabular-nums}
+.k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.wodbig{font-size:52px;font-weight:800;letter-spacing:10px;text-align:center;color:var(--acc);font-variant-numeric:tabular-nums;margin:4px 0}
+input.code{width:110px;text-transform:uppercase;letter-spacing:6px;font-weight:800;font-size:22px;text-align:center}
+#wodBadge{display:none;white-space:nowrap;padding:3px 9px;border-radius:10px;background:var(--acc);color:var(--ink);font-weight:700;font-size:12px;min-height:0}
+.pane{display:none}.pane.on{display:block}
+#tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;background:#14171c;border-top:1px solid #262c35;padding-bottom:env(safe-area-inset-bottom)}
+#tabbar button{flex:1;background:none;border-radius:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#6b737d;padding:0}
+#tabbar button svg{width:22px;height:22px}
+#tabbar button.on{color:var(--acc)}
+#tabbar button.live::after{content:'';position:absolute;top:9px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#tabbar button{position:relative}
+.btnlink{display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;background:#262c35;color:var(--txt);text-decoration:none;font-weight:600}
+/* update bar and What's new – as in REPGrind */
+#updBar{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:30;background:#1b2027;border:1px solid var(--acc);border-radius:12px;padding:10px 12px;display:none;gap:10px;align-items:center;justify-content:space-between;font-size:14px;max-width:704px;margin:auto}
+#updBar.on{display:flex}#updBar #updN{color:var(--mut);font-size:12px;margin-top:2px}#updBar .ub{display:flex;gap:6px;flex-shrink:0}#updBar button{min-height:36px;padding:6px 12px}
+.nw{margin:4px 0 10px}.nw ul{margin:4px 0 0 18px;padding:0}.nw li{margin:2px 0}
+#dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#dlg.on{display:flex}#dlg .dbox{background:#1b2027;border:1px solid var(--acc);border-radius:14px;padding:16px;max-width:460px;width:100%}
+#dlg .dbox p{white-space:pre-line;margin:0 0 14px}#dlg .dbox button{width:100%}
