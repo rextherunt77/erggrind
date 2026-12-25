@@ -9,14 +9,10 @@ const TOWER = {
   pulla: { h: 24, per: 1, s: bun(0, 29, "#c9812f", "#8f4f1a", '<path d="M14 20Q32 4 50 14T88 16" fill="none" stroke="#5b2a0c" stroke-width="3" stroke-linecap="round"/><g fill="#fffdf6"><rect x="24" y="3" width="4" height="3"/><rect x="44" y="5" width="4" height="3"/><rect x="60" y="2" width="4" height="3"/><rect x="78" y="6" width="4" height="3"/></g>') },
   piirakka: { h: 22, per: 1, s: bun(0, 27, "#d99a45", "#a8662a", '<path d="M8 17l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 4 4" fill="none" stroke="#6b3a12" stroke-width="1.6"/>') }
 };
-function towRiders() {                                            // what this page has heard from each rider since it opened
-  for (const l of Object.values(lanes)) if (l.nc > 0) { const k = l.id + l.n; Tow.seen[k] = { n: l.n, cal: Math.max(l.nc, (Tow.seen[k] || { cal: 0 }).cal) }; }
-  const by = {}; for (const r of Object.values(Tow.seen)) by[r.n] = (by[r.n] || 0) + r.cal; return { by: "athlete", rows: Object.entries(by).map(([n, cal]) => ({ n, cal })).sort((a, b) => b.cal - a.cal) };
-}
 /* each picture stands for a round number of pieces, so that the highest tower fits */
-const Tow = { key: "", unit: 1, n: {}, seen: {} };
+const Tow = { key: "", unit: 1, n: {} };
 function towers(v) {
-  const bd = typeof chBoard === "function" ? chBoard() : towRiders(), rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
+  const bd = chBoard(), rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
   if (!rows.length) return false; const pcs = rows.map(r => Math.floor(r.cal / one + 1e-9)), H = row.clientHeight, em = row.clientWidth / Math.max(1, rows.length);
   const wide = Math.min(em - 10, parseFloat(getComputedStyle(row).fontSize) * 10, H * 80 / (30 + 10 * k.h)) || 100, fit = Math.max(1, Math.floor((H * .8 / wide * 100 - 30) / k.h)) * k.per, top = Math.max(...pcs);
   const key = [v.ev, v.kind, v.g].join(); if (key !== Tow.key) { Tow.key = key; Tow.unit = 1; Tow.n = {}; }
@@ -27,5 +23,5 @@ function towers(v) {
     if (m !== t.m) { t.from = Math.min(t.m, m); t.m = m; t.at = Date.now(); } const fresh = Date.now() - t.at < 700 ? t.from : 1e9;
     for (let j = 0; j < m; j++) { const a = Math.floor(j / k.per), x = k.per > 1 ? (j % k.per) * 25 : [0, 3, -2, 1][a % 4]; s += `<g transform="translate(${x} ${h - 6 - (a + 1) * k.h})"><g class="${j >= fresh ? "new" : ""}">${k.s}</g></g>`; }
     return `<div><b>${nf(pcs[i], 0)}</b><svg style="width:${wide.toFixed(0)}px" viewBox="0 0 100 ${h}">${s}</svg></div>`;
-  }).join("")); paint($("towNm"), rows.map(r => `<span>${esc(r.n)}</span>`).join("")); return true;
+  }).join("")); paint($("towNm"), rows.map(r => `<span>${esc(chName(r.n, bd.by))}</span>`).join("")); return true;
 }
