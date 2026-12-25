@@ -129,6 +129,38 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #stLink{font-size:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
 #stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3}
 @media (orientation:portrait){body.stream #stream{font-size:min(2.35vw,1.25vh)}#stBox{left:1em;right:1em;top:auto;width:auto;bottom:1em;height:56%}#stWho{left:1em;top:1em;bottom:auto}}
+/* the live screen's looks: the rider's colour view and the race lanes */
+#live{container-type:size}
+#lvMe{visibility:visible;position:absolute;inset:0;background:#1b2027;transition:background-color .5s;overflow:hidden}
+#lvMe .ly{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums;color:#fff}
+#lvMe .fill{color:var(--ink);transition:clip-path .5s linear,background-color .5s}
+#lvMe .hd{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;text-align:left}#lvMe .hd b{font-size:28px;font-weight:800;line-height:1}
+#lvMe .zn{font-size:min(13cqw,6.5cqh);font-weight:800;line-height:1.1;margin-top:auto}
+#lvMe .main{font-weight:800;line-height:.95;letter-spacing:-.04em;white-space:nowrap;margin:1.5cqh 0}
+#lvMe .ml{font-size:min(6cqw,3.4cqh);font-weight:800;line-height:1.25;color:inherit;text-transform:none;letter-spacing:0}
+#lvMe .nums{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:1.8cqh 12px;margin-top:auto}
+#lvMe .nums b{display:block;font-size:min(11cqw,5.4cqh);font-weight:800;line-height:1.05}#lvMe .nums span{font-size:15px;font-weight:700}
+#live #lvBtn{margin-top:auto}#live:not(.noerg) #lvBtn button{background:#14171c;box-shadow:0 0 0 1px #ffffff26}#live #lvBtn button.armed{background:#b3261e}
+#live:not(.noerg) #lvBody{visibility:hidden}#live.all #lvBody{visibility:visible}#live.all #lvMe{display:none}#live.noerg #lvAll{display:none}
+.lanes{padding:2px;display:grid;gap:.18em;font-size:15px;font-variant-numeric:tabular-nums}
+.ln,.lh{display:grid;grid-template-columns:1.5em 5.4em minmax(0,1fr) 3.1em;gap:.6em;align-items:center}
+.ln .rk{font-weight:800;color:var(--mut);text-align:right}.ln .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln .nu{font-weight:700;text-align:right}.lh{font-size:.8em;font-weight:600;color:var(--mut)}.lh .fi{display:flex;justify-content:space-between}.lh .nu{text-align:right;white-space:nowrap}
+.ln .tr{position:relative;height:var(--bh,30px);background:#171b21;border-radius:6px;display:flex;align-items:center;overflow:hidden}
+.ln .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .5s linear,background-color .5s}
+.ln .tr b{position:relative;padding:0 .5em;font-weight:800;white-space:nowrap;box-sizing:border-box;transition:width .5s linear}
+.ln .tr b.in{color:var(--ink);text-align:right}
+.ln .tr em{position:relative;margin-left:auto;padding-right:1em;font-style:normal;font-size:.8em;font-weight:600;color:var(--mut);white-space:nowrap}
+.flag .ln .tr::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:repeating-conic-gradient(#e9edf2 0 25%,#0b0d10 0 50%) 0 0/8px 8px}
+.ln.me{box-shadow:0 0 0 2px var(--acc);border-radius:7px}.ln.old{opacity:.5}.wd{display:none}
+.zl{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--txt)}.zl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+@container (min-width:760px){
+ #live:not(.noerg) #lvMe{display:block;right:50%}#live:not(.noerg) #lvBody{visibility:visible}#live:not(.noerg) #lvTop,#live:not(.noerg) #lvBody{margin-left:calc(50% + 6px)}#lvAll{display:none}
+ #lvMe .hd{display:none}#lvMe .zn{font-size:min(6cqw,9cqh)}#lvMe .ml{font-size:min(3cqw,5cqh)}#lvMe .nums{grid-template-columns:repeat(4,1fr)}#lvMe .nums b{font-size:min(4.4cqw,9cqh)}
+ #live.noerg .ln,#live.noerg .lh{grid-template-columns:1.5em 7em minmax(0,1fr) 3em 3.6em}#live.noerg .wd{display:block}#lvTop .zl{font-size:clamp(13px,1.4cqw,22px)}
+}
+@container (max-width:759px){#lvTop .zl{display:none}}
+@media (prefers-reduced-motion:reduce){#lvMe,#lvMe .fill,.ln .tr i,.ln .tr b{transition:none}}
 </style></head>
 <body>
 <header><h1><img src="icons/erggrind-icon.svg" width="26" height="26" alt="" style="margin-right:7px"><span class="wm">ERG<b>GRIND</b></span>&nbsp;<small id="ver" style="color:var(--mut);font-weight:500;letter-spacing:0"></small></h1><div class="pill"><button id="runPill" style="display:none"></button><button id="wodBadge"></button>
@@ -151,8 +183,8 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 <section class="pane" data-t="res"><div class="card" id="resCard"></div></section>
 <section class="pane" data-t="hist"><div class="card" id="bestCard"></div><div class="card" id="histCard"></div></section>
 <section class="pane" data-t="wod"><div class="card" id="wodCard"></div><div class="card" id="charCard"></div></section>
-<section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
-<div id="live"><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvClose"></button><button id="lvEnd" class="stop"></button></div></div>
+<section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="effCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
+<div id="live"><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvClose"></button><button id="lvEnd" class="stop"></button></div></div>
 <div id="stream" class="wait"><div id="stMsg"></div><div id="stWho"></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
 <div id="dlg"><div class="dbox"><p id="dlgT"></p><input type="text" id="dlgI" maxlength="20" style="width:100%;margin-bottom:12px"><div class="dl2"><button id="dlgNo"></button><button class="p" id="dlgOk">OK</button></div></div></div>
 <nav id="tabbar">
@@ -500,7 +532,7 @@ if (!Array.isArray(S.names)) S.names = []; if (S.name && !S.names.includes(S.nam
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
 function setName(n, old) {                                        // old: rename this one, else add or choose
   n = cleanName(n); if (!n) return; const i = S.names.indexOf(old); if (i >= 0) S.names[i] = n; else S.names.push(n);
-  S.names = [...new Set(S.names)].slice(-12); if (i < 0 || S.name === old) { S.name = n; if (my.fin && X.phase === "run") my.fin.n = n; }
+  if (i >= 0 && S.pw && S.pw[old]) { S.pw[n] = S.pw[old]; if (n !== old) delete S.pw[old]; } S.names = [...new Set(S.names)].slice(-12); if (i < 0 || S.name === old) { S.name = n; if (my.fin && X.phase === "run") my.fin.n = n; }
   save(); myTick(true); Wod.publish(); renderAll();
 }
 const renameMe = n => { n = cleanName(n); setName(n, S.names.includes(n) ? null : S.name); };
@@ -607,7 +639,7 @@ function mine() {
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
   const fresh = Date.now() - g.wAt < 4000 && g.speed > .1;
-  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
+  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, pw: pwOf(f ? f.n : S.name), iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
 }
 let sentAt = 0, sentS = -1;
 function myTick(force) {
@@ -623,7 +655,7 @@ function onLane(o, peer) {
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
   chTake(id, o.ev, o.tc);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -1019,20 +1051,81 @@ function openLive() { if (STREAM) return; $("live").classList.add("on"); awake()
 function closeLive() { $("live").classList.remove("on"); }
 function drawLive() {
   if (!$("live").classList.contains("on")) return; const w = X.w, l = lanes[aid], left = (X.go - cnow()) / 1000, run = X.phase === "run", cd = run && left > 0;
-  $("live").classList.toggle("noerg", !l); paint($("lvT"), `<b>${X.phase === "idle" ? "ERGGrind" : esc(title(w))}</b>${Wod.code ? " · " + esc(Wod.code) : ""}`); paint($("lvClk"), run ? ft(Math.max(0, -left)) : "");
+  $("live").classList.toggle("noerg", !l); paint($("lvT"), `<b>${X.phase === "idle" ? "ERGGrind" : esc(title(w))}</b>${Wod.code ? " · " + esc(Wod.code) : ""}${l ? "" : zoneKey()}`); paint($("lvClk"), run ? ft(Math.max(0, -left)) : "");
   const c = $("lvCd"), n = Math.ceil(left); c.className = cd ? "on" : run && left > -1 ? "on go" : ""; paint(c, cd ? `<b>${n}</b><span>${esc(title(w))}</span>` : `<b>GO</b>`);
-  let h = "";
-  if (l) {
-    let v, lab, k = ""; if (l.s === 6 || l.s === 7) { v = timed(w) ? (w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(l.d); lab = l.s === 6 ? T("finished") : T("stopped"); k = l.s === 6 ? "ok" : ""; }
-    else if (l.s === 5) { v = ft(l.rest); lab = T("rest"); k = "rest"; }
-    else if (w.k === "free") { v = ft(l.t); lab = T("time"); }
-    else { const one = total(w, l.m) / (w.k === "iv" ? w.n : 1), x = have(w, l), rem = Math.max(0, one - (w.k === "iv" ? x % one : x)); v = w.u === "s" ? ft(Math.ceil(rem)) : Math.ceil(rem); lab = (w.u === "m" ? T("metres left") : w.u === "s" ? T("time left") : T("calories left")) + (w.k === "iv" ? ` · ${T("round")} ${Math.min(w.n, Math.floor(x / one + 1e-6) + 1)}/${w.n}` : ""); }
-    const all = Object.values(lanes); if (all.length > 1 && l.t > 0) lab += ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}`;
-    h = `<div class="main ${k}">${v}</div><div class="ml">${lab}</div>${tiles(l)}`;
-  }
-  paint($("lvMe"), h); $("lvMe").style.display = l ? "" : "none"; paint($("lvBd"), board(w, true) || `<p class="note">${T("No ergs yet.")}</p>`);
+  drawViews(w, l, run ? ft(Math.max(0, -left)) : "");
   $("lvEnd").style.display = isCoach() && run ? "" : "none";
 }
+/* ================= the live screen's looks =================
+   Colour: the rider's whole screen fills up on the way to the goal, in the colour of the effort. Race lanes: everyone on the way to the finish.
+   Effort is watts against the rider's own hard limit (S.pw by name, sent along as pw): easy under 60 %, steady under 100 %, hard under 150 %, then max. */
+Object.assign(FI, { "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
+  "Hard starts at": "Kova alkaa", "for {0}": "urheilijalle {0}", "Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.": "Jokaisella urheilijalla voi olla oma raja. Se värittää livenäytön ja oman radan tulostaululla.", "Less": "Vähemmän", "More": "Enemmän" });
+const PW0 = 200, ZONES = [["Easy", "#3fb6ff", "#0e3450", 0], ["Steady", "#3ccf7a", "#0f3d26", .6], ["Hard", "#ffb020", "#4a3206", 1], ["Max", "#ff5a4f", "#4d1512", 1.5]];
+const pwOf = n => { const v = S.pw && +S.pw[n]; return v >= 40 && v <= 1500 ? v : PW0; };
+const effort = {};                                                // by phone id: watts smoothed over a few seconds, and a zone that does not flicker at a limit
+function zoneOf(l) {
+  const n = Date.now(), e = effort[l.id] || (effort[l.id] = { w: l.w, z: -1, at: n, sid: X.sid }); if (n - e.at > 6000 || e.sid !== X.sid) Object.assign(e, { w: l.w, z: -1, sid: X.sid });
+  e.w += (l.w - e.w) * (1 - Math.exp(-(n - e.at) / 2500)); e.at = n; if (!(l.w > 0) && e.w < 15) { e.z = -1; return null; }
+  const q = e.w / (l.pw || PW0), at = k => ZONES.reduce((z, x, i) => q >= x[3] * k ? i : z, 0);
+  if (e.z < 0) e.z = at(1); else { const up = at(1.03), dn = at(.97); if (up > e.z) e.z = up; else if (dn < e.z) e.z = dn; } return ZONES[e.z];
+}
+const num = v => v ? nf(Math.round(v), 0) : "–";
+const zoneKey = () => `<span class="zl">${ZONES.map(z => `<span><i style="background:${z[1]}"></i>${T(z[0])}</span>`).join("")}</span>`;
+/* what: the big number, its label, and how full the screen is */
+function goalOf(w, l) {
+  if (l.s === 6 || l.s === 7) return { v: timed(w) ? (w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : w.sc === "c" && w.k !== "free" || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
+  if (w.k === "free") return { v: ft(l.t), lab: T("time"), f: 1 };
+  const one = total(w, l.m) / (w.k === "iv" ? w.n : 1), x = have(w, l), rnd = w.k === "iv" ? ` · ${T("round")} ${Math.min(w.n, Math.floor(x / one + 1e-6) + 1)}/${w.n}` : "";
+  if (l.s === 5) return { v: ft(l.rest), lab: T("rest") + rnd, f: w.r ? 1 - Math.min(1, l.rest / w.r) : 1 };
+  const done = w.k === "iv" ? x % one : x, rem = Math.max(0, one - done);
+  return { v: w.u === "s" ? ft(Math.ceil(rem)) : Math.ceil(rem), lab: (w.u === "m" ? T("metres left") : w.u === "s" ? T("time left") : T("calories left")) + rnd, f: Math.min(1, done / one) };
+}
+function colourView(w, l, clk) {
+  const z = l.s === 4 ? zoneOf(l) : null, g = goalOf(w, l), all = Object.values(lanes), el = $("lvMe");
+  const [name, c, dark] = l.s === 5 ? [T("Rest"), "#a9b8ca", "#28323e"] : l.s === 6 ? [T("Finished"), "#e9edf2", "#28323e"] : z ? [T(z[0]), z[1], z[2]] : [l.s === 4 ? T("Not moving") : ST()[l.s] || "", "#8a95a3", "#1b2027"];
+  const lab = g.lab + (all.length > 1 && l.t > 0 ? ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}` : ""), wide = innerWidth >= 760;
+  const size = Math.min(64, 150 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(calH(l)), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
+  if (!el.firstChild) el.innerHTML = '<div class="ly"></div><div class="ly fill" aria-hidden="true"></div>';
+  const [a, b] = el.children; paint(a, h); paint(b, h); el.style.backgroundColor = dark; b.style.backgroundColor = c; b.style.clipPath = `inset(${((1 - g.f) * 100).toFixed(1)}% 0 0 0)`;
+}
+/* Race lanes. With a goal the bar is how much is done. In a timed piece the leader's bar follows the clock and the others show how far behind they are. */
+function raceLanes(w) {
+  const el = $("lvBd"), ran = X.phase === "run" || X.phase === "done", all = Object.values(lanes), ls = ran ? rank(w, all) : all.sort((a, b) => a.ci - b.ci), n = ls.length;
+  if (!n) { el._k = ""; paint(el, `<p class="note">${T("No ergs yet.")}</p>`); return; }
+  const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 34) / n - 3)), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
+  const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = w.sc === "c" && w.k !== "free";
+  const key = ls.map(l => l.id).join() + flag + tv + S.lang + JSON.stringify(w);
+  if (el._k !== key) {                                            // rows stay in place between updates, so the bars glide
+    el._k = key; el._h = null;
+    el.innerHTML = `<div class="lanes ${flag ? "flag" : ""}"><div class="lh"><span></span><span></span><span class="fi"><span></span><span>${flag ? T("Finish") + ", " + esc(w.k === "iv" ? title(w) : w.x2 && w.u === "m" ? title(w) : amount(w.u, w.v)) : ""}</span></span><span class="nu wd">watts</span><span class="nu">cal/h</span></div>${ls.map(() => `<div class="ln"><span class="rk"></span><span class="nm"></span><div class="tr"><i></i><b></b><em></em></div><span class="nu wd"></span><span class="nu"></span></div>`).join("")}</div>`;
+  }
+  const box = el.firstChild; box.style.fontSize = fs.toFixed(1) + "px"; box.style.setProperty("--bh", rh.toFixed(1) + "px");
+  ls.forEach((l, i) => {
+    const r = box.children[i + 1], [rk, nm, tr, wt, ch] = r.children, [bar, val, inf] = tr.children, z = l.s === 4 ? zoneOf(l) : null, on = ran && l.t > 0, old = l.id !== aid && Date.now() - l.at > 5000;
+    const f = !on ? 0 : w.k === "free" ? score(w, l) / top * .9 : timed(w) ? score(w, l) / top * (l.s === 6 ? 1 : Math.max(...ls.map(q => prog(w, q)))) : prog(w, l);
+    const v = !on ? "" : timed(w) ? Math.floor(calS ? l.cal : l.d) + (calS ? " cal" : " m") : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)) + (w.u === "m" ? " m" : " cal");
+    r.className = "ln" + (l.id === aid ? " me" : "") + (old ? " old" : ""); paint(rk, on ? String(placeOf(w, ls, l)) : ""); paint(nm, esc(l.n)); nm.title = l.n;
+    bar.style.width = (f * 100).toFixed(1) + "%"; bar.style.backgroundColor = l.s === 6 ? "#e9edf2" : z ? z[1] : "#8a95a3";
+    const inside = f * tr.clientWidth > (v.length + 1) * fs * .62; val.className = inside ? "in" : ""; val.style.width = inside ? (f * 100).toFixed(1) + "%" : ""; val.style.marginLeft = inside || !f ? "" : (f * 100).toFixed(1) + "%"; paint(val, v);
+    const st = old ? T("no signal") : l.s === 5 ? T("rest") + " " + ft(l.rest) : l.s === 4 || on && l.s === 6 ? "" : (l.s === 3 ? "✓ " : "") + (ST()[l.s] || ""), note = (l.early ? `<span class="warn">${T("early start")}</span> ` : "") + (l.s >= 8 || old ? `<span class="warn">${st}</span>` : st);
+    paint(inf, f > .7 && note ? "" : note); paint(wt, num(l.w)); paint(ch, num(calH(l)));
+  });
+}
+let lvAll = false;
+function drawViews(w, l, clk) {
+  $("live").classList.toggle("all", !!l && lvAll); $("lvMe").style.display = l ? "" : "none"; $("lvAll").textContent = lvAll ? T("My numbers") : T("Everyone");
+  if (l) colourView(w, l, clk); if (!l || lvAll || innerWidth >= 760) raceLanes(w);
+}
+$("lvAll").onclick = () => { lvAll = !lvAll; drawLive(); };
+function renderEff() {
+  const p = pwOf(S.name), b = ZONES.map((z, i) => `<span><i style="background:${z[1]}"></i>${T(z[0])} ${i < 3 ? (i ? Math.round(p * z[3]) + "–" : "<") + Math.round(p * ZONES[i + 1][3]) : ">" + Math.round(p * z[3])} W</span>`).join("");
+  $("effCard").innerHTML = `<h2>${T("Effort colours")}</h2><div class="crow"><span class="cl">${T("Hard starts at")}${S.name ? `<br><span class="note">${T("for {0}", esc(S.name))}</span>` : ""}</span><button data-e="-10" aria-label="${T("Less")}">−</button><input id="effW" inputmode="numeric" value="${p}" aria-label="${T("Hard starts at")}"><button data-e="10" aria-label="${T("More")}">+</button><span>W</span></div><div class="zl">${b}</div><p class="note">${T("Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.")}</p>`;
+  const set = v => { v = Math.round(v); if (v >= 40 && v <= 1500) { S.pw = Object.assign({}, S.pw, { [S.name]: v }); save(); myTick(true); } renderEff(); };
+  $("effCard").querySelectorAll("[data-e]").forEach(x => x.onclick = () => set(pwOf(S.name) + +x.dataset.e)); $("effW").onchange = e => set(+e.target.value);
+}
+const calH = l => l.w > 0 ? l.w * 3.4416 + 300 : 0;
 function cues() {
   if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
@@ -1083,7 +1176,7 @@ function renderPrefs() {
 function renderAll() {
   document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
   for (const k in APPS) { const e = $("app" + k); if (APPS[k][0]) e.href = APPS[k][0]; e.querySelector("div>small").textContent = T(APPS[k][1]); }
-  renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderRes(); renderHist(); drawLive();
+  renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive();
 }
 /* update notice, as in REPGrind and WODGrind: never during a workout; Later hides it until the next version */
 const vNum = v => String(v).split(/[.-]/).map(Number), vNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };

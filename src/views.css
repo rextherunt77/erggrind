@@ -1,0 +1,32 @@
+/* the live screen's looks: the rider's colour view and the race lanes */
+#live{container-type:size}
+#lvMe{visibility:visible;position:absolute;inset:0;background:#1b2027;transition:background-color .5s;overflow:hidden}
+#lvMe .ly{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums;color:#fff}
+#lvMe .fill{color:var(--ink);transition:clip-path .5s linear,background-color .5s}
+#lvMe .hd{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;text-align:left}#lvMe .hd b{font-size:28px;font-weight:800;line-height:1}
+#lvMe .zn{font-size:min(13cqw,6.5cqh);font-weight:800;line-height:1.1;margin-top:auto}
+#lvMe .main{font-weight:800;line-height:.95;letter-spacing:-.04em;white-space:nowrap;margin:1.5cqh 0}
+#lvMe .ml{font-size:min(6cqw,3.4cqh);font-weight:800;line-height:1.25;color:inherit;text-transform:none;letter-spacing:0}
+#lvMe .nums{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:1.8cqh 12px;margin-top:auto}
+#lvMe .nums b{display:block;font-size:min(11cqw,5.4cqh);font-weight:800;line-height:1.05}#lvMe .nums span{font-size:15px;font-weight:700}
+#live #lvBtn{margin-top:auto}#live:not(.noerg) #lvBtn button{background:#14171c;box-shadow:0 0 0 1px #ffffff26}#live #lvBtn button.armed{background:#b3261e}
+#live:not(.noerg) #lvBody{visibility:hidden}#live.all #lvBody{visibility:visible}#live.all #lvMe{display:none}#live.noerg #lvAll{display:none}
+.lanes{padding:2px;display:grid;gap:.18em;font-size:15px;font-variant-numeric:tabular-nums}
+.ln,.lh{display:grid;grid-template-columns:1.5em 5.4em minmax(0,1fr) 3.1em;gap:.6em;align-items:center}
+.ln .rk{font-weight:800;color:var(--mut);text-align:right}.ln .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln .nu{font-weight:700;text-align:right}.lh{font-size:.8em;font-weight:600;color:var(--mut)}.lh .fi{display:flex;justify-content:space-between}.lh .nu{text-align:right;white-space:nowrap}
+.ln .tr{position:relative;height:var(--bh,30px);background:#171b21;border-radius:6px;display:flex;align-items:center;overflow:hidden}
+.ln .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .5s linear,background-color .5s}
+.ln .tr b{position:relative;padding:0 .5em;font-weight:800;white-space:nowrap;box-sizing:border-box;transition:width .5s linear}
+.ln .tr b.in{color:var(--ink);text-align:right}
+.ln .tr em{position:relative;margin-left:auto;padding-right:1em;font-style:normal;font-size:.8em;font-weight:600;color:var(--mut);white-space:nowrap}
+.flag .ln .tr::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:repeating-conic-gradient(#e9edf2 0 25%,#0b0d10 0 50%) 0 0/8px 8px}
+.ln.me{box-shadow:0 0 0 2px var(--acc);border-radius:7px}.ln.old{opacity:.5}.wd{display:none}
+.zl{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--txt)}.zl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+@container (min-width:760px){
+ #live:not(.noerg) #lvMe{display:block;right:50%}#live:not(.noerg) #lvBody{visibility:visible}#live:not(.noerg) #lvTop,#live:not(.noerg) #lvBody{margin-left:calc(50% + 6px)}#lvAll{display:none}
+ #lvMe .hd{display:none}#lvMe .zn{font-size:min(6cqw,9cqh)}#lvMe .ml{font-size:min(2.6cqw,5cqh)}#lvMe .nums{grid-template-columns:repeat(4,1fr)}#lvMe .nums b{font-size:min(4.4cqw,9cqh)}
+ #live.noerg .ln,#live.noerg .lh{grid-template-columns:1.5em 7em minmax(0,1fr) 3em 3.6em}#live.noerg .wd{display:block}#lvTop .zl{font-size:clamp(13px,1.4cqw,22px)}
+}
+@container (max-width:759px){#lvTop .zl{display:none}}
+@media (prefers-reduced-motion:reduce){#lvMe,#lvMe .fill,.ln .tr i,.ln .tr b{transition:none}}

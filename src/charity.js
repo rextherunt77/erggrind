@@ -3,7 +3,7 @@
    phones up, keeps the event and tells everyone. ?stream=CODE is the picture for the live stream (web widget in PRISM Live or OBS). */
 const STREAM = qp.get("stream") || "";
 const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 90000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 10, k: 359, eaten: 0, base: 0, by: {} };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
-const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
+const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
 let CE = null, CS = null, CV = null, chAt = 0;                      // CE the coach's event, CS what this phone has biked, CV what the coach says
 const chNum = (x, a, b, d) => { x = +x; return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
 const chWhole = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0);
@@ -79,6 +79,16 @@ const Pile = {
         g.translate(0, R * .28); g.scale(1, .82); const half = (k, n) => { g.beginPath(); g.moveTo(R - R * k, R * 1.2); for (let i = 0; i <= 40; i++) { const a = Math.PI + i / 40 * Math.PI; g.lineTo(R + Math.cos(a) * R * k * (1 + n * Math.abs(Math.sin(i * .95))), R * 1.2 + Math.sin(a) * R * 1.15 * k * (1 + n * Math.abs(Math.sin(i * .95)))); } g.quadraticCurveTo(R, R * 1.55, R - R * k, R * 1.2); g.closePath(); };
         half(.93, .05); g.fillStyle = `hsl(28 66% ${32 + l}%)`; g.fill(); half(.8, 0); g.fillStyle = rad([0, `hsl(37 78% ${64 + l}%)`], [.6, `hsl(31 70% ${48 + l}%)`], [1, `hsl(26 66% ${36 + l}%)`]); g.fill();
         g.strokeStyle = "#5a2c0c80"; g.lineWidth = Math.max(.6, px / 45); for (let i = 1; i < 12; i++) { const a = Math.PI + i / 12 * Math.PI; g.beginPath(); g.moveTo(R + Math.cos(a) * R * .8, R * 1.2 + Math.sin(a) * R * .92); g.lineTo(R + Math.cos(a) * R * .92, R * 1.2 + Math.sin(a) * R * 1.06); g.stroke(); }
+      } else if (kind === "munkki" || kind === "rinkeli") {        // a sugared doughnut, with or without the hole
+        blob(g, R, a => .94 + .02 * Math.sin(a * 3 + s)); g.fillStyle = rad([0, `hsl(33 72% ${58 + l}%)`], [.6, `hsl(28 66% ${44 + l}%)`], [1, `hsl(24 64% ${29 + l}%)`]); g.fill();
+        g.globalCompositeOperation = "source-atop"; if (kind === "munkki") { g.strokeStyle = "#f3cf94b0"; g.lineWidth = px / 11; g.beginPath(); g.arc(R, R * .1, R * 1.28, .5, 2.64); g.stroke(); }
+        g.fillStyle = "#fff8e8e0"; for (let i = 0, m = Math.min(80, px * 1.2), k = Math.max(.8, px / 34); i < m; i++) { const a = Math.random() * 7, d = Math.sqrt(Math.random()) * R * .9; g.fillRect(R + Math.cos(a) * d, R + Math.sin(a) * d, k, k); }
+        if (kind === "rinkeli") { g.strokeStyle = "#6b3812a0"; g.lineWidth = px / 18; g.beginPath(); g.arc(R, R, R * .33, 0, 7); g.stroke(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(R, R, R * .3, 0, 7); g.fill(); }
+      } else if (kind === "viineri") {                            // a danish: layers, jam in the middle, icing over it
+        blob(g, R, a => .91 + .045 * Math.sin(a * 4 + s)); g.fillStyle = rad([0, `hsl(37 78% ${64 + l}%)`], [.65, `hsl(31 70% ${50 + l}%)`], [1, `hsl(26 66% ${34 + l}%)`]); g.fill();
+        g.strokeStyle = "#8a4a16a0"; g.lineWidth = Math.max(.6, px / 34); for (const d of [.78, .62]) { g.beginPath(); g.arc(R, R, R * d, d * 4, d * 4 + 5.4); g.stroke(); }
+        g.fillStyle = "#b81f35"; g.beginPath(); g.arc(R, R, R * .4, 0, 7); g.fill(); g.fillStyle = "#e8606f"; g.beginPath(); g.arc(R * .88, R * .86, R * .12, 0, 7); g.fill();
+        g.strokeStyle = "#fffdf6"; g.lineWidth = Math.max(.9, px / 17); g.lineCap = g.lineJoin = "round"; g.beginPath(); for (let i = 0; i < 8; i++) g.lineTo(R * (.42 + i * .165), R * (i % 2 ? 1.42 : .58)); g.stroke();
       } else {                                                    // a cinnamon bun: swirl and pearl sugar
         blob(g, R, a => .92 + .04 * Math.sin(a * 3 + s)); g.fillStyle = rad([0, `hsl(35 76% ${62 + l}%)`], [.65, `hsl(29 68% ${46 + l}%)`], [1, `hsl(24 64% ${32 + l}%)`]); g.fill();
         g.strokeStyle = "#5b2a0cc0"; g.lineWidth = Math.max(.8, px / 16); g.lineCap = "round"; g.beginPath(); for (let i = 0; i < 70; i++) { const a = i * .24, d = R * (.06 + i * .0105); g.lineTo(R + Math.cos(a) * d, R + Math.sin(a) * d); } g.stroke();
@@ -90,7 +100,7 @@ const Pile = {
   setup(v) {                                                      // sized so that the target fills the jar
     const cv = $("pile"), W = cv.clientWidth, H = cv.clientHeight, goal = Math.max(1, Math.min(4000, Math.round(v.goal * 1000 / v.g))), key = [W, H, goal, v.kind].join(); if (key === this.key || !W || !H) return; this.key = key;
     this.dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * this.dpr; cv.height = H * this.dpr; this.scale = v.goal * 1000 / v.g / goal; this.W = W; this.H = H;
-    this.r = Math.min(W / 5, H / 5, Math.sqrt((W - 8) * H * .65 / (goal * Math.PI))); this.look = { kuula: 1, pulla: 1.08, piirakka: 1.4 }[v.kind]; this.img = this.sprite(this.r * this.look, v.kind); this.e = 4 + this.r * (this.look - 1) * .7; this.cap = Math.ceil(goal * 1.06);
+    this.r = Math.min(W / 5, H / 5, Math.sqrt((W - 8) * H * .65 / (goal * Math.PI))); this.look = ({ kuula: 1, piirakka: 1.4 }[v.kind] || 1.08); this.img = this.sprite(this.r * this.look, v.kind); this.e = 4 + this.r * (this.look - 1) * .7; this.cap = Math.ceil(goal * 1.06);
     this.bg = document.createElement("canvas"); this.bg.width = cv.width; this.bg.height = cv.height; this.lay(this.n);
   },
   lay(n) {                                                        // a pile already at rest, for what was done before this page opened
