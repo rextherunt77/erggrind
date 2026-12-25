@@ -27,7 +27,7 @@ function colourView(w, l, clk) {
   const z = l.s === 4 ? zoneOf(l) : null, g = goalOf(w, l), all = Object.values(lanes), el = $("lvMe");
   const [name, c, dark] = l.s === 5 ? [T("Rest"), "#a9b8ca", "#28323e"] : l.s === 6 ? [T("Finished"), "#e9edf2", "#28323e"] : z ? [T(z[0]), z[1], z[2]] : [l.s === 4 ? T("Not moving") : ST()[l.s] || "", "#8a95a3", "#1b2027"];
   const lab = g.lab + (all.length > 1 && l.t > 0 ? ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}` : ""), wide = innerWidth >= 760;
-  const size = Math.min(64, 165 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  const size = Math.min(64, 152 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
   const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(calH(l)), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
   if (!el.firstChild) el.innerHTML = '<div class="ly"></div><div class="ly fill" aria-hidden="true"></div>';
   const [a, b] = el.children; paint(a, h); paint(b, h); el.style.backgroundColor = dark; b.style.backgroundColor = c; b.style.clipPath = `inset(${((1 - g.f) * 100).toFixed(1)}% 0 0 0)`;
@@ -36,9 +36,9 @@ function colourView(w, l, clk) {
 function raceLanes(w) {
   const el = $("lvBd"), ran = X.phase === "run" || X.phase === "done", all = Object.values(lanes), ls = ran ? rank(w, all) : all.sort((a, b) => a.ci - b.ci), n = ls.length;
   if (!n) { el._k = ""; paint(el, `<p class="note">${T("No ergs yet.")}</p>`); return; }
-  const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 34) / n - 3)), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
+  const wide = innerWidth >= 760, tv = wide && !lanes[aid], H = $("lvBody").clientHeight, rh = Math.max(tv ? 14 : 34, Math.min(tv ? 64 : 44, (H - 6) / (n * 1.12 + .95))), fs = tv ? Math.max(10, Math.min(34, rh * .66, innerWidth / 42)) : 15;
   const flag = ran && w.k !== "free", top = Math.max(1e-6, ...ls.map(l => score(w, l))), calS = w.sc === "c" && w.k !== "free";
-  const key = ls.map(l => l.id).join() + flag + tv + S.lang + JSON.stringify(w);
+  const key = [n, flag].join() + tv + S.lang + JSON.stringify(w);
   if (el._k !== key) {                                            // rows stay in place between updates, so the bars glide
     el._k = key; el._h = null;
     el.innerHTML = `<div class="lanes ${flag ? "flag" : ""}"><div class="lh"><span></span><span></span><span class="fi"><span></span><span>${flag ? T("Finish") + ", " + esc(w.k === "iv" ? title(w) : w.x2 && w.u === "m" ? title(w) : amount(w.u, w.v)) : ""}</span></span><span class="nu wd">watts</span><span class="nu">cal/h</span></div>${ls.map(() => `<div class="ln"><span class="rk"></span><span class="nm"></span><div class="tr"><i></i><b></b><em></em></div><span class="nu wd"></span><span class="nu"></span></div>`).join("")}</div>`;
