@@ -1,6 +1,6 @@
 // ERGGrind offline support: the app opens without internet after the first visit.
 // Network first (so a new version shows up at once when online), the saved copy when offline.
-const CACHE = 'erggrind-0.5.0';
+const CACHE = 'erggrind-0.6.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon-180.png', './icons/erggrind-icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('erggrind-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
