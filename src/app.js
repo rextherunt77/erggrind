@@ -8,13 +8,17 @@ const S = Object.assign({ name: "", names: [], lang: /^fi/i.test(navigator.langu
 const save = () => store(KEY, S);
 const aid = (() => { let a = qp.get("stream") ? null : load("eg_aid", null); if (!a) { a = Math.random().toString(36).slice(2, 12); store("eg_aid", a); } return a; })();
 // athletes who use this phone: the chosen one's name goes on the board
-if (!Array.isArray(S.names)) S.names = []; if (S.name && !S.names.includes(S.name)) S.names.push(S.name);
+if (!Array.isArray(S.names)) S.names = []; if (!S.teams || typeof S.teams !== "object") S.teams = {};   // teams: athlete name -> team
+ if (S.name && !S.names.includes(S.name)) S.names.push(S.name);
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const teamOf = n => S.teams[n] || "";
+function setTeam(n, t) { t = cleanName(t); if (t) S.teams[n] = t; else delete S.teams[n]; }
 function setName(n, old) {                                        // old: rename this one, else add or choose
-  n = cleanName(n); if (!n) return; const i = S.names.indexOf(old); if (i >= 0) S.names[i] = n; else S.names.push(n);
-  S.names = [...new Set(S.names)].slice(-12); if (i < 0 || S.name === old) { S.name = n; if (my.fin && X.phase === "run") my.fin.n = n; }
+  n = cleanName(n); if (!n) return; myTick(true); const i = S.names.indexOf(old); if (i >= 0) S.names[i] = n; else S.names.push(n);
+  S.names = [...new Set(S.names)].slice(-12); for (const k in S.teams) if (!S.names.includes(k) && k !== n) delete S.teams[k]; if (i < 0 || S.name === old) { S.name = n; if (my.fin && X.phase === "run") my.fin.n = n; }
   save(); myTick(true); Wod.publish(); renderAll();
 }
+function namedByCoach(d) { const n = cleanName(d.n), old = S.name; if (!n) return; if ("tm" in d) setTeam(n, d.tm); if (n === old) return setName(n); if (d.fix) chRename(old, n); d.add ? setName(n) : renameMe(n); }   // fix: a typo, the calories follow the name; add: a new rider on this erg
 const renameMe = n => { n = cleanName(n); setName(n, S.names.includes(n) ? null : S.name); };
 const T = (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), S.lang === "fi" && FI[s] || s);
 
@@ -124,12 +128,12 @@ function mine() {
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
   const fresh = Date.now() - g.wAt < 4000 && g.speed > .1;
-  return { ...chLane(), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, ch: f ? calH(f.cal, f.t) : fresh ? g.calh : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
+  return { ...chLane(), tm: teamOf(f ? f.n : S.name), aid, n: (f ? f.n : S.name) || T("Athlete"), m: g.m || "bike", s, sid: X.sid, t: f ? f.t : g.t, d: f ? f.d : g.d, cal: f ? f.cal : g.cal, w: f ? f.watts : fresh ? g.watts : 0, ch: f ? calH(f.cal, f.t) : fresh ? g.calh : 0, p: f ? (f.d ? per(g.m) * f.t / f.d : 0) : on ? pace : 0, r: f ? f.rate : g.speed > .1 ? g.rate : 0, h: f ? f.hr : g.hr, df: g.df, iv: g.iv, rest: g.resting ? g.rest : 0, ti: f ? f.ti : 0, early: my.early, ivs: f ? f.iv.map(x => [x.t, x.d]).slice(0, 50) : 0 };
 }
-let sentAt = 0, sentS = -1;
+let sentAt = 0, sentS = -1, byAt = 0;
 function myTick(force) {
   const d = mine(); if (!d) return; const n = Date.now();
-  if (d.s !== sentS || force || n - sentAt >= (d.s === 4 || d.s === 5 ? 250 : 1000)) { sentAt = n; sentS = d.s; onLane(d, null); Wod.send("d", d); }
+  if (d.s !== sentS || force || n - sentAt >= (d.s === 4 || d.s === 5 ? 250 : 1000)) { sentAt = n; sentS = d.s; onLane(isCoach() ? { ...d, by: chBy() } : d, null); Wod.send("d", force || n - byAt > 2000 ? (byAt = n, { ...d, by: chBy() }) : d); }
 }
 setInterval(myTick, 250);
 /* ---- lanes: every phone sends its own numbers straight to every other phone ---- */
@@ -139,8 +143,8 @@ function onLane(o, peer) {
   if (o.s === 0) { if (lanes[id] && !(lanes[id].t > 0)) delete lanes[id]; draw(); return; }
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
-  chTake(id, o.ev, o.tc);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  chTake(id, o.ev, o.tc, o.by);
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -278,7 +282,7 @@ const Wod = {
     n.on("pong", (d, p) => { if (p !== this.coach || !d) return; const t = Date.now(), rtt = t - d.t; if (!(rtt >= 0 && rtt < 10000) || !isFinite(d.tc)) return; if (!this.best || rtt <= this.best.rtt * 1.5 || t - this.best.at > 60000) { this.best = { rtt, at: t }; off = d.tc - (d.t + rtt / 2); } });
     n.on("st", (m, p) => this.onSt(m, p)); n.on("d", (d, p) => onLane(d, p));
     n.on("ch", (d, p) => { if (this.role === "athlete" && p === this.coach) chHear(d); });
-    n.on("nm", (d, p) => { if (this.role === "athlete" && p === this.coach && d && d.aid === aid) renameMe(d.n); });   // the coach names the athlete on this erg
+    n.on("nm", (d, p) => { if (this.role === "athlete" && p === this.coach && d && d.aid === aid) namedByCoach(d); });   // the coach names the athlete on this erg
     n.onJoin(p => { this.peers.add(p); dlog("peer in, relays " + this.relays()); role === "coach" ? this.publish(p) : hello(p); myTick(true); renderWod(); });
     n.onLeave(p => { this.peers.delete(p); delete this.seen[p]; if (p === this.coach) this.coach = null; renderWod(); draw(); });
     this.timer = setInterval(() => {
@@ -365,7 +369,7 @@ function renderBtns() {
 function renderWod() {
   let h = `<h2>WOD Code</h2>`;
   if (Wod.role) { const n = Wod.peers.size; h += `<div class="wodbig">${esc(Wod.code)}</div><p class="note">${Wod.role === "coach" ? T("Athletes open ERGGrind on the phone at their erg and join with this code. A phone or TV without an erg shows the leaderboard.") : T("You follow the coach's workout. Your erg is set up for you.")}</p><div class="row">${Wod.role === "coach" ? `<button class="p" id="wShare">${T("Share the code")}</button>` : `<button class="p" id="wLive">${T("Live screen")}</button>`}<button id="wLeave">${Wod.role === "coach" ? T("Close the room") : T("Leave")}</button></div><p class="note" style="margin-top:12px"><span class="dot ${n ? "on" : "wait"}"></span> ${T("{0} other phones connected", n)} · ${T("connection service {0}/{1}", Wod.relays(), RELAYS.length)}</p>`; }
-  if (Wod.role === "coach") { const ls = Object.values(lanes).sort((a, b) => a.ci - b.ci); h += `<h2 style="margin-top:16px">${T("Athletes")}</h2>` + (ls.map(l => `<button class="hi" data-nm="${esc(l.id)}"><span><b><i class="cd" style="background:${col(l.ci)}"></i>${esc(l.n)}</b><small>${MN[l.m]}${ST()[l.s] ? " · " + ST()[l.s] : ""}</small></span><span>✎</span></button>`).join("") || `<p class="note">${T("Athletes show here when their erg is connected.")}</p>`) + (ls.length ? `<p class="note">${T("Tap a name to change it. It changes on the athlete's phone too.")}</p>` : ""); }
+  if (Wod.role === "coach") { const ls = Object.values(lanes).sort((a, b) => a.ci - b.ci); h += `<h2 style="margin-top:16px">${T("Athletes")}</h2>` + (ls.map(l => `<button class="hi" data-nm="${esc(l.id)}"><span><b><i class="cd" style="background:${col(l.ci)}"></i>${esc(l.n)}</b><small>${l.tm ? esc(l.tm) + " · " : ""}${MN[l.m]}${ST()[l.s] ? " · " + ST()[l.s] : ""}</small></span><span>✎</span></button>`).join("") || `<p class="note">${T("Athletes show here when their erg is connected.")}</p>`) + (ls.length ? `<p class="note">${T("Tap a name to change it. It changes on the athlete's phone too.")}</p>` : ""); }
   if (!Wod.role) h += `<p class="note">${T("Several ergs in one workout: the coach makes a code, everyone else joins with it. The coach sets the workout on every erg and starts it.")}</p><div class="row"><button class="p" id="wHost">${T("Make a code (coach)")}</button></div><div class="row"><input id="wCode" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="E___"><input type="text" id="wName" maxlength="20" autocomplete="off" placeholder="${T("Athlete's name")}" value="${esc(S.name)}" style="flex:1;min-width:0"><button id="wJoin">${T("Join")}</button></div>`;
   if (Wod.err) h += `<p class="note bad">${esc(Wod.err)}</p>`;
   paint($("wodCard"), h);
@@ -400,16 +404,25 @@ let dq = 0; function draw() { if (dq) return; dq = 1; setTimeout(() => { dq = 0;
 setInterval(() => { cues(); drawLive(); }, 100); setInterval(draw, 1000);
 function showTab(t) { S.tab = t; save(); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.t === t)); document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); scrollTo(0, 0); }
 function arm(b, f) { if (b.classList.contains("armed")) { b.classList.remove("armed"); f(); } else { b.classList.add("armed"); const t = b.textContent; b.textContent = T("Tap again to end"); setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = t; } }, 2500); } }
-function dlg(msg, o) { return new Promise(res => { $("dlgT").textContent = msg; $("dlgI").style.display = o.input ? "" : "none"; $("dlgI").value = o.val || ""; $("dlgNo").style.display = o.no ? "" : "none"; $("dlgNo").textContent = T("Cancel"); $("dlg").classList.add("on"); if (o.input) $("dlgI").focus(); const end = v => { $("dlg").classList.remove("on"); res(v); }; $("dlgOk").onclick = () => end(o.input ? $("dlgI").value.trim() : true); $("dlgNo").onclick = () => end(o.input ? "" : false); }); }
-const ask = (m, no) => dlg(m, { no }), askText = (m, val) => dlg(m, { input: 1, no: 1, val });
+function dlg(msg, o) {                                            // o.team: a second field, the answer is then { n, tm }
+  return new Promise(res => {
+    const t = "team" in o; $("dlgT").textContent = msg; $("dlgI").style.display = o.input ? "" : "none"; $("dlgI").value = o.val || ""; $("dlgTm").style.display = t ? "" : "none"; $("dlgTm").value = o.team || ""; $("dlgTm").placeholder = T("Team or gym (optional)");
+    if (t) $("dlgTeams").innerHTML = [...new Set([...Object.values(S.teams), ...Object.values(lanes).map(l => l.tm)].filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("");
+    $("dlgOk").textContent = o.ok || "OK"; $("dlgNo").style.display = o.no ? "" : "none"; $("dlgNo").textContent = o.no && o.no !== true && o.no !== 1 ? o.no : T("Cancel"); $("dlg").classList.add("on"); if (o.input) $("dlgI").focus();
+    const end = v => { $("dlg").classList.remove("on"); res(v); }; $("dlgOk").onclick = () => end(t ? { n: cleanName($("dlgI").value), tm: cleanName($("dlgTm").value) } : o.input ? $("dlgI").value.trim() : true); $("dlgNo").onclick = () => end(t ? null : o.input ? "" : false);
+  });
+}
+const ask = (m, no) => dlg(m, { no }), askWho = (m, val, team) => dlg(m, { input: 1, no: 1, val, team: team || "" }), askText = (m, val) => dlg(m, { input: 1, no: 1, val });
 async function athTap(k) {
-  if (k === "+") return setName(await askText(T("Name of the athlete or team")));
+  if (k === "+") { const a = await askWho(T("Name of the athlete")); if (a && a.n) { setTeam(a.n, a.tm); setName(a.n); } return; }
   if (k === "-") { const n = S.name; if (await ask(T("Remove {0} from this phone's list? Results stay in the history.", n), true)) { S.names = S.names.filter(x => x !== n); S.name = ""; setName(S.names[0]); } return; }
-  const n = S.names[+k]; if (n === S.name) setName(await askText(T("New name"), n), n); else setName(n);
+  const n = S.names[+k]; if (n !== S.name) return setName(n); const a = await askWho(T("Name of the athlete"), n, teamOf(n)); if (!a || !a.n) return;
+  setTeam(a.n, a.tm); if (a.n !== n) chRename(n, a.n); setName(a.n, n);
 }
 async function nameLane(id) {
-  const l = lanes[id]; if (!l) return; const n = cleanName(await askText(T("New name"), l.n)); if (!n || !lanes[id]) return;
-  if (id === aid) return renameMe(n); l.n = n; Wod.send("nm", { aid: id, n }, l.peer || undefined); renderAll();
+  const l = lanes[id]; if (!l) return; const was = l.n, a = await askWho(T("Name of the athlete"), was, l.tm), d = { aid: id, ...a }; if (!a || !a.n || !lanes[id]) return;
+  if (a.n !== was && chView() && l.nc >= 1) { d.add = await dlg(T("{0} has biked {1} kcal. Is {2} a new rider?", was, Math.floor(l.nc), a.n), { ok: T("New rider"), no: T("Only the name was wrong") }); d.fix = !d.add; }
+  if (id === aid) return namedByCoach(d); l.n = a.n; l.tm = a.tm; Wod.send("nm", d, l.peer || undefined); renderAll();
 }
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
