@@ -1,1 +1,1 @@
-{"version": "0.3.0", "notes": ["Charity stream: biked calories turn into a live pile of vihreät kuulat. Add the stream link to PRISM Live or OBS."]}
+{"version": "0.4.0", "notes": ["Calories per hour (cal/h) on the live screen, the leaderboard, in results and on the stream.", "Charity: the goal you set is the workout. Every erg is set up by itself and rides towards the shared goal.", "Charity stream: Try with test data shows how it works with one tap."]}
