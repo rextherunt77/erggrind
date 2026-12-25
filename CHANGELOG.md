@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0
+- Colour view on the rider's phone: the screen fills up on the way to the goal in the colour of the effort (easy, steady, hard, max). The limit is set per athlete in Setup. "Everyone" shows the leaderboard.
+- Big screen: race lanes with watts and calories per hour, tried with 19 simulated ergs.
+- Charity stream: food towers per rider, now and then, always or off. Three more foods.
+
 ## v0.4.0
 - Calories per hour from the monitor: live screen, leaderboard, results, CSV and stream.
 - Charity: turning the goal on sets a free ride on every erg; the live screen shows what is left of the shared goal, and an erg gets ready again when a rider gets off.

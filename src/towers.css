@@ -1,0 +1,11 @@
+/* the charity leaderboard on the stream: a tower of food for each team or athlete */
+#stTow{position:absolute;left:2em;top:2em;bottom:2em;right:40em;display:none;flex-direction:column;background:#0b0d10d9;border-radius:1.6em;padding:1.5em 1.6em;animation:towin .5s}
+#stream.tow #stTow{display:flex}#stream.tow #stWho,#stream.wait #stTow{display:none}
+#stTow h3{margin:0;font-size:1.9em;line-height:1.15;display:flex;justify-content:space-between;align-items:center;gap:1em}#stTow h3 span{display:flex;align-items:center;gap:.5em;font-size:.68em;font-weight:600;color:#d5dbe3;white-space:nowrap}#stTow h3 svg{height:1.5em;width:auto}
+#towRow{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:space-around;gap:1em;border-bottom:.25em solid #7a8592;margin-top:1em}
+#towRow>div{flex:0 1 10em;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}#towRow b{font-size:3.2em;line-height:1.1}#towRow svg{width:100%;display:block;overflow:visible}
+#towNm{display:flex;justify-content:space-around;gap:1em;margin-top:.6em}#towNm span{flex:0 1 6.2em;min-width:0;font-size:1.6em;font-weight:700;line-height:1.15;text-align:center;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#towRow .new{animation:drop .5s ease-in}@keyframes drop{from{transform:translateY(-120px);opacity:0}}@keyframes towin{from{opacity:0}}
+@media (orientation:portrait){#stTow{left:1em;right:1em;top:1em;bottom:calc(56% + 2em)}}
+@media (prefers-reduced-motion:reduce){#towRow .new,#stTow{animation:none}}
+body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.test #stTow{top:1em;bottom:calc(56% + 5em)}#stTest{bottom:calc(56% + 1em)!important}}
