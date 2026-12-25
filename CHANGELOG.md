@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.0
+- Several gyms, one charity goal: each gym keeps its own coach and WOD Code, and an event code (starts with C) joins the coaches' phones. Shared total, leaderboard by gym, and the gyms on the stream.
+- Every phone in the event keeps every gym's newest total. A gym that drops out rides on and catches up; another gym can take over as the main screen.
+- All charity settings moved from the WOD Code tab to their own Stream tab.
+- Backup file on the Stream tab: another phone opens it and takes the place of the phone that broke.
+- The stream picture draws 30 times a second, to leave room for a phone that films at the same time.
+- A failed connection now tells to close ErgData and other tabs, since the PM5 takes one connection.
+- `TURN` in `src/app.js` is the place for a relay service, if a network blocks direct connections. None is used now.
+
 ## v0.6.0
 - Charity: an athlete can have a team or gym (tap the name); the coach's phone keeps who has earned how many pieces, by athlete or by team.
 

@@ -5,18 +5,20 @@ const STREAM = qp.get("stream") || "";
 const TEST = STREAM === "test";                                      // the picture with made-up riders: no connection, nothing is saved
 const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 90000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 10, k: 359, eaten: 0, tow: "auto", base: 0, by: {}, who: {}, tb: "athlete" };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
 const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
+/*{{gyms.js}}*/
+/*{{backup.js}}*/
 let CE = null, CS = null, CV = null, chAt = 0;                      // CE the coach's event, CS what this phone has biked, CV what the coach says
 const chNum = (x, a, b, d) => { x = +x; return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
-const chWhole = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0);
+const chSumUp = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0), chWhole = () => Math.max(chSumUp(), CE.floor || 0);
 const chGoal = () => CE.tu === "kg" ? CE.goalKg * CE.k * 10 : CE.goalK;
 const chFull = v => v && Object.assign(v, { goal: v.goalK / v.k / 10 });      // the same target in kg
-const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: CE.eaten, tow: CE.tow, cal: chWhole() }) : null : CV;
+const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ...(evIn() ? { gy: evGyms() } : {}), ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: evIn() ? evTotal("eaten") : CE.eaten, tow: CE.tow, cal: evIn() ? evTotal("cal") : chWhole() }) : null : CV;
 const chGoalText = v => v.tu === "kg" ? nf(v.goal, v.goal % 1 ? 1 : 0) + " kg" : nf(v.goalK, 0) + " kcal";
 function renderChForm() {                                         // the WOD tab while the charity goal is on: nothing more to set up
-  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p><div class="row"><button id="chEdit">${T("Change the goal")}</button></div>`; renderBtns();
+  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p>${evIn() && !EM.main ? "" : `<div class="row"><button id="chEdit">${T("Change the goal")}</button></div>`}`; renderBtns();
 }
 const chKg = (v, cal) => cal / v.k / 10;                            // kcal -> kg of food
-function chInit() { CE = Object.assign({}, EV0, load("eg_event", {})); if (!FOODS[CE.kind]) CE.kind = "kuula"; if (!CE.by || typeof CE.by !== "object") CE.by = {}; if (!CE.who || typeof CE.who !== "object") CE.who = {}; CS = Object.assign({ ev: "", tc: 0, by: {} }, load("eg_mycal", {})); }
+function chInit() { CE = Object.assign({}, EV0, load("eg_event", {})); if (!FOODS[CE.kind]) CE.kind = "kuula"; if (!CE.by || typeof CE.by !== "object") CE.by = {}; if (!CE.who || typeof CE.who !== "object") CE.who = {}; CS = Object.assign({ ev: "", tc: 0, by: {} }, load("eg_mycal", {})); const m = STREAM ? null : load("eg_multi", null); EM = m && m.code && m.cfg && m.gyms ? m : null; if (CE.tb === "gym" && !EM && !TEST) CE.tb = "athlete"; }
 const chSave = () => store("eg_event", CE);
 function chMine() { const v = chView(); if (!v) return null; if (CS.ev !== v.ev) { CS = { ev: v.ev, tc: 0, by: {} }; store("eg_mycal", CS); } return CS; }
 function chAdd(c) { const m = chMine(); if (!m || !(c > 0)) return; m.tc += c; m.by[S.name] = (m.by[S.name] || 0) + c; store("eg_mycal", m); }   // saved at once, so a reload loses nothing
@@ -29,10 +31,14 @@ function chWho(id, tc, by) {
   if (tc < w.tc) for (const n in w.l) put(w.b, n, w.l[n][0], w.l[n][1]);   // the phone lost its memory: keep what it had
   w.tc = tc; w.l = {}; for (const x of by.slice(0, 40)) if (Array.isArray(x) && cleanName(x[0])) { const n = cleanName(x[0]); put(w.l, n, chNum(x[1], 0, 1e6, 0), cleanName(x[2])); if (w.b[n]) w.b[n][1] = cleanName(x[2]); }
 }
-function chBoard() {                                                // { by: "team" or "athlete", rows: [{ n, cal }] }, most first; n "" is riders without a team
+function chSum(team) {                                              // the athletes or teams of this room, most first
+  const sum = new Map(); for (const w of Object.values(CE.who)) for (const o of [w.b, w.l]) for (const n in o) { const name = team ? o[n][1] : n, k = name.toLowerCase(), z = sum.get(k) || { n: name, cal: 0 }; z.cal += o[n][0]; sum.set(k, z); }
+  return [...sum.values()].sort((a, b) => b.cal - a.cal);
+}
+function chBoard() {                                                // { by: "gym", "team" or "athlete", rows: [{ n, cal }] }, most first; n "" is riders without a team
   if (TEST || !isCoach()) return CV && CV.bd || { by: "athlete", rows: [] };
-  const team = CE.tb === "team", sum = new Map(); for (const w of Object.values(CE.who)) for (const o of [w.b, w.l]) for (const n in o) { const name = team ? o[n][1] : n, k = name.toLowerCase(), z = sum.get(k) || { n: name, cal: 0 }; z.cal += o[n][0]; sum.set(k, z); }
-  return { by: team ? "team" : "athlete", rows: [...sum.values()].filter(z => z.cal >= 1).sort((a, b) => b.cal - a.cal || (a.n < b.n ? -1 : 1)).slice(0, 20) };
+  const by = ["team", "gym"].includes(CE.tb) ? CE.tb : "athlete";
+  return { by, rows: (evIn() ? evRows(by) : chSum(by === "team")).filter(z => z.cal >= 1).sort((a, b) => b.cal - a.cal || (a.n < b.n ? -1 : 1)).slice(0, 20) };
 }
 const chName = (n, by) => n || (by === "team" ? T("No team") : "?");
 function chTake(id, ev, tc, by) {                                       // coach: a phone's running total; it only drops if that phone lost its memory
@@ -42,7 +48,7 @@ function chTake(id, ev, tc, by) {                                       // coach
 function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard() } : { on: 0 }); }
 function chHear(m) {                                                // everyone else: the event as the coach tells it
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
-  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 90000), g: chNum(m.g, .1, 1e4, 10), k: chNum(m.k, 1, 900, 359), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", cal: chNum(m.cal, 0, 1e8, 0), bd: { by: m.bd && m.bd.by === "team" ? "team" : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
+  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 90000), g: chNum(m.g, .1, 1e4, 10), k: chNum(m.k, 1, 900, 359), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
   chStat();
 }
 const nf = (x, d) => x.toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -51,40 +57,43 @@ function chStat() {
   const v = chView(), e = $("chStat"); if (!e || !v) return; const x = chLine(v);
   paint(e, `<div class="tiles"><div class="tile"><b>${nf(v.cal, 0)}</b><span>kcal / ${nf(v.goalK, 0)}</span></div><div class="tile"><b>${nf(x.kg, 2)}</b><span>kg / ${nf(v.goal, 1)}</span></div><div class="tile"><b>${nf(x.n, 0)}</b><span>${T("pieces")} / ${nf(v.goalK / v.k * 100 / v.g, 0)}</span></div></div><p class="note">${x.owe ? T("Eaten {0}, still to bike {1} kcal", nf(v.eaten, 0), nf(x.owe, 0)) : T("Eaten {0}, still to eat {1}", nf(v.eaten, 0), nf(x.left, 0))}</p>`);
   const t = $("chTeam"); if (t) { const d = chBoard(), top = d.rows.length ? d.rows[0].cal : 1; paint(t, d.rows.map((z, i) => `<div class="tb"><span>${i + 1}. <b>${esc(chName(z.n, d.by))}</b></span><span><b>${nf(Math.floor(chKg(v, z.cal) * 1000 / v.g + 1e-9), 0)}</b> ${T("pieces")} · ${nf(z.cal, 0)} kcal</span><i style="width:${(100 * z.cal / top).toFixed(1)}%"></i></div>`).join("") || `<p class="note">${T("Shows here when someone has biked.")}</p>`); }
-  const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
+  evStat(); const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
 }
 const chOpen = {};
 function renderChar() {
-  const c = $("charCard"); c.style.display = isCoach() ? "" : "none"; if (!isCoach()) return;
+  const c = $("charCard"), card = (h, x, id) => `<div class="card"${id ? ` id="${id}"` : ""}><h2>${T(h)}</h2>${x}</div>`;
+  if (!isCoach()) { const on = !!CV; if (c.dataset.a !== String(on)) { c.dataset.a = on; c.innerHTML = on ? card("Charity ride", '<div id="chStat"></div>') + card("Who earned the most", '<div id="chTeam"></div>') : card("Charity stream", `<p class="note">${T("The coach turns this on. The total shows here.")}</p>`); } return chStat(); }
+  delete c.dataset.a;
   const f = (id, l, v, mode) => `<div class="fld"><span>${l}</span><input type="text" id="${id}" ${mode ? 'inputmode="decimal"' : 'style="width:55%"'} value="${esc(v)}"></div>`;
-  c.innerHTML = `<h2>${T("Charity stream")}</h2><label class="sw"><span>${T("Turn biked calories into food")}<br><span class="note">${T("All ergs count, in every workout and also without one.")}</span></span><input type="checkbox" id="chOn" ${CE.on ? "checked" : ""}></label><div class="row"><button id="chTry">${T("Try with test data")}</button></div><p class="note">${T("Shows the stream picture with made-up riders for a minute. Nothing is saved.")}</p>` + (CE.on ? `<div id="chStat"></div><div id="chBtns"></div>
+  c.innerHTML = card("Charity stream", `<label class="sw"><span>${T("Turn biked calories into food")}<br><span class="note">${T("All ergs count, in every workout and also without one.")}</span></span><input type="checkbox" id="chOn" ${CE.on ? "checked" : ""}></label>` + (CE.on ? `<div id="chStat"></div><div id="chBtns"></div>
     <div class="row"><button class="p" data-eat="1">${T("+1 eaten")}</button><button data-eat="5">+5</button><button data-eat="-1">−1</button></div>
-    <div class="row"><button id="chShare">${T("Share the stream link")}</button><button id="chOpen">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")}</p>
-    <h2 style="margin-top:14px">${T("Who earned the most")}</h2><div class="seg" id="chTb"><button data-v="athlete" class="${CE.tb === "team" ? "" : "sel"}">${T("Athletes")}</button><button data-v="team" class="${CE.tb === "team" ? "sel" : ""}">${T("Teams")}</button></div><div id="chTeam"></div><p class="note">${T("Set a team or gym by tapping the athlete's name.")}</p>
-    <div class="note" style="margin-top:12px">${T("Food towers on the stream")}</div><div class="seg" id="chTow">${[["auto", "Now and then"], ["on", "Always"], ["off", "Off"]].map(([k, n]) => `<button data-v="${k}" class="${CE.tow === k ? "sel" : ""}">${T(n)}</button>`).join("")}</div>
-    <details id="chDone"><summary class="note">${T("Set what is already done")}</summary><p class="note">${T("If a phone crashed or its data is gone, type the totals here. Counting goes on from them.")}</p>${f("chDoneV", CE.tu === "kg" ? T("Done (kg)") : T("Done (kcal)"), "", 1)}${f("chDoneE", T("Eaten (pieces)"), "", 1)}<div class="row"><button class="p" id="chSet">${T("Set")}</button></div></details>
-    <details id="chEvent"><summary class="note">${T("Event settings")}</summary><div class="seg" id="chTu"><button data-v="kcal" class="${CE.tu === "kg" ? "" : "sel"}">${T("Target in kcal")}</button><button data-v="kg" class="${CE.tu === "kg" ? "sel" : ""}">${T("Target in kg")}</button></div>${CE.tu === "kg" ? f("chGoal", T("Target (kg)"), CE.goalKg, 1) : f("chGoal", T("Target (kcal)"), CE.goalK, 1)}<p class="note" id="chMeans"></p><div class="chips" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p>${f("chTitle", T("Title"), CE.title)}${f("chSponsor", T("Sponsor"), CE.sponsor)}${f("chLink", T("Donation link"), CE.link)}${f("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${f("chG", T("One piece (g)"), CE.g, 1)}${f("chK", T("kcal in 100 g"), CE.k, 1)}<div class="row"><button class="stop" id="chNew">${T("Start from zero")}</button></div></details>` : "");
-  const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), up = o => { Object.assign(CE, o); chSave(); chSend(true); chStat(); means(); if (CE.on && !$("woBox").contains(document.activeElement)) renderSetup(); drawLive(); };
+    <details id="chDone"><summary class="note">${T("Set what is already done")}</summary><p class="note">${T("If a phone crashed or its data is gone, type the totals here. Counting goes on from them.")}${evIn() ? " " + T("In an event, type only what your own gym has done.") : ""}</p>${f("chDoneV", CE.tu === "kg" ? T("Done (kg)") : T("Done (kcal)"), "", 1)}${f("chDoneE", T("Eaten (pieces)"), "", 1)}<div class="row"><button class="p" id="chSet">${T("Set")}</button></div></details>` : `<div class="row"><button id="chTry">${T("Try with test data")}</button></div><p class="note">${T("Shows the stream picture with made-up riders for a minute. Nothing is saved.")}</p>`)) + (CE.on ? card("Goal and food", evIn() && !EM.main ? `<p style="margin:4px 0"><b>${chGoalText(chView())} · ${esc(chView().food)}</b></p><p class="note">${T("The main screen of the event sets these.")}</p>` : `<div class="seg" id="chTu"><button data-v="kcal" class="${CE.tu === "kg" ? "" : "sel"}">${T("Target in kcal")}</button><button data-v="kg" class="${CE.tu === "kg" ? "sel" : ""}">${T("Target in kg")}</button></div>${CE.tu === "kg" ? f("chGoal", T("Target (kg)"), CE.goalKg, 1) : f("chGoal", T("Target (kcal)"), CE.goalK, 1)}<p class="note" id="chMeans"></p><div class="chips" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><details id="chMore"><summary class="note">${T("Title, sponsor, weights and reset")}</summary><p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p>${f("chTitle", T("Title"), CE.title)}${f("chSponsor", T("Sponsor"), CE.sponsor)}${f("chLink", T("Donation link"), CE.link)}${f("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${f("chG", T("One piece (g)"), CE.g, 1)}${f("chK", T("kcal in 100 g"), CE.k, 1)}<div class="row"><button class="stop" id="chNew">${T("Start from zero")}</button></div></details>`, "chGoalCard")
+    + card("Stream picture", `<div class="row"><button id="chShare">${T("Share the stream link")}</button><button id="chOpen">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")}</p>
+    <div class="note">${T("Food towers on the stream")}</div><div class="seg" id="chTow">${[["auto", "Now and then"], ["on", "Always"], ["off", "Off"]].map(([k, n]) => `<button data-v="${k}" class="${CE.tow === k ? "sel" : ""}">${T(n)}</button>`).join("")}</div><div class="row"><button id="chTry">${T("Try with test data")}</button></div><p class="note">${T("Shows the stream picture with made-up riders for a minute. Nothing is saved.")}</p>`)
+    + card("Who earned the most", `<div class="seg" id="chTb">${evIn() ? `<button data-v="gym" class="${CE.tb === "gym" ? "sel" : ""}">${T("Gyms")}</button>` : ""}<button data-v="athlete" class="${CE.tb === "athlete" ? "sel" : ""}">${T("Athletes")}</button><button data-v="team" class="${CE.tb === "team" ? "sel" : ""}">${T("Teams")}</button></div><div id="chTeam"></div><p class="note">${T("Set a team by tapping the athlete's name on the WOD Code tab.")}</p>`)
+    + evCard() : "")
+    + card("Backup", `<p class="note">${T("Totals are saved on this phone all the time. In an event every coach's phone also keeps every gym's total. A file is for the case that this phone breaks: open it on another phone, and that phone takes its place.")}</p><div class="row">${CE.on ? `<button id="bkSave">${T("Save a backup file")}</button>` : ""}<button id="bkLoad">${T("Open a backup file")}</button></div>`);
+  const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), up = o => { Object.assign(CE, o); chSave(); evPush(); chSend(true); chStat(); means(); if (CE.on && !$("woBox").contains(document.activeElement)) renderSetup(); drawLive(); };
   const means = () => { const e = $("chMeans"), v = chView(); if (e && v) e.textContent = T("{0} kcal = {1} kg = {2} pieces of {3}", nf(v.goalK, 0), nf(v.goal, 1), nf(v.goalK / v.k * 100 / v.g, 0), v.food); };
-  $("chOn").onchange = e => { up({ on: e.target.checked, ev: CE.ev || Math.random().toString(36).slice(2, 10) }); renderChar(); renderSetup(); myTick(true); if (CE.on ? !busy() : X.w.ch && X.phase === "set") CE.on ? sendWorkout() : endWorkout(); else if (!CE.on && X.w.ch && X.phase === "run") endWorkout(); };
-  $("chTry").onclick = chTest;
+  $("chOn").onchange = e => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) { } up({ on: e.target.checked, ev: CE.ev || Math.random().toString(36).slice(2, 10) }); renderChar(); renderSetup(); myTick(true); if (CE.on ? !busy() : X.w.ch && X.phase === "set") CE.on ? sendWorkout() : endWorkout(); else if (!CE.on && X.w.ch && X.phase === "run") endWorkout(); };
+  $("chTry").onclick = chTest; if ($("bkSave")) $("bkSave").onclick = bkSave; $("bkLoad").onclick = bkPick;
   if (!CE.on) return;
-  for (const [id, k, n] of [["chTitle", "title", 60], ["chSponsor", "sponsor", 60], ["chLink", "link", 80], ["chFood", "food", 30]]) $(id).onchange = e => up({ [k]: e.target.value.trim().slice(0, n) });
-  for (const [id, k, a, b] of [CE.tu === "kg" ? ["chGoal", "goalKg", .01, 1e4] : ["chGoal", "goalK", 10, 1e7], ["chG", "g", .1, 1e4], ["chK", "k", 1, 900]]) $(id).onchange = e => { up({ [k]: chNum(num(e.target.value), a, b, CE[k]) }); e.target.value = CE[k]; };
+  for (const [id, k, n] of [["chTitle", "title", 60], ["chSponsor", "sponsor", 60], ["chLink", "link", 80], ["chFood", "food", 30]]) if ($(id)) $(id).onchange = e => up({ [k]: e.target.value.trim().slice(0, n) });
+  for (const [id, k, a, b] of [CE.tu === "kg" ? ["chGoal", "goalKg", .01, 1e4] : ["chGoal", "goalK", 10, 1e7], ["chG", "g", .1, 1e4], ["chK", "k", 1, 900]]) if ($(id)) $(id).onchange = e => { up({ [k]: chNum(num(e.target.value), a, b, CE[k]) }); e.target.value = CE[k]; };
   $("chSet").onclick = () => {                                     // the total becomes what was typed; an empty field stays as it is
-    const a = num($("chDoneV").value), e = num($("chDoneE").value), o = {}; if (a >= 0) o.base = (CE.tu === "kg" ? a * CE.k * 10 : a) - (chWhole() - CE.base); if (e >= 0) o.eaten = Math.round(e);
+    const a = num($("chDoneV").value), e = num($("chDoneE").value), o = {}; if (a >= 0) { o.base = (CE.tu === "kg" ? a * CE.k * 10 : a) - (chSumUp() - CE.base); o.floor = 0; } if (e >= 0) o.eaten = Math.round(e);
     if (!("base" in o) && !("eaten" in o)) return; up(o); dlog("already done set by hand: " + chWhole() + " kcal, eaten " + CE.eaten); chOpen.chDone = false; renderChar();
   };
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
   $("chTb").onclick = e => { const b = e.target.closest("button"); if (b) { up({ tb: b.dataset.v }); renderChar(); } };
-  $("chTu").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === CE.tu) return; const v = chView(); up(b.dataset.v === "kg" ? { tu: "kg", goalKg: Math.round(v.goal * 10) / 10 } : { tu: "kcal", goalK: Math.round(v.goalK) }); renderChar(); };
+  if ($("chTu")) $("chTu").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === CE.tu) return; const v = chView(); up(b.dataset.v === "kg" ? { tu: "kg", goalKg: Math.round(v.goal * 10) / 10 } : { tu: "kcal", goalK: Math.round(v.goalK) }); renderChar(); };
   $("chTow").onclick = e => { const b = e.target.closest("button"); if (b) { up({ tow: b.dataset.v }); renderChar(); } };
-  $("chKind").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.v; up({ kind: k, food: "", g: FOODS[k][1], k: FOODS[k][2] }); renderChar(); };
+  if ($("chKind")) $("chKind").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.v; up({ kind: k, food: "", g: FOODS[k][1], k: FOODS[k][2] }); renderChar(); };
   c.querySelectorAll("[data-eat]").forEach(b => b.onclick = () => up({ eaten: Math.max(0, CE.eaten + +b.dataset.eat) }));
   const url = () => location.origin + location.pathname + "?stream=" + Wod.code + "&lang=" + S.lang + (LOCAL ? "&net=local" : "") + (qp.get("relay") ? "&relay=" + encodeURIComponent(qp.get("relay")) : "");
   const room = () => { if (Wod.role !== "coach") Wod.host(); };
   $("chShare").onclick = e => { room(); share(url(), e.target); }; $("chOpen").onclick = () => { room(); window.open(url(), "_blank"); };
-  $("chNew").onclick = e => arm(e.target, () => { up({ ev: Math.random().toString(36).slice(2, 10), by: {}, who: {}, base: 0, eaten: 0 }); renderChar(); myTick(true); });
+  if ($("chNew")) $("chNew").onclick = e => arm(e.target, async () => { if (evIn()) { if (await ask(T("This sets every gym in the event to zero. Go on?"), true)) { evZero(); evBump({ run: evId() }); renderChar(); myTick(true); } return; } up({ ev: Math.random().toString(36).slice(2, 10), by: {}, who: {}, base: 0, floor: 0, eaten: 0 }); renderChar(); myTick(true); });
   chStat(); means();
 }
 
@@ -177,7 +186,7 @@ const Pile = {
     if (want < this.n || want - this.n > 250) { this.lay(Math.max(0, want < this.n ? want : want - 40)); this.dirty = true; }   // corrected by hand, or a lot at once
     this.due = Math.min(3, (this.due || 0) + dt * Math.min(45, 6 + (want - this.n))); while (this.due >= 1 && this.n < want) { this.due--; const p = this.body(this.W * (.5 + (Math.random() - .5) * .5), -this.r * (1 + Math.random() * 2)); p.vx = (Math.random() - .5) * this.W * .5; p.w = (Math.random() - .5) * 12; this.b.push(p); this.move.push(p); this.n++; }
     const live = this.move.length > 0; if (!live && !this.dirty) return;
-    if (live) { this.acc = Math.min(.034, (this.acc || 0) + dt); while (this.acc >= 1 / 240) { this.acc -= 1 / 240; this.tick(1 / 240); } } this.draw();
+    if (live) { this.acc = Math.min(.05, (this.acc || 0) + dt); while (this.acc >= 1 / 240) { this.acc -= 1 / 240; this.tick(1 / 240); } } this.draw();
   }
 };
 function streamDraw() {
@@ -191,7 +200,8 @@ function streamDraw() {
   paint($("stSub"), `<span><b>${nf(x.n, 0)}</b> ${T("pieces")}</span><span><b>${nf(v.eaten, 0)}</b> ${T("eaten")}</span>${x.owe ? `<span><b>${nf(x.owe, 0)}</b> ${T("kcal to bike")}</span>` : `<span><b>${nf(x.left, 0)}</b> ${T("to eat")}</span>`}`);
   $("stream").classList.toggle("bake", v.kind !== "kuula"); paint($("stFood"), esc(v.food)); $("stNext").style.background = `conic-gradient(var(--fc) ${(part * 360).toFixed(0)}deg,#ffffff2e 0)`; $("stLink").textContent = v.link; $("stLink").style.display = v.link ? "" : "none";
   const ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s && l.s < 9).sort((a, b) => b.w - a.w || a.ci - b.ci).slice(0, 8);
-  paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${l.ch ? Math.round(l.ch) + " cal/h" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
+  if (v.gy) paint($("stWho"), v.gy.map(g => `<div><b>${esc(g.n)}</b><span>${g.r ? T("{0} riding", g.r) : "–"}</span><span>${g.ch ? nf(g.ch, 0) + " cal/h" : "–"}</span><span>${nf(g.cal, 0)} kcal</span></div>`).join(""));
+  else paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${l.ch ? Math.round(l.ch) + " cal/h" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
   $("stream").classList.toggle("tow", towNow(v) && towers(v));
 }
 function chDemo() {                                               // three made-up riders fill the coach's own target in about a minute
@@ -200,8 +210,9 @@ function chDemo() {                                               // three made-
   if (!v.title) v.title = T("Charity ride"); CV = v; const all = who.reduce((s, x) => s + x[2], 0);
   setInterval(() => {
     const n = Date.now(), dt = Math.min(1, (n - last) / 1000), add = v.cal < v.goalK ? v.goalK / 60 * dt : 0; last = n; v.cal = Math.min(v.goalK, v.cal + add); v.eaten = Math.floor(chKg(v, v.cal) * 1000 / v.g * Math.min(.7, (n - t0) / 80000));
-    const tm = CE.tb === "team", bd = [[T("Test gym") + " A", .3], [T("Test gym") + " B", .26], [T("Test gym") + " C", .2], [T("Test gym") + " D", .14], [T("Test gym") + " E", .1]];
-    v.bd = { by: tm ? "team" : "athlete", rows: (tm ? bd.map(([g, k], i) => ({ n: g, cal: v.cal * k * (1 + .12 * Math.sin(n / 9000 + i * 2)) })) : who.map((x, i) => ({ n: x[0], cal: sum[i] }))).sort((a, b) => b.cal - a.cal) };
+    const tm = CE.tb !== "athlete", bd = [[T("Test gym") + " A", .3], [T("Test gym") + " B", .26], [T("Test gym") + " C", .2], [T("Test gym") + " D", .14], [T("Test gym") + " E", .1]];
+    v.bd = { by: CE.tb, rows: (tm ? bd.map(([g, k], i) => ({ n: g, cal: v.cal * k * (1 + .12 * Math.sin(n / 9000 + i * 2)) })) : who.map((x, i) => ({ n: x[0], cal: sum[i] }))).sort((a, b) => b.cal - a.cal) };
+    if (CE.tb === "gym") v.gy = v.bd.rows.map((z, i) => ({ n: z.n, cal: z.cal, r: 8 - i, w: 1500, ch: (8 - i) * 940 + 60 * Math.sin(n / 1500 + i) }));
     who.forEach(([name, m, w], i) => { sum[i] += add * w / all; const W = w + 14 * Math.sin(n / 1700 + i * 2); onLane({ aid: "test" + i, n: name, m, s: 4, sid: X.sid, t: 1, w: W, ch: W * 3.4416 + 300, nc: sum[i] }, "test" + i); });
   }, 250);
 }
@@ -214,5 +225,6 @@ const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m =
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
   if (TEST) chDemo(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
-  const f = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+  const f = now => { if (now - last < 30) return requestAnimationFrame(f); const dt = Math.min(.1, (now - last) / 1000); last = now;   // 30 pictures a second like the video: the phone may be filming too
+    if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
