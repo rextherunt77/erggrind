@@ -156,11 +156,21 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 .zl{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--txt)}.zl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
 @container (min-width:760px){
  #live:not(.noerg) #lvMe{display:block;right:50%}#live:not(.noerg) #lvBody{visibility:visible}#live:not(.noerg) #lvTop,#live:not(.noerg) #lvBody{margin-left:calc(50% + 6px)}#lvAll{display:none}
- #lvMe .hd{display:none}#lvMe .zn{font-size:min(6cqw,9cqh)}#lvMe .ml{font-size:min(3cqw,5cqh)}#lvMe .nums{grid-template-columns:repeat(4,1fr)}#lvMe .nums b{font-size:min(4.4cqw,9cqh)}
+ #lvMe .hd{display:none}#lvMe .zn{font-size:min(6cqw,9cqh)}#lvMe .ml{font-size:min(2.6cqw,5cqh)}#lvMe .nums{grid-template-columns:repeat(4,1fr)}#lvMe .nums b{font-size:min(4.4cqw,9cqh)}
  #live.noerg .ln,#live.noerg .lh{grid-template-columns:1.5em 7em minmax(0,1fr) 3em 3.6em}#live.noerg .wd{display:block}#lvTop .zl{font-size:clamp(13px,1.4cqw,22px)}
 }
 @container (max-width:759px){#lvTop .zl{display:none}}
 @media (prefers-reduced-motion:reduce){#lvMe,#lvMe .fill,.ln .tr i,.ln .tr b{transition:none}}
+/* the charity leaderboard on the stream: a tower of food for each team or athlete */
+#stTow{position:absolute;left:2em;top:2em;bottom:2em;right:40em;display:none;flex-direction:column;background:#0b0d10d9;border-radius:1.6em;padding:1.5em 1.6em;animation:towin .5s}
+#stream.tow #stTow{display:flex}#stream.tow #stWho,#stream.wait #stTow{display:none}
+#stTow h3{margin:0;font-size:1.9em;line-height:1.15;display:flex;justify-content:space-between;align-items:center;gap:1em}#stTow h3 span{display:flex;align-items:center;gap:.5em;font-size:.68em;font-weight:600;color:#d5dbe3;white-space:nowrap}#stTow h3 svg{height:1.5em;width:auto}
+#towRow{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:space-around;gap:1em;border-bottom:.25em solid #7a8592;margin-top:1em}
+#towRow>div{flex:0 1 10em;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}#towRow b{font-size:3.2em;line-height:1.1}#towRow svg{width:100%;display:block;overflow:visible}
+#towNm{display:flex;justify-content:space-around;gap:1em;margin-top:.6em}#towNm span{flex:0 1 6.2em;min-width:0;font-size:1.6em;font-weight:700;line-height:1.15;text-align:center;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#towRow .new{animation:drop .5s ease-in}@keyframes drop{from{transform:translateY(-120px);opacity:0}}@keyframes towin{from{opacity:0}}
+@media (orientation:portrait){#stTow{left:1em;right:1em;top:1em;bottom:calc(56% + 2em)}}
+@media (prefers-reduced-motion:reduce){#towRow .new,#stTow{animation:none}}
 </style></head>
 <body>
 <header><h1><img src="icons/erggrind-icon.svg" width="26" height="26" alt="" style="margin-right:7px"><span class="wm">ERG<b>GRIND</b></span>&nbsp;<small id="ver" style="color:var(--mut);font-weight:500;letter-spacing:0"></small></h1><div class="pill"><button id="runPill" style="display:none"></button><button id="wodBadge"></button>
@@ -185,7 +195,7 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 <section class="pane" data-t="wod"><div class="card" id="wodCard"></div><div class="card" id="charCard"></div></section>
 <section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="effCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
 <div id="live"><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvClose"></button><button id="lvEnd" class="stop"></button></div></div>
-<div id="stream" class="wait"><div id="stMsg"></div><div id="stWho"></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
+<div id="stream" class="wait"><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
 <div id="dlg"><div class="dbox"><p id="dlgT"></p><input type="text" id="dlgI" maxlength="20" style="width:100%;margin-bottom:12px"><div class="dl2"><button id="dlgNo"></button><button class="p" id="dlgOk">OK</button></div></div></div>
 <nav id="tabbar">
   <button data-t="erg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="tb_erg"></span></button>
@@ -826,7 +836,7 @@ let hid = 0; document.addEventListener("visibilitychange", () => { if (document.
    phones up, keeps the event and tells everyone. ?stream=CODE is the picture for the live stream (web widget in PRISM Live or OBS). */
 const STREAM = qp.get("stream") || "";
 const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 90000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 10, k: 359, eaten: 0, base: 0, by: {} };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
-const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
+const FOODS = { kuula: ["vihreä kuula", 10, 359], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g: starting points, the coach corrects them
 let CE = null, CS = null, CV = null, chAt = 0;                      // CE the coach's event, CS what this phone has biked, CV what the coach says
 const chNum = (x, a, b, d) => { x = +x; return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
 const chWhole = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0);
@@ -902,6 +912,16 @@ const Pile = {
         g.translate(0, R * .28); g.scale(1, .82); const half = (k, n) => { g.beginPath(); g.moveTo(R - R * k, R * 1.2); for (let i = 0; i <= 40; i++) { const a = Math.PI + i / 40 * Math.PI; g.lineTo(R + Math.cos(a) * R * k * (1 + n * Math.abs(Math.sin(i * .95))), R * 1.2 + Math.sin(a) * R * 1.15 * k * (1 + n * Math.abs(Math.sin(i * .95)))); } g.quadraticCurveTo(R, R * 1.55, R - R * k, R * 1.2); g.closePath(); };
         half(.93, .05); g.fillStyle = `hsl(28 66% ${32 + l}%)`; g.fill(); half(.8, 0); g.fillStyle = rad([0, `hsl(37 78% ${64 + l}%)`], [.6, `hsl(31 70% ${48 + l}%)`], [1, `hsl(26 66% ${36 + l}%)`]); g.fill();
         g.strokeStyle = "#5a2c0c80"; g.lineWidth = Math.max(.6, px / 45); for (let i = 1; i < 12; i++) { const a = Math.PI + i / 12 * Math.PI; g.beginPath(); g.moveTo(R + Math.cos(a) * R * .8, R * 1.2 + Math.sin(a) * R * .92); g.lineTo(R + Math.cos(a) * R * .92, R * 1.2 + Math.sin(a) * R * 1.06); g.stroke(); }
+      } else if (kind === "munkki" || kind === "rinkeli") {        // a sugared doughnut, with or without the hole
+        blob(g, R, a => .94 + .02 * Math.sin(a * 3 + s)); g.fillStyle = rad([0, `hsl(33 72% ${58 + l}%)`], [.6, `hsl(28 66% ${44 + l}%)`], [1, `hsl(24 64% ${29 + l}%)`]); g.fill();
+        g.globalCompositeOperation = "source-atop"; if (kind === "munkki") { g.strokeStyle = "#f3cf94b0"; g.lineWidth = px / 11; g.beginPath(); g.arc(R, R * .1, R * 1.28, .5, 2.64); g.stroke(); }
+        g.fillStyle = "#fff8e8e0"; for (let i = 0, m = Math.min(80, px * 1.2), k = Math.max(.8, px / 34); i < m; i++) { const a = Math.random() * 7, d = Math.sqrt(Math.random()) * R * .9; g.fillRect(R + Math.cos(a) * d, R + Math.sin(a) * d, k, k); }
+        if (kind === "rinkeli") { g.strokeStyle = "#6b3812a0"; g.lineWidth = px / 18; g.beginPath(); g.arc(R, R, R * .33, 0, 7); g.stroke(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(R, R, R * .3, 0, 7); g.fill(); }
+      } else if (kind === "viineri") {                            // a danish: layers, jam in the middle, icing over it
+        blob(g, R, a => .91 + .045 * Math.sin(a * 4 + s)); g.fillStyle = rad([0, `hsl(37 78% ${64 + l}%)`], [.65, `hsl(31 70% ${50 + l}%)`], [1, `hsl(26 66% ${34 + l}%)`]); g.fill();
+        g.strokeStyle = "#8a4a16a0"; g.lineWidth = Math.max(.6, px / 34); for (const d of [.78, .62]) { g.beginPath(); g.arc(R, R, R * d, d * 4, d * 4 + 5.4); g.stroke(); }
+        g.fillStyle = "#b81f35"; g.beginPath(); g.arc(R, R, R * .4, 0, 7); g.fill(); g.fillStyle = "#e8606f"; g.beginPath(); g.arc(R * .88, R * .86, R * .12, 0, 7); g.fill();
+        g.strokeStyle = "#fffdf6"; g.lineWidth = Math.max(.9, px / 17); g.lineCap = g.lineJoin = "round"; g.beginPath(); for (let i = 0; i < 8; i++) g.lineTo(R * (.42 + i * .165), R * (i % 2 ? 1.42 : .58)); g.stroke();
       } else {                                                    // a cinnamon bun: swirl and pearl sugar
         blob(g, R, a => .92 + .04 * Math.sin(a * 3 + s)); g.fillStyle = rad([0, `hsl(35 76% ${62 + l}%)`], [.65, `hsl(29 68% ${46 + l}%)`], [1, `hsl(24 64% ${32 + l}%)`]); g.fill();
         g.strokeStyle = "#5b2a0cc0"; g.lineWidth = Math.max(.8, px / 16); g.lineCap = "round"; g.beginPath(); for (let i = 0; i < 70; i++) { const a = i * .24, d = R * (.06 + i * .0105); g.lineTo(R + Math.cos(a) * d, R + Math.sin(a) * d); } g.stroke();
@@ -913,7 +933,7 @@ const Pile = {
   setup(v) {                                                      // sized so that the target fills the jar
     const cv = $("pile"), W = cv.clientWidth, H = cv.clientHeight, goal = Math.max(1, Math.min(4000, Math.round(v.goal * 1000 / v.g))), key = [W, H, goal, v.kind].join(); if (key === this.key || !W || !H) return; this.key = key;
     this.dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * this.dpr; cv.height = H * this.dpr; this.scale = v.goal * 1000 / v.g / goal; this.W = W; this.H = H;
-    this.r = Math.min(W / 5, H / 5, Math.sqrt((W - 8) * H * .65 / (goal * Math.PI))); this.look = { kuula: 1, pulla: 1.08, piirakka: 1.4 }[v.kind]; this.img = this.sprite(this.r * this.look, v.kind); this.e = 4 + this.r * (this.look - 1) * .7; this.cap = Math.ceil(goal * 1.06);
+    this.r = Math.min(W / 5, H / 5, Math.sqrt((W - 8) * H * .65 / (goal * Math.PI))); this.look = ({ kuula: 1, piirakka: 1.4 }[v.kind] || 1.08); this.img = this.sprite(this.r * this.look, v.kind); this.e = 4 + this.r * (this.look - 1) * .7; this.cap = Math.ceil(goal * 1.06);
     this.bg = document.createElement("canvas"); this.bg.width = cv.width; this.bg.height = cv.height; this.lay(this.n);
   },
   lay(n) {                                                        // a pile already at rest, for what was done before this page opened
@@ -973,12 +993,43 @@ function streamDraw() {
   paint($("stTitle"), esc(v.title)); paint($("stSponsor"), v.sponsor ? `${T("Sponsor")}: <b>${esc(v.sponsor)}</b>` : ""); $("stSponsor").style.display = v.sponsor ? "" : "none"; $("stTitle").style.display = v.title ? "" : "none";
   const inKg = v.tu === "kg", K = nf(cal, 0), KG = nf(kg, kg < 100 ? 3 : 2), tK = nf(v.goalK, 0), tKG = nf(v.goal, v.goal % 1 ? 1 : 0);
   paint($("stKg"), inKg ? `${KG}<small> / ${tKG} kg</small>` : `${K}<small> / ${tK} kcal</small>`); paint($("stEq"), inKg ? `= <b>${K}</b> / ${tK} kcal` : `= <b>${KG}</b> / ${tKG} kg`); paint($("stGoal"), `${Math.floor(Math.min(100, cal / v.goalK * 100))} %`);
+  $("stKg").style.fontSize = Math.min(5.9, 5.9 * 12 / (inKg ? KG + tKG : K + tK).length).toFixed(2) + "em";
   $("stBar").style.width = Math.min(100, cal / v.goalK * 100).toFixed(2) + "%";
   paint($("stSub"), `<span><b>${nf(x.n, 0)}</b> ${T("pieces")}</span><span><b>${nf(v.eaten, 0)}</b> ${T("eaten")}</span>${x.owe ? `<span><b>${nf(x.owe, 0)}</b> ${T("kcal to bike")}</span>` : `<span><b>${nf(x.left, 0)}</b> ${T("to eat")}</span>`}`);
   $("stream").classList.toggle("bake", v.kind !== "kuula"); paint($("stFood"), esc(v.food)); $("stNext").style.background = `conic-gradient(var(--fc) ${(part * 360).toFixed(0)}deg,#ffffff2e 0)`; $("stLink").textContent = v.link; $("stLink").style.display = v.link ? "" : "none";
   const ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s && l.s < 9).sort((a, b) => b.w - a.w || a.ci - b.ci).slice(0, 8);
   paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
+  $("stream").classList.toggle("tow", towNow() && towers(v));
 }
+/* ---- the charity leaderboard as towers of food: side views, drawn in a 100-wide box; h is how much one adds to the tower ---- */
+const bun = (y, h, a, b, more) => `<rect x="0" y="${y}" width="100" height="${h}" rx="${h / 2}" fill="${b}"/><path d="M0 ${y + h * .55}Q0 ${y} ${h * .6} ${y}H${100 - h * .6}Q100 ${y} 100 ${y + h * .55}Q50 ${y + h * .8} 0 ${y + h * .55}z" fill="${a}"/>${more || ""}`;
+const specks = (n, y, h, c) => Array.from({ length: n }, (_, i) => `<circle cx="${(10 + i * 37 % 82).toFixed(0)}" cy="${(y + i * 23 % h).toFixed(0)}" r="1.3" fill="${c}"/>`).join("");
+const TOWER = {
+  kuula: { h: 24, per: 4, s: '<circle cx="12.5" cy="12.5" r="12.2" fill="#2f7d1c"/><circle cx="12" cy="11.8" r="10.4" fill="#63bf38"/><circle cx="8.5" cy="8" r="3.4" fill="#b9ec8f"/>' },
+  munkki: { h: 38, per: 1, s: `<rect y="0" width="100" height="43" rx="21" fill="#a5601f"/><rect x="1" y="17" width="98" height="9" fill="#f0c98a"/><path d="M1 17Q4 0 24 0H76Q96 0 99 17z" fill="#c67a2c"/>${specks(22, 3, 13, "#fff8e8")}${specks(9, 29, 8, "#f6dfbd")}` },
+  rinkeli: { h: 22, per: 1, s: bun(0, 26, "#cf8433", "#a5601f", specks(20, 3, 11, "#fff8e8")) },
+  viineri: { h: 20, per: 1, s: '<rect y="7" width="100" height="17" rx="7" fill="#b5702a"/><path d="M2 12H98M3 17H97" stroke="#e3ad62" stroke-width="2.4"/><path d="M4 9Q8 2 22 3H78Q92 2 96 9z" fill="#dc9a48"/><ellipse cx="50" cy="4.5" rx="19" ry="4.5" fill="#c3263a"/><path d="M12 6l9-3 6 5 8-5M65 4l8 4 6-5 10 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' },
+  pulla: { h: 24, per: 1, s: bun(0, 29, "#c9812f", "#8f4f1a", '<path d="M14 20Q32 4 50 14T88 16" fill="none" stroke="#5b2a0c" stroke-width="3" stroke-linecap="round"/><g fill="#fffdf6"><rect x="24" y="3" width="4" height="3"/><rect x="44" y="5" width="4" height="3"/><rect x="60" y="2" width="4" height="3"/><rect x="78" y="6" width="4" height="3"/></g>') },
+  piirakka: { h: 22, per: 1, s: bun(0, 27, "#d99a45", "#a8662a", '<path d="M8 17l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 4 4" fill="none" stroke="#6b3a12" stroke-width="1.6"/>') }
+};
+/* each picture stands for a round number of pieces, so that the highest tower fits */
+const Tow = { key: "", unit: 1, n: {} };
+function towers(v) {
+  const bd = typeof chBoard === "function" ? chBoard() : null, rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
+  if (!rows.length) return false; const pcs = rows.map(r => Math.floor(r.cal / one + 1e-9)), H = row.clientHeight, em = row.clientWidth / Math.max(1, rows.length);
+  const wide = Math.min(em - 10, parseFloat(getComputedStyle(row).fontSize) * 10, H * 80 / (30 + 10 * k.h)) || 100, fit = Math.max(1, Math.floor((H * .8 / wide * 100 - 30) / k.h)) * k.per, top = Math.max(...pcs);
+  const key = [v.ev, v.kind, v.g].join(); if (key !== Tow.key) { Tow.key = key; Tow.unit = 1; Tow.n = {}; }
+  if (H) while (top / Tow.unit > fit) Tow.unit *= String(Tow.unit)[0] === "2" ? 2.5 : 2;                 // 1, 2, 5, 10, 20, 50 …
+  const u = Tow.unit; paint($("towT"), T(bd.by === "team" ? "Earned by team" : "Earned by athlete")); paint($("towU"), `<svg viewBox="0 0 ${100 / k.per} ${k.h + 5}">${k.s}</svg>= ${nf(u, 0)} ${T(u === 1 ? "piece" : "pieces")}`);
+  paint(row, rows.map((r, i) => {
+    const m = Math.floor(pcs[i] / u), lv = Math.ceil(m / k.per), h = Math.max(1, lv * k.h + 6), t = Tow.n[r.n] || (Tow.n[r.n] = { m, from: m, at: 0 }); let s = "";
+    if (m !== t.m) { t.from = Math.min(t.m, m); t.m = m; t.at = Date.now(); } const fresh = Date.now() - t.at < 700 ? t.from : 1e9;
+    for (let j = 0; j < m; j++) { const a = Math.floor(j / k.per), x = k.per > 1 ? (j % k.per) * 25 : [0, 3, -2, 1][a % 4]; s += `<g transform="translate(${x} ${h - 6 - (a + 1) * k.h})"><g class="${j >= fresh ? "new" : ""}">${k.s}</g></g>`; }
+    return `<div><b>${nf(pcs[i], 0)}</b><svg style="width:${wide.toFixed(0)}px" viewBox="0 0 100 ${h}">${s}</svg></div>`;
+  }).join("")); paint($("towNm"), rows.map(r => `<span>${esc(r.n)}</span>`).join("")); return true;
+}
+const TOWM = qp.get("towers") || "";                               // &towers=on or off in the stream link; otherwise 20 seconds of every minute
+const towNow = () => TOWM === "on" || TOWM !== "off" && Date.now() / 1000 % 60 < 20;
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
   Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
@@ -1059,7 +1110,7 @@ function drawLive() {
 /* ================= the live screen's looks =================
    Colour: the rider's whole screen fills up on the way to the goal, in the colour of the effort. Race lanes: everyone on the way to the finish.
    Effort is watts against the rider's own hard limit (S.pw by name, sent along as pw): easy under 60 %, steady under 100 %, hard under 150 %, then max. */
-Object.assign(FI, { "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
+Object.assign(FI, { "Earned by team": "Joukkueiden ansaitsemat", "Earned by athlete": "Urheilijoiden ansaitsemat", "piece": "kpl", "munkki": "munkki",  "Easy": "Kevyt", "Steady": "Tasainen", "Hard": "Kova", "Max": "Täysillä", "Rest": "Lepo", "Ready": "Valmis", "Not moving": "Paikallaan", "Everyone": "Kaikki", "My numbers": "Omat luvut", "cal/hour": "cal/h", "heart rate": "syke", "Finish": "Maali", "Effort colours": "Tehon värit",
   "Hard starts at": "Kova alkaa", "for {0}": "urheilijalle {0}", "Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.": "Jokaisella urheilijalla voi olla oma raja. Se värittää livenäytön ja oman radan tulostaululla.", "Less": "Vähemmän", "More": "Enemmän" });
 const PW0 = 200, ZONES = [["Easy", "#3fb6ff", "#0e3450", 0], ["Steady", "#3ccf7a", "#0f3d26", .6], ["Hard", "#ffb020", "#4a3206", 1], ["Max", "#ff5a4f", "#4d1512", 1.5]];
 const pwOf = n => { const v = S.pw && +S.pw[n]; return v >= 40 && v <= 1500 ? v : PW0; };
@@ -1077,7 +1128,7 @@ function goalOf(w, l) {
   if (l.s === 6 || l.s === 7) return { v: timed(w) ? (w.sc === "c" && w.k !== "free" ? Math.floor(l.cal) : Math.floor(l.d)) : l.s === 6 ? ft(ftime(w, l), 1) : Math.floor(have(w, l)), lab: (l.s === 6 ? T("finished") : T("stopped")) + (l.s === 6 && !timed(w) ? "" : w.sc === "c" && w.k !== "free" || !timed(w) && w.u === "c" ? " · cal" : " · m"), f: l.s === 6 ? 1 : prog(w, l) };
   if (w.k === "free") return { v: ft(l.t), lab: T("time"), f: 1 };
   const one = total(w, l.m) / (w.k === "iv" ? w.n : 1), x = have(w, l), rnd = w.k === "iv" ? ` · ${T("round")} ${Math.min(w.n, Math.floor(x / one + 1e-6) + 1)}/${w.n}` : "";
-  if (l.s === 5) return { v: ft(l.rest), lab: T("rest") + rnd, f: w.r ? 1 - Math.min(1, l.rest / w.r) : 1 };
+  if (l.s === 5) return { v: ft(l.rest), lab: rnd.slice(3) || T("rest"), f: w.r ? 1 - Math.min(1, l.rest / w.r) : 1 };
   const done = w.k === "iv" ? x % one : x, rem = Math.max(0, one - done);
   return { v: w.u === "s" ? ft(Math.ceil(rem)) : Math.ceil(rem), lab: (w.u === "m" ? T("metres left") : w.u === "s" ? T("time left") : T("calories left")) + rnd, f: Math.min(1, done / one) };
 }
@@ -1085,7 +1136,7 @@ function colourView(w, l, clk) {
   const z = l.s === 4 ? zoneOf(l) : null, g = goalOf(w, l), all = Object.values(lanes), el = $("lvMe");
   const [name, c, dark] = l.s === 5 ? [T("Rest"), "#a9b8ca", "#28323e"] : l.s === 6 ? [T("Finished"), "#e9edf2", "#28323e"] : z ? [T(z[0]), z[1], z[2]] : [l.s === 4 ? T("Not moving") : ST()[l.s] || "", "#8a95a3", "#1b2027"];
   const lab = g.lab + (all.length > 1 && l.t > 0 ? ` · ${T("place")} ${placeOf(w, all, l)}/${all.length}` : ""), wide = innerWidth >= 760;
-  const size = Math.min(64, 150 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  const size = Math.min(64, 165 / String(g.v).length), n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
   const h = `<div class="hd"><span>${esc(title(w))}${Wod.code ? " · " + esc(Wod.code) : ""}</span><b>${clk}</b></div><div class="zn">${name || "&nbsp;"}</div><div class="main" style="font-size:min(${wide ? size / 2 : size}cqw,${wide ? 36 : 30}cqh)">${g.v}</div><div class="ml">${lab}</div><div class="nums">${n(num(l.w), "watts")}${n(num(calH(l)), T("cal/hour"))}${n(num(l.r), rateU(l.m))}${l.h ? n(num(l.h), T("heart rate")) : n(l.p ? ft(l.p, 1) : "–", "/" + per(l.m) + " m")}</div>`;
   if (!el.firstChild) el.innerHTML = '<div class="ly"></div><div class="ly fill" aria-hidden="true"></div>';
   const [a, b] = el.children; paint(a, h); paint(b, h); el.style.backgroundColor = dark; b.style.backgroundColor = c; b.style.clipPath = `inset(${((1 - g.f) * 100).toFixed(1)}% 0 0 0)`;

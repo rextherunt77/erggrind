@@ -14,7 +14,7 @@ const Tow = { key: "", unit: 1, n: {} };
 function towers(v) {
   const bd = typeof chBoard === "function" ? chBoard() : null, rows = bd ? bd.rows.filter(r => r.cal > 0).slice(0, 7) : [], k = TOWER[v.kind] || TOWER.pulla, row = $("towRow"), one = v.g * v.k / 100;   // kcal in one piece
   if (!rows.length) return false; const pcs = rows.map(r => Math.floor(r.cal / one + 1e-9)), H = row.clientHeight, em = row.clientWidth / Math.max(1, rows.length);
-  const wide = Math.min(em - 10, parseFloat(getComputedStyle(row).fontSize) * 10) || 100, fit = Math.max(1, Math.floor((H * .8 / wide * 100 - 30) / k.h)) * k.per, top = Math.max(...pcs);
+  const wide = Math.min(em - 10, parseFloat(getComputedStyle(row).fontSize) * 10, H * 80 / (30 + 10 * k.h)) || 100, fit = Math.max(1, Math.floor((H * .8 / wide * 100 - 30) / k.h)) * k.per, top = Math.max(...pcs);
   const key = [v.ev, v.kind, v.g].join(); if (key !== Tow.key) { Tow.key = key; Tow.unit = 1; Tow.n = {}; }
   if (H) while (top / Tow.unit > fit) Tow.unit *= String(Tow.unit)[0] === "2" ? 2.5 : 2;                 // 1, 2, 5, 10, 20, 50 …
   const u = Tow.unit; paint($("towT"), T(bd.by === "team" ? "Earned by team" : "Earned by athlete")); paint($("towU"), `<svg viewBox="0 0 ${100 / k.per} ${k.h + 5}">${k.s}</svg>= ${nf(u, 0)} ${T(u === 1 ? "piece" : "pieces")}`);
@@ -22,6 +22,6 @@ function towers(v) {
     const m = Math.floor(pcs[i] / u), lv = Math.ceil(m / k.per), h = Math.max(1, lv * k.h + 6), t = Tow.n[r.n] || (Tow.n[r.n] = { m, from: m, at: 0 }); let s = "";
     if (m !== t.m) { t.from = Math.min(t.m, m); t.m = m; t.at = Date.now(); } const fresh = Date.now() - t.at < 700 ? t.from : 1e9;
     for (let j = 0; j < m; j++) { const a = Math.floor(j / k.per), x = k.per > 1 ? (j % k.per) * 25 : [0, 3, -2, 1][a % 4]; s += `<g transform="translate(${x} ${h - 6 - (a + 1) * k.h})"><g class="${j >= fresh ? "new" : ""}">${k.s}</g></g>`; }
-    return `<div><b>${nf(pcs[i], 0)}</b><svg viewBox="0 0 100 ${h}">${s}</svg></div>`;
+    return `<div><b>${nf(pcs[i], 0)}</b><svg style="width:${wide.toFixed(0)}px" viewBox="0 0 100 ${h}">${s}</svg></div>`;
   }).join("")); paint($("towNm"), rows.map(r => `<span>${esc(r.n)}</span>`).join("")); return true;
 }
