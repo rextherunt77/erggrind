@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.8.0
+- Charity stream: a boing when a piece of food lands, deeper for heavy food and softer for small bounces. Loud, quiet or off on the Stream tab; `&sound=off` in the link silences one picture. Browsers may need one tap on the page before they play sound.
+
 ## v0.7.0
 - Several gyms, one charity goal: each gym keeps its own coach and WOD Code, and an event code (starts with C) joins the coaches' phones. Shared total, leaderboard by gym, and the gyms on the stream.
 - Every phone in the event keeps every gym's newest total. A gym that drops out rides on and catches up; another gym can take over as the main screen.

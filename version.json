@@ -1,1 +1,1 @@
-{"version": "0.7.0", "notes": ["Charity: several gyms can ride towards one goal. Each gym has its own coach and WOD Code, and an event code joins them. Everything about the charity ride is now on its own Stream tab, with a backup file."]}
+{"version": "0.8.0", "notes": ["Charity stream: food makes a boing when it lands. Loud, quiet or off on the Stream tab."]}
