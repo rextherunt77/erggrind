@@ -57,15 +57,11 @@ async function evStart(code) {                                     // no code: m
   if (!evIn() && code !== undefined) { code = normCode(code); if (code.length !== 4 || code[0] !== "C") return ask(T("Event codes have 4 characters and start with C.")); }
   let name = await dlg(T("Name of your gym? Leave it empty if this screen only adds up the others."), { input: 1, no: 1, none: 1, val: EM && EM.name || "" }); if (name === null) return; name = cleanName(name);
   if (chWhole() >= 1 && !await dlg(T("This phone already has {0} kcal. Count them in the event?", nf(chWhole(), 0)), { ok: T("Count them"), no: T("Start from zero") })) { EM = EM || { gyms: {} }; evZero(); }
-  EM = { code: code || "C" + newCode().slice(1), main: !code, name, cfg: code ? { rev: 0, by: "", run: "" } : { rev: 0, by: aid, run: evId(), gone: [] }, gyms: {} }; Object.assign(CE, { on: true, ev: CE.ev || evId(), tb: "gym" }); chSave(); evSave(); evPush();
-  if (Wod.role !== "coach") { if (Wod.role) Wod.leave(); Wod.host(); } if (!busy() && !X.w.ch) sendWorkout(); evConnect(); showTab("str"); renderAll(); myTick(true);
+  EM = { code: code || "C" + newCode().slice(1), main: !code, name, cfg: code ? { rev: 0, by: "", run: "" } : { rev: 0, by: aid, run: evId(), gone: [] }, gyms: {} }; Object.assign(CE, { on: true, ev: CE.ev || evId(), tb: "gym", step: 2, done: code ? false : !!CE.done }); chSave(); evSave(); evPush();
+  if (Wod.role !== "coach") { if (Wod.role) Wod.leave(); Wod.host(); } if (!busy() && !X.w.ch) sendWorkout(); evConnect(); showTab("str"); renderAll(); scrollTo(0, 0); myTick(true);
 }
 function evLeave() { const n = evNet; evNet = null; clearInterval(evTimer); EM = null; store("eg_multi", null); if (n) n.leave(); if (CE.tb === "gym") CE.tb = "athlete"; chSave(); chSend(true); renderAll(); }
 const evUrl = () => location.origin + location.pathname + "?event=" + EM.code + (LOCAL ? "&net=local" : "") + (qp.get("relay") ? "&relay=" + encodeURIComponent(qp.get("relay")) : "");
-function evCard() {
-  if (!evIn()) return `<div class="card"><h2>${T("Several gyms, one goal")}</h2><p class="note">${T("Each gym has its own coach and WOD Code. One phone or computer makes the event code, the other coaches join with it.")}</p><div class="row"><button id="evNew">${T("Make an event code")}</button></div><div class="row"><input type="text" id="evCode" maxlength="4" placeholder="C___" autocapitalize="characters" autocomplete="off" aria-label="${T("Event code")}" style="width:7em"><button id="evJoin">${T("Join the event")}</button></div></div>`;
-  return `<div class="card"><h2>${T("Event for gyms")}</h2><div class="wodbig" style="font-size:34px">${EM.code}</div><p class="note">${EM.main ? T("This is the main screen: it sets the goal for every gym. Give the code to the other coaches, not to the athletes.") : T("The main screen sets the goal. Your athletes join with your own WOD Code.")}</p><div id="evList"></div><div class="row"><button id="evShare" class="p">${T("Share the event code")}</button><button id="evName">${T("Gym name")} ✎</button></div><div class="row"><button class="stop" id="evLeave">${T("Leave the event")}</button></div></div>`;
-}
 function evStat() {                                                // the gyms and whether they are heard
   const e = $("evList"); if (!e || !evIn()) return; const v = chView(), ago = id => { const s = Math.round((Date.now() - (evHeard[id] || 0)) / 1000); return !evHeard[id] ? T("not connected") : s < 60 ? T("not heard for {0} s", s) : T("not heard for {0} min", Math.round(s / 60)); }, by = EM.cfg.by, mainOff = !EM.main && EM.cfg.rev && Date.now() - (evHeard[by] || evJoined) > 30000;
   const ls = Object.entries({ ...EM.gyms, [aid]: evMine() }).filter(([id, g]) => g.n || g.cal >= 1 || id === by || id === aid).sort((a, b) => (b[0] === by) - (a[0] === by) || a[1].n.localeCompare(b[1].n));
@@ -82,7 +78,7 @@ function evStat() {                                                // the gyms a
 }
 async function evTap(b) {
   if (b.dataset.evg) { const id = b.dataset.evg, g = EM.cfg.gone || []; if (!evGone(id) && !await ask(T("Leave {0} out of the total?", EM.gyms[id] && EM.gyms[id].n || "?"), true)) return; evBump({ gone: g.includes(id) ? g.filter(x => x !== id) : [...g, id] }); return; }
-  const f = { evNew: () => evStart(), evJoin: () => evStart($("evCode").value), evShare: () => share(T("Bring your gym to our ERGGrind charity ride. Event code {0}", EM.code) + "\n" + evUrl(), b), evTake: async () => { if (await ask(T("Take over as the main screen?"), true)) { EM.main = true; evBump({}); renderChar(); } },
+  const f = { evJoin: () => evStart($("evCode").value), evShare: () => share(T("Bring your gym to our ERGGrind charity ride. Event code {0}", EM.code) + "\n" + evUrl(), b), evTake: async () => { if (await ask(T("Take over as the main screen?"), true)) { EM.main = true; evBump({}); renderChar(); } },
     evName: async () => { const n = cleanName(await askText(T("Name of your gym?"), EM.name)); if (n && EM) { EM.name = n; evSave(); evSend(); chSend(true); chStat(); } }, evLeave: async () => { if (await ask(T("Leave the event? What your gym has biked stays in its total."), true)) evLeave(); } }[b.id]; if (f) f();
 }
 document.addEventListener("click", e => { const b = e.target.closest("#charCard button"); if (b && (b.dataset.evg || /^ev[A-Z]/.test(b.id))) evTap(b); });

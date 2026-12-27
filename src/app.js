@@ -1,4 +1,4 @@
-const VERSION = "0.8.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.9.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -297,7 +297,7 @@ const Wod = {
   }, k: 0,
   host(code) { off = 0; S.code = code || newCode(); save(); this.connect(S.code, "coach"); this.publish(); },
   join(raw) {
-    const c = normCode(raw); if (c[0] === "C" && c.length === 4) { this.err = T("That is an event code for coaches. Join the event on the Stream tab."); renderWod(); return; } const other = { R: "REPGrind", W: "WODGrind" }[c[0]];
+    const c = normCode(raw); if (c[0] === "C" && c.length === 4) { this.err = T("That is an event code for coaches. Join the event on the Charity tab."); renderWod(); return; } const other = { R: "REPGrind", W: "WODGrind" }[c[0]];
     if (c.length !== 4 || c[0] !== "E") { this.err = other && c.length === 4 ? T("That is a {0} code. Join it in {0}.", other) : T("ERGGrind codes have 4 characters and start with E."); renderWod(); return; }
     S.code = ""; save(); for (const k in lanes) if (k !== aid) delete lanes[k]; X = { sid: 0, phase: "idle", w: X.w, go: 0 }; my.sid = 0; my.fin = null; this.connect(c, "athlete"); showTab("erg");
   },
@@ -419,7 +419,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); $("chGoalCard").scrollIntoView({ block: "center" }); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };
@@ -444,7 +444,7 @@ function renderPrefs() {
   $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `erg ${erg ? `${erg.tr.name} ${erg.m} ws ${erg.ws} type ${erg.type}` : "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
 }
 function renderAll() {
-  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Stream"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
+  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
   for (const k in APPS) { const e = $("app" + k); if (APPS[k][0]) e.href = APPS[k][0]; e.querySelector("div>small").textContent = T(APPS[k][1]); }
   renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive();
 }

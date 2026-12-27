@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0
+- Charity setup in three steps: goal, riders (one gym or several), stream. Joining another gym's event is its own short path.
+- During the ride the tab shows the total, eaten, who earned the most and the gyms; setup, backup, corrections and ending are tucked away below. The tab is called Charity.
+
 ## v0.8.0
 - Charity stream: a boing when a piece of food lands, deeper for heavy food and softer for small bounces. Loud, quiet or off on the Stream tab; `&sound=off` in the link silences one picture. Browsers may need one tap on the page before they play sound.
 

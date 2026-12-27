@@ -70,3 +70,6 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 .ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}.ev>span:nth-child(2){flex:1;min-width:0}.ev small{display:block;color:var(--mut)}.ev.gone b{text-decoration:line-through;opacity:.6}.ev button{padding:6px 9px;font-size:12px}
 @media (max-width:480px){#tabbar button{font-size:11px;letter-spacing:-.2px}}
 #charCard details{margin-top:12px}
+.steps{display:flex;gap:6px;margin-bottom:6px}.steps button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 2px;font-size:14px;background:none;color:var(--mut);border-radius:0;border-bottom:3px solid #ffffff1c}.steps i{font-style:normal;font-weight:800;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffffff1c;text-align:center;font-size:13px}
+.steps .sel{color:#fff;font-weight:700;border-color:var(--acc)}.steps .sel i{background:var(--acc);color:#14171c}.steps .ok i{background:#2f9e52;color:#fff}
+#charCard h3{font-size:16px;margin:20px 0 8px}#charCard .wodbig.ev4{font-size:40px;margin:2px 0}#charCard details.card{margin-top:10px}#charCard .hi{margin-bottom:6px}
