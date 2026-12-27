@@ -64,7 +64,7 @@ function renderChar() {
   c.querySelectorAll("[data-step]").forEach(b => b.onclick = () => chGoStep(+b.dataset.step));
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
   on("chTry", "onclick", chTest); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
-  on("chSetup", "onclick", async () => { if (chWhole() >= 1 && !await ask(T("The last ride's {0} kcal are set to zero. Go on?", nf(chWhole(), 0)), true)) return; if (evIn()) evLeave(); chZero(); chTurn(true, 1); scrollTo(0, 0); });
+  on("chSetup", "onclick", async () => { if (chWhole() >= 1 && !await ask(T("The last ride's {0} kcal are set to zero. Go on?", nf(chWhole(), 0)), true)) return; if (evIn()) evLeave(); chZero(); chOldKuula(); chTurn(true, 1); scrollTo(0, 0); });
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (!CE.step && !await ask(T("Turn the charity ride off? The totals stay, and you can continue later."), true)) return; chTurn(false); });
   if (!CE.on) return;

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.1
+- Vihreä kuula from the boxes: 12 pieces are 260 g and 23 are 500 g, with 320 kcal in 100 g, so 21.7 g and 69 kcal each (was a guess of 10 g and 359 kcal). A saved setup with the old guess is corrected if nothing has been biked or eaten yet. The first goal is 80,000 kcal, which is 25 kg.
+
 ## v0.9.0
 - Charity setup in three steps: goal, riders (one gym or several), stream. Joining another gym's event is its own short path.
 - During the ride the tab shows the total, eaten, who earned the most and the gyms; setup, backup, corrections and ending are tucked away below. The tab is called Charity.
