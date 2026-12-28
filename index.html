@@ -141,6 +141,7 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 .steps .sel{color:#fff;font-weight:700;border-color:var(--acc)}.steps .sel i{background:var(--acc);color:#14171c}.steps .ok i{background:#2f9e52;color:#fff}
 #charCard h3{font-size:16px;margin:20px 0 8px}#charCard .wodbig.ev4{font-size:40px;margin:2px 0}#charCard details.card{margin-top:10px}#charCard .hi{margin-bottom:6px}
 .steps.tabs .sel{color:var(--acc)}.csum{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14}.csum span{color:var(--mut)}.csum b{text-align:right}
+.send{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.send select{width:100%}.send pre{margin:10px 0 0;padding:10px;border-radius:10px;background:#111418;font:13px/1.45 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}.send .btnlink{flex:1;justify-content:center}
 /* the live screen's looks: the rider's colour view and the race lanes */
 #live{container-type:size}
 #lvMe{visibility:visible;position:absolute;inset:0;background:#1b2027;transition:background-color .5s;overflow:hidden}
@@ -603,9 +604,11 @@ const FI = {
 "Backup": "Varmuuskopio", "Totals are saved on this phone all the time. In an event every coach's phone also keeps every gym's total. A file is for the case that this phone breaks: open it on another phone, and that phone takes its place.": "Summat tallentuvat tähän puhelimeen koko ajan. Tapahtumassa jokaisen valmentajan puhelin säilyttää myös kaikkien salien summat. Tiedosto on sitä varten, että tämä puhelin hajoaa: avaa se toisella puhelimella, niin se ottaa tämän paikan.", "Save a backup file": "Tallenna varmuuskopio", "Open a backup file": "Avaa varmuuskopio", "This is not an ERGGrind backup file.": "Tämä ei ole ERGGrindin varmuuskopio.", "End the workout first.": "Lopeta treeni ensin.", "Saved {0}: {1} kcal. This phone takes the place of the one that saved it, and what is counted here now is replaced. Close ERGGrind on the old phone first.": "Tallennettu {0}: {1} kcal. Tämä puhelin ottaa tallentaneen puhelimen paikan, ja tässä nyt lasketut korvataan. Sulje ERGGrind ensin vanhassa puhelimessa.", "Could not save on this phone.": "Tallennus tähän puhelimeen ei onnistunut.", "Screen": "Näyttö", "Food towers on the stream": "Ruokatornit lähetyksessä",
 "Boing when food lands": "Boing, kun ruoka putoaa", "Loud": "Kovalla", "Quiet": "Hiljaa", "If the stream view is silent in a browser, tap it once.": "Jos lähetysnäkymä on hiljaa selaimessa, napauta sitä kerran.",
 "Charity": "Keräys", "Goal": "Tavoite", "Riders": "Urheilijat", "Back": "Takaisin", "Next": "Seuraava", "Done": "Valmis", "Every calorie biked turns into food, and people can follow it on a live stream.": "Jokainen poljettu kalori muuttuu ruoaksi, ja ihmiset voivat seurata sitä livelähetyksestä.", "Continue the last ride ({0} kcal)": "Jatka viime ajoa ({0} kcal)", "Set up a new ride": "Aseta uusi ajo", "Set up a charity ride": "Aseta hyväntekeväisyysajo", "Three steps: goal, riders, stream.": "Kolme vaihetta: tavoite, urheilijat, lähetys.", "Is another gym already setting it up?": "Onko toinen sali jo asettanut sen?", "Type the event code you got from them. They set the goal, you add your riders.": "Kirjoita heiltä saamasi tapahtumakoodi. He asettavat tavoitteen, sinä lisäät urheilijasi.", "Just looking?": "Haluatko vain katsoa?", "Did the coach's phone break? Open its backup file": "Hajosiko valmentajan puhelin? Avaa sen varmuuskopio", "The main screen of the event sets the goal": "Tapahtuman päänäyttö asettaa tavoitteen", "How much do you want to bike together?": "Kuinka paljon haluatte polkea yhdessä?", "In calories": "Kaloreina", "In kilos of food": "Kiloina ruokaa", "Which food?": "Mikä ruoka?", "Title, sponsor and food weight (optional)": "Otsikko, sponsori ja ruoan paino (valinnainen)", "Code for the other gyms' coaches": "Koodi muiden salien valmentajille", "Gyms in the event": "Tapahtuman salit", "Each coach opens the link, types the gym's name and gets an own code for the riders. Don't give this code to riders.": "Jokainen valmentaja avaa linkin, kirjoittaa salin nimen ja saa oman koodin urheilijoilleen. Älä anna tätä koodia urheilijoille.", "Who is riding?": "Ketkä polkevat?", "One gym": "Yksi sali", "Several gyms": "Monta salia", "Code for the riders in your gym": "Koodi oman salisi urheilijoille", "Code for the riders": "Koodi urheilijoille", "Each rider opens the link on the phone at the erg and connects the phone to the PM5.": "Urheilija avaa linkin laitteen vieressä olevalla puhelimella ja yhdistää puhelimen PM5:een.", "Put the picture on your live stream": "Lisää kuva livelähetykseesi", "No stream? Skip this step.": "Eikö ole lähetystä? Ohita tämä vaihe.", "Towers and sound": "Tornit ja ääni", "Eaten": "Syöty", "Change the setup": "Muuta asetuksia", "Code": "Koodi", "event": "tapahtuma", "Backup, corrections and ending": "Varmuuskopio, korjaukset ja lopetus", "Turn the charity ride off": "Kytke hyväntekeväisyysajo pois", "{0} ergs connected": "{0} laitetta yhdistetty", "riding": "polkee", "No ergs yet. They show here when they connect, also after the start.": "Ei vielä laitteita. Ne näkyvät tässä, kun ne yhdistyvät, myös aloituksen jälkeen.", "Ready, start later": "Valmis, aloita myöhemmin", "The last ride's {0} kcal are set to zero. Go on?": "Viime ajon {0} kcal nollataan. Jatketaanko?", "Turn the charity ride off? The totals stay, and you can continue later.": "Kytketäänkö hyväntekeväisyysajo pois? Summat säilyvät, ja voit jatkaa myöhemmin.",
-"Setup of the ride": "Ajon asetukset"
+"Setup of the ride": "Ajon asetukset",
+"Send a result": "Lähetä tulos", "Copy result: {0}": "Kopioi tulos: {0}", "Copy notes": "Kopioi muistiinpanot", "Copy title": "Kopioi otsikko", "Save the file": "Tallenna tiedosto", "Open {0}": "Avaa {0}", "Copying did not work": "Kopiointi ei onnistunut", "Place {0} of {1}": "Sija {0}/{1}", "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes.": "WODconnect ei ota vastaan tiedostoa. Kirjaa tulos siellä tavalliseen tapaan ja liitä tulos ja muistiinpanot.", "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser.": "Tallenna tiedosto, avaa Stravan lataussivu selaimessa ja valitse tiedosto. Liitä sitten otsikko ja teksti ja tarkista laji. Jos Strava-sovellus aukeaa, kirjoita selaimeen strava.com/upload.", "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes.": "Tallenna tiedosto, avaa Garmin Connect selaimessa (ei sovelluksessa), valitse Tuo tiedot ja valitse tiedosto. Aseta sitten suorituksen tyyppi ja liitä muistiinpanot.", "If your watch recorded this workout too, skip the file, or it will be there twice.": "Jos kellosi tallensi saman treenin, jätä tiedosto väliin, muuten treeni näkyy kahdesti."
 };
 const NEWS = [
+ ["0.13.0", ["Send a result to WODconnect, Strava or Garmin: under Results and in History. Copy the text, or save the workout file and upload it."], ["Lähetä tulos WODconnectiin, Stravaan tai Garminiin: Tulokset-näkymässä ja historiassa. Kopioi teksti tai tallenna treenitiedosto ja lataa se palveluun."]],
  ["0.12.0", ["A short tour for new users, with its own steps for riders and for coaches. See it any time: Setup, Show the tour again."], ["Lyhyt esittely uusille käyttäjille, omat vaiheet urheilijoille ja valmentajille. Katso se milloin vain: Asetukset, Näytä esittely uudelleen."]],
  ["0.11.0", ["BikeErg: the live screen opens in calories, laid out like the real PM5, with Cal/hr, calories, metres, split and projected metres. RowErg and SkiErg open in pace. Units switches, and each machine remembers its own.", "The screen is light grey like the real one."], ["BikeErg: livenäyttö aukeaa kaloreissa ja on aseteltu kuten oikea PM5: Cal/hr, kalorit, metrit, split ja ennuste. RowErg ja SkiErg aukeavat vauhdissa. Yksiköt vaihtaa näkymän, ja kukin laite muistaa omansa.", "Näyttö on vaaleanharmaa kuten oikea."]],
  ["0.10.1", ["Charity: one button changes the setup, with Goal, Riders and Stream as tabs."], ["Hyväntekeväisyys: yksi painike muuttaa asetuksia, ja Tavoite, Urheilijat ja Lähetys ovat välilehtinä."]],
@@ -621,7 +624,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.12.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.13.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -825,7 +828,7 @@ function hover(ev) {
 }
 document.addEventListener("pointermove", hover); document.addEventListener("pointerdown", hover);
 const chSeg = () => `<div class="seg" data-ch>${[["d", T("Distance")], ["p", T("Pace")], ["w", T("Watts")]].map(([k, n]) => `<button data-m="${k}" class="${chM === k ? "sel" : ""}">${n}</button>`).join("")}</div>`;
-const report = (e, key) => table(e) + `<div style="margin-top:12px">${chSeg()}</div><div style="margin-top:10px">${chart(e, key)}</div><div class="row" data-x="${key}"><button data-a="share">${T("Share")}</button><button data-a="csv">CSV</button><button data-a="tcx">TCX</button></div>`;
+const report = (e, key) => table(e) + `<div style="margin-top:12px">${chSeg()}</div><div style="margin-top:10px">${chart(e, key)}</div><div class="row" data-x="${key}"><button data-a="share">${T("Share")}</button><button data-a="csv">CSV</button></div>${sendBox(e, key)}`;
 const EV = {};
 function renderRes() {
   const h = load("eg_hist", []), e = h[h.length - 1]; if (e) EV.r = e;
@@ -844,9 +847,55 @@ function saveFile(name, text, type) { const a = document.createElement("a"); a.h
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
 function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
-function tcx(e, l) {
-  const iso = s => new Date(e.at + s * 1000).toISOString(), x = s => esc(s);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${l.t}</TotalTimeSeconds><DistanceMeters>${l.d}</DistanceMeters><Calories>${l.cal}</Calories>${l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${l.tr.map(r => `<Trackpoint><Time>${iso(r[0])}</Time><DistanceMeters>${r[1]}</DistanceMeters>${r[5] ? `<HeartRateBpm><Value>${r[5]}</Value></HeartRateBpm>` : ""}<Cadence>${Math.min(254, r[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${r[2]}</Watts></TPX></Extensions></Trackpoint>`).join("\n")}\n</Track></Lap><Notes>${x("ERGGrind " + title(e.w) + " " + MN[l.m] + ": " + resVal(e.w, l))}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
+/* ================= send one athlete's result to WODconnect, Strava or Garmin =================
+   None of them takes a result straight from a page without a server or an approval, so: text to paste, and a workout file to upload. */
+/* TCX file: one lap for the whole piece, or one per interval. The trace runs on the monitor's work time, so the rests are put back between the intervals. */
+function tcx(e, l, text) {
+  const x = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])), rest = e.w.k === "iv" ? e.w.r || 0 : 0;
+  const iv = e.w.k === "iv" && l.ivs && l.ivs.length > 1 ? l.ivs : [[l.t, l.d]], laps = []; let t0 = 0, d0 = 0;
+  iv.forEach(([t, d], i) => { const z = i === iv.length - 1; laps.push({ a: t0, b: z ? Math.max(l.t, t0) : t0 + t, d0, d1: z ? l.d : d0 + d, off: i * rest, p: [] }); t0 += t; d0 += d; });
+  let k = 0; (l.tr || []).forEach(r => { while (k < laps.length - 1 && r[0] > laps[k].b) k++; if (r[0] < laps[laps.length - 1].b) laps[k].p.push(r); });
+  let cal = 0, last = [0, 0, 0, 0, 0, 0, 0];
+  const at = s => new Date(e.at + Math.round(s * 1000)).toISOString();
+  const point = (s, d, r) => `<Trackpoint><Time>${at(s)}</Time><DistanceMeters>${d}</DistanceMeters>${r[5] ? `<HeartRateBpm><Value>${r[5]}</Value></HeartRateBpm>` : ""}<Cadence>${Math.min(254, r[4] || 0)}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${r[2] || 0}</Watts></TPX></Extensions></Trackpoint>`;
+  const body = laps.map((q, i) => {
+    const p = q.p.filter(r => r[0] > q.a && r[0] < q.b), first = p[0] || last, end = p[p.length - 1] || last, c = Math.max(cal, i === laps.length - 1 ? l.cal : end[6] || 0), kcal = c - cal; cal = c; last = end; let d = q.d0;
+    const pts = [point(q.a + q.off, q.d0, first), ...p.map(r => point(r[0] + q.off, d = Math.max(d, Math.min(q.d1, r[1])), r)), point(q.b + q.off, q.d1, end)];
+    return `<Lap StartTime="${at(q.a + q.off)}"><TotalTimeSeconds>${+(q.b - q.a).toFixed(1)}</TotalTimeSeconds><DistanceMeters>${q.d1 - q.d0}</DistanceMeters><Calories>${kcal}</Calories>${laps.length === 1 && l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${pts.join("\n")}\n</Track></Lap>`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${at(0)}</Id>${body}<Notes>${x(text)}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
+}
+if (typeof module === "object" && module.exports) module.exports = { tcx };
+
+let sdTab = typeof load === "function" ? load("eg_send", "wod") : "wod"; const sdWho = {};
+const sdLane = (e, key) => e.lanes.find(l => l.id === (sdWho[key] || aid)) || e.lanes[0];
+const sdTitle = (e, l) => `${MN[l.m]} ${title(e.w)}: ${resVal(e.w, l)}`;
+function sdText(e, l) {
+  const w = e.w, o = [sdTitle(e, l)], z = [];
+  if (!timed(w)) z.push(ft(l.t, 1)); z.push(l.d + " m", l.cal + " cal"); o.push(z.join(" · "));
+  const a = [T("Pace") + " " + pace(l)]; if (l.w) a.push(l.w + " W"); if (l.r) a.push(l.r + " " + rateU(l.m)); if (l.h) a.push(T("HR") + " " + l.h); o.push(a.join(" · "));
+  if (l.ivs && l.ivs.length > 1) o.push(T("Rounds") + ": " + l.ivs.map(i => w.u === "s" ? i[1] + " m" : ft(i[0], 1)).join(", "));
+  if (e.lanes.length > 1) o.push(T("Place {0} of {1}", placeOf(w, e.lanes, l), e.lanes.length));
+  o.push("ERGGrind, " + day(e.at)); return o.join("\n");
+}
+const SD = {
+  wod: { n: "WODconnect", url: "https://www.wodconnect.com/journal", b: ["score", "text"], h: "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes." },
+  strava: { n: "Strava", url: "https://www.strava.com/upload/select", b: ["file", "title", "text"], h: "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser." },
+  garmin: { n: "Garmin", url: "https://connect.garmin.com/", b: ["file", "text"], h: "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes." }
+};
+function sendBox(e, key) {
+  const s = SD[sdTab] || SD.wod, l = sdLane(e, key), B = { score: T("Copy result: {0}", resVal(e.w, l)), text: T("Copy notes"), title: T("Copy title"), file: T("Save the file") };
+  return `<div class="send"><h2>${T("Send a result")}</h2>${e.lanes.length > 1 ? `<select data-sw="${key}" aria-label="${T("Athlete")}">${e.lanes.map(q => `<option value="${esc(q.id)}"${q === l ? " selected" : ""}>${esc(q.n)}</option>`).join("")}</select>` : ""}<div class="seg">${Object.keys(SD).map(k => `<button data-sd="${k}" class="${SD[k] === s ? "sel" : ""}">${SD[k].n}</button>`).join("")}</div><p class="note">${T(s.h)}${s.b[0] === "file" ? " " + T("If your watch recorded this workout too, skip the file, or it will be there twice.") : ""}</p><pre>${esc(sdText(e, l))}</pre><div class="row" data-x="${key}">${s.b.map((k, i) => `<button data-a="${k}"${i ? "" : ' class="p"'}>${esc(B[k])}</button>`).join("")}</div><div class="row"><a class="btnlink" href="${s.url}" target="_blank" rel="noopener">${T("Open {0}", s === SD.garmin ? "Garmin Connect" : s.n)}</a></div></div>`;
+}
+async function copyTo(text, b) { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { } const o = b.dataset.l || (b.dataset.l = b.textContent); b.textContent = T(ok ? "Copied" : "Copying did not work"); setTimeout(() => { b.textContent = o; }, 1600); }
+function sendDo(a, e, key, b) {
+  const l = sdLane(e, key);
+  if (a === "score") copyTo(resVal(e.w, l), b); else if (a === "title") copyTo(sdTitle(e, l), b); else if (a === "text") copyTo(sdText(e, l), b);
+  else if (a === "file") saveFile(fname(e) + "_" + l.n.replace(/[^\p{L}\p{N}]+/gu, "-") + ".tcx", tcx(e, l, sdText(e, l)), "application/vnd.garmin.tcx+xml");
+}
+if (typeof document === "object") {
+  document.addEventListener("click", ev => { const b = ev.target.closest("[data-sd]"); if (!b) return; sdTab = b.dataset.sd; store("eg_send", sdTab); renderRes(); renderHist(); });
+  document.addEventListener("change", ev => { const s = ev.target.closest("[data-sw]"); if (!s) return; sdWho[s.dataset.sw] = s.value; renderRes(); renderHist(); });
 }
 async function share(text, el) { try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text); el.textContent = T("Copied"); } catch (e) { } }
 document.addEventListener("click", async ev => {
@@ -857,7 +906,7 @@ document.addEventListener("click", async ev => {
   else if (b.parentNode.dataset.x) {
     const e = EV[b.parentNode.dataset.x], a = b.dataset.a; if (!e) return;
     if (a === "csv") saveFile(fname(e) + ".csv", csv(e), "text/csv");
-    if (a === "tcx") { const l = e.lanes.find(l => l.id === aid) || e.lanes[0]; if (l.tr && l.tr.length) saveFile(fname(e) + "_" + l.n.replace(/[^\p{L}\p{N}]+/gu, "-") + ".tcx", tcx(e, l), "application/xml"); }
+    sendDo(a, e, b.parentNode.dataset.x, b);
     if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
   }
 });
