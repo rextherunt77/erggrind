@@ -26,7 +26,7 @@ function chStep2() {
     <h3>${evIn() ? T("Code for the riders in your gym") : T("Code for the riders")}</h3><div class="wodbig ev4">${esc(Wod.code)}</div><p class="note">${T("Each rider opens the link on the phone at the erg and connects the phone to the PM5.")}</p><div class="row"><button class="p" id="wShare">${T("Share the code")}</button></div><div id="chErgs"></div>`;
 }
 function chStep3() {
-  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button id="chOpen">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
+  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
     <details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
 }
 function chRide() {
@@ -56,14 +56,14 @@ function chTurn(on, step) {                                         // on: the g
 function chGoStep(n) { if (n === 2 && Wod.role !== "coach") Wod.host(); up(n ? { step: n } : { step: 0, done: true }); document.activeElement && document.activeElement.blur(); renderChar(); scrollTo(0, 0); }
 function renderChar() {
   const c = $("charCard");
-  if (!isCoach()) { const on = !!CV; if (c.dataset.a !== String(on)) { c.dataset.a = on; c.innerHTML = on ? chCard("Charity ride", '<div id="chStat"></div>') + chCard("Who earned the most", '<div id="chTeam"></div>') : chCard("Charity ride", `<p class="note">${T("The coach turns this on. The total shows here.")}</p>`); } return chStat(); }
+  if (!isCoach()) { const on = !!CV; if (c.dataset.a !== String(on)) { c.dataset.a = on; c.innerHTML = on ? chCard("Charity ride", `<div id="chStat"></div><div class="row"><button data-view="stream">${T("Live stream")}</button></div>`) + chCard("Who earned the most", '<div id="chTeam"></div>') : chCard("Charity ride", `<p class="note">${T("The coach turns this on. The total shows here.")}</p>`); } return chStat(); }
   delete c.dataset.a; const s = CE.step, first = !CE.done;            // first: the setup is being made; later a step is opened to change one thing
   const foot = !first ? `<div class="row" style="margin-top:16px"><button class="p" data-step="0">${T("Done")}</button></div>` : s < 3 ? chFoot(`<button class="p" data-step="${s + 1}">${T("Next")}: ${T(STEPS[s])}</button>`, s - 1) : chFoot(`<button class="p" id="chGo">${T("Start the ride")}</button>`, 2) + `<div class="row"><button data-step="0">${T("Ready, start later")}</button></div>`;
   c.innerHTML = !CE.on ? chIntro() : !s ? chRide() : `<div class="card" id="chWiz">${chHead()}${[chStep1, chStep2, chStep3][s - 1]()}${foot}</div>`;
   const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; }, seg = (id, f) => on(id, "onclick", e => { const b = e.target.closest("button"); if (b) f(b.dataset.v); });
   c.querySelectorAll("[data-step]").forEach(b => b.onclick = () => chGoStep(+b.dataset.step));
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
-  on("chTry", "onclick", chTest); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
+  on("chTry", "onclick", () => streamView("test")); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
   on("chSetup", "onclick", async () => { if (chWhole() >= 1 && !await ask(T("The last ride's {0} kcal are set to zero. Go on?", nf(chWhole(), 0)), true)) return; if (evIn()) evLeave(); chZero(); chOldKuula(); chTurn(true, 1); scrollTo(0, 0); });
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (!CE.step && !await ask(T("Turn the charity ride off? The totals stay, and you can continue later."), true)) return; chTurn(false); });
@@ -82,7 +82,7 @@ function renderChar() {
   c.querySelectorAll("[data-eat]").forEach(b => b.onclick = () => up({ eaten: Math.max(0, CE.eaten + +b.dataset.eat) }));
   const url = () => location.origin + location.pathname + "?stream=" + Wod.code + "&lang=" + S.lang + (LOCAL ? "&net=local" : "") + (qp.get("relay") ? "&relay=" + encodeURIComponent(qp.get("relay")) : "");
   const room = () => { if (Wod.role !== "coach") Wod.host(); };
-  on("chShare", "onclick", e => { room(); share(url(), e.target); }); on("chOpen", "onclick", () => { room(); window.open(url(), "_blank"); });
+  on("chShare", "onclick", e => { room(); share(url(), e.target); });
   on("chNew", "onclick", e => arm(e.target, async () => { if (evIn()) { if (await ask(T("This sets every gym in the event to zero. Go on?"), true)) { evZero(); evBump({ run: evId() }); renderChar(); myTick(true); } return; } chZero(); renderChar(); myTick(true); }));
   chStat(); chMeans();
 }

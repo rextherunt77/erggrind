@@ -35,7 +35,7 @@
 /* live: the whole monitor, with everyone's lanes under it */
 #live.pm #lvBody{visibility:visible;margin-left:0}#live.pm #lvTop{margin-left:0}
 #live.pm #lvMe{display:block;position:static;flex:none;background:none;overflow:visible}
-#live.pm #lvAll,#live.pm #lvClose{display:none}
+#live.pm #lvAll{display:none}
 #live:not(.pm) #lvUn{display:none}
 .pmm{width:min(100%,66cqh);margin:0 auto;container-type:inline-size}
 .pmm .bx{background:#26292c;border-radius:6cqw;box-shadow:inset 0 0 0 2px #3f4448;padding:2.4cqw 3cqw 3.4cqw}
@@ -49,4 +49,4 @@
 .pmm .rpm{white-space:pre;line-height:.82;font-size:4.2cqw}.pmm .hr{font-size:6.5cqw}#live .lanes .ln,#live .lanes .lh{padding-right:6px}
 .pmm .sd{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:8cqw 0 6cqw}.pmm .sd i{height:7cqw;border-radius:4cqw;background:#8b8e91}
 .pmm .ks{display:flex;justify-content:space-between;gap:2.5cqw;margin-top:3.2cqw}.pmm .ks button{flex:1;min-height:44px;border-radius:30px;background:#6a6d70;box-shadow:inset 0 0 0 1px #8d9194;color:#fff;font-size:max(14px,4cqw);padding:2.6cqw 2px}
-@container (min-width:760px){#live.pm #lvBody{flex-direction:row;align-items:flex-start}#live.pm #lvMe{right:auto;width:50%}#live.pm:not(.noerg) #lvTop,#live.pm:not(.noerg) #lvBody{margin-left:0}.pmm{width:min(100%,calc((100cqh - 150px)/1.22))}#live.pm:not(.noerg) #lvBtn{margin-top:0}}
+@container (min-width:760px){#live.pm #lvBody{flex-direction:row;align-items:flex-start}#live.pm #lvMe{right:auto;width:50%}#live.pm:not(.noerg) #lvTop,#live.pm:not(.noerg) #lvBody{margin-left:0}.pmm{width:min(100%,calc((100cqh - 180px)/1.22))}#live.pm:not(.noerg) #lvBtn{margin-top:0}}

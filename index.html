@@ -129,7 +129,9 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #stLink{font-size:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
 #stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3;white-space:nowrap}
 @media (orientation:portrait){body.stream #stream{font-size:min(2.35vw,1.25vh)}#stBox{left:1em;right:1em;top:auto;width:auto;bottom:1em;height:56%}#stWho{left:1em;top:1em;bottom:auto}}
-#chTest{position:fixed;inset:0;z-index:50;background:#0b0d10;display:flex;flex-direction:column}#chTest iframe{flex:1;border:0;width:100%}#chTest button{margin:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#stView{position:fixed;inset:0;z-index:50;background:#0b0d10;display:flex;flex-direction:column;padding-top:calc(6px + env(safe-area-inset-top))}#stView iframe{flex:1;border:0;width:100%}#stView .vbar{padding:0 10px 6px}
+.vbar{flex:none;display:flex;justify-content:space-between;gap:8px;position:relative;z-index:2}.vbar button{min-height:46px;padding:8px 16px;font-size:15px;background:#262c35}
+#live{padding-top:calc(6px + env(safe-area-inset-top))}#live #lvMe{top:calc(58px + env(safe-area-inset-top))}#live.pm #lvMe{top:auto}
 #stTest{display:none;position:absolute;left:1.2em;top:1.2em;background:#ff8c00;color:#14171c;font-weight:800;border-radius:.5em;padding:.25em .7em;font-size:1.5em}body.test #stTest{display:block}
 .tiles.t4{grid-template-columns:repeat(4,1fr);gap:6px}.t4 .tile{padding:8px 2px}.t4 .tile b{font-size:clamp(16px,5.1vw,24px)}#lvMe .t4 .tile b{font-size:min(6vw,5vh)}
 @media (orientation:portrait){#stTest{top:auto;bottom:39em}}
@@ -247,7 +249,7 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 /* live: the whole monitor, with everyone's lanes under it */
 #live.pm #lvBody{visibility:visible;margin-left:0}#live.pm #lvTop{margin-left:0}
 #live.pm #lvMe{display:block;position:static;flex:none;background:none;overflow:visible}
-#live.pm #lvAll,#live.pm #lvClose{display:none}
+#live.pm #lvAll{display:none}
 #live:not(.pm) #lvUn{display:none}
 .pmm{width:min(100%,66cqh);margin:0 auto;container-type:inline-size}
 .pmm .bx{background:#26292c;border-radius:6cqw;box-shadow:inset 0 0 0 2px #3f4448;padding:2.4cqw 3cqw 3.4cqw}
@@ -261,7 +263,7 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 .pmm .rpm{white-space:pre;line-height:.82;font-size:4.2cqw}.pmm .hr{font-size:6.5cqw}#live .lanes .ln,#live .lanes .lh{padding-right:6px}
 .pmm .sd{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:8cqw 0 6cqw}.pmm .sd i{height:7cqw;border-radius:4cqw;background:#8b8e91}
 .pmm .ks{display:flex;justify-content:space-between;gap:2.5cqw;margin-top:3.2cqw}.pmm .ks button{flex:1;min-height:44px;border-radius:30px;background:#6a6d70;box-shadow:inset 0 0 0 1px #8d9194;color:#fff;font-size:max(14px,4cqw);padding:2.6cqw 2px}
-@container (min-width:760px){#live.pm #lvBody{flex-direction:row;align-items:flex-start}#live.pm #lvMe{right:auto;width:50%}#live.pm:not(.noerg) #lvTop,#live.pm:not(.noerg) #lvBody{margin-left:0}.pmm{width:min(100%,calc((100cqh - 150px)/1.22))}#live.pm:not(.noerg) #lvBtn{margin-top:0}}
+@container (min-width:760px){#live.pm #lvBody{flex-direction:row;align-items:flex-start}#live.pm #lvMe{right:auto;width:50%}#live.pm:not(.noerg) #lvTop,#live.pm:not(.noerg) #lvBody{margin-left:0}.pmm{width:min(100%,calc((100cqh - 180px)/1.22))}#live.pm:not(.noerg) #lvBtn{margin-top:0}}
 /* the first-visit tour, same look as in WODGrind */
 #tour{position:fixed;inset:0;z-index:60}#tour.ask{background:rgba(0,0,0,.72)}#tour.ask #tourHole{display:none}#tourHole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:2px solid var(--acc);transition:all .25s;pointer-events:none}
 #tourBox{position:fixed;left:12px;right:12px;max-width:560px;margin:auto;background:#1b2027;border:1px solid var(--acc);border-radius:14px;padding:14px;font-size:15px;line-height:1.45}#tour.ask #tourBox{top:50%;transform:translateY(-50%)}#tour.ask #tourT{font-size:18px;font-weight:700}
@@ -304,7 +306,7 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 <section class="pane" data-t="wod"><div class="card" id="wodCard"></div><div class="card guide" id="gd_host"></div></section>
 <section class="pane" data-t="str"><div class="card guide" id="gd_char"></div><div id="charCard"></div></section>
 <section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="effCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
-<div id="live"><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvClose"></button><button id="lvEnd" class="stop"></button></div></div>
+<div id="live"><div class="vbar"><button id="lvClose"></button><button id="lvStr" data-view="stream"></button></div><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvEnd" class="stop"></button></div></div>
 <div id="stream" class="wait"><div id="stTest"></div><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
 <div id="dlg"><div class="dbox"><p id="dlgT"></p><input type="text" id="dlgI" maxlength="20" style="width:100%;margin-bottom:12px"><input type="text" id="dlgTm" list="dlgTeams" maxlength="20" autocomplete="off" style="width:100%;margin-bottom:12px"><datalist id="dlgTeams"></datalist><div class="dl2"><button id="dlgNo"></button><button class="p" id="dlgOk">OK</button></div></div></div>
 <nav id="tabbar">
@@ -637,7 +639,7 @@ const FI = {
 "lihapiirakka": "lihapiirakka", "korvapuusti": "korvapuusti", "Sponsor": "Sponsori", "Weights and calories are estimates. Weigh a few pieces and check the package.": "Painot ja kalorit ovat arvioita. Punnitse muutama kappale ja tarkista pakkaus.",
 "{0} kcal = {1} kg = {2} pieces of {3}": "{0} kcal = {1} kg = {2} kpl ({3})", "Target in kcal": "Tavoite kaloreina", "Target in kg": "Tavoite kiloina", "Target (kg)": "Tavoite (kg)", "Eaten {0}, still to bike {1} kcal": "Syöty {0}, polkematta {1} kcal", "kcal to bike": "kcal polkematta",
 "Set what is already done": "Aseta jo tehty määrä", "If a phone crashed or its data is gone, type the totals here. Counting goes on from them.": "Jos puhelin kaatui tai tiedot katosivat, kirjoita summat tähän. Laskenta jatkuu niistä.", "Done (kg)": "Tehty (kg)", "Done (kcal)": "Tehty (kcal)", "Eaten (pieces)": "Syöty (kpl)", "Set": "Aseta",
-"TEST · made-up numbers": "TESTI · keksityt luvut", "Charity ride": "Hyväntekeväisyysajo", "Test": "Testi", "Close the test": "Sulje testi", "Try with test data": "Kokeile testidatalla", "Shows the stream picture with made-up riders for a minute. Nothing is saved.": "Näyttää lähetyskuvan keksityillä pyöräilijöillä minuutin ajan. Mitään ei tallenneta.",
+"TEST · made-up numbers": "TESTI · keksityt luvut", "Charity ride": "Hyväntekeväisyysajo", "Test": "Testi", "Try with test data": "Kokeile testidatalla", "Shows the stream picture with made-up riders for a minute. Nothing is saved.": "Näyttää lähetyskuvan keksityillä pyöräilijöillä minuutin ajan. Mitään ei tallenneta.",
 "Every erg rides freely towards the shared goal. Riders can swap at any time.": "Jokainen laite polkee vapaasti kohti yhteistä tavoitetta. Pyöräilijää voi vaihtaa milloin vain.", "Change the goal": "Muuta tavoitetta", "Start the ride": "Aloita ajo", "kg left together": "kg yhdessä jäljellä", "kcal left together": "kcal yhdessä jäljellä", "Goal reached!": "Tavoite täynnä!",
 "Team or gym (optional)": "Joukkue tai sali (ei pakollinen)", "Name of the athlete": "Urheilijan nimi", "{0} has biked {1} kcal. Is {2} a new rider?": "{0} on polkenut {1} kcal. Onko {2} uusi pyöräilijä?", "New rider": "Uusi pyöräilijä", "Only the name was wrong": "Vain nimi oli väärin", "No team": "Ei joukkuetta", "Shows here when someone has biked.": "Näkyy tässä, kun joku on polkenut.", "Who earned the most": "Kuka on ansainnut eniten", "Teams": "Joukkueet", "Set a team or gym by tapping the athlete's name.": "Aseta joukkue tai sali napauttamalla urheilijan nimeä.", "Test gym": "Testisali",
 "Main screen": "Päänäyttö", "Event codes have 4 characters and start with C.": "Tapahtumakoodissa on 4 merkkiä ja se alkaa C:llä.", "Name of your gym?": "Salisi nimi?", "Name of your gym? Leave it empty if this screen only adds up the others.": "Salisi nimi? Jätä tyhjäksi, jos tämä näyttö vain laskee muut yhteen.", "This phone already has {0} kcal. Count them in the event?": "Tässä puhelimessa on jo {0} kcal. Lasketaanko ne mukaan tapahtumaan?", "Count them": "Laske mukaan", "Several gyms, one goal": "Monta salia, yksi tavoite", "Each gym has its own coach and WOD Code. One phone or computer makes the event code, the other coaches join with it.": "Joka salilla on oma valmentaja ja WOD-koodi. Yksi puhelin tai tietokone luo tapahtumakoodin, ja muut valmentajat liittyvät sillä.", "Make an event code": "Luo tapahtumakoodi", "Event code": "Tapahtumakoodi", "Join the event": "Liity tapahtumaan", "Event for gyms": "Salien tapahtuma", "This is the main screen: it sets the goal for every gym. Give the code to the other coaches, not to the athletes.": "Tämä on päänäyttö: se asettaa tavoitteen kaikille saleille. Anna koodi muille valmentajille, ei urheilijoille.", "The main screen sets the goal. Your athletes join with your own WOD Code.": "Päänäyttö asettaa tavoitteen. Urheilijasi liittyvät omalla WOD-koodillasi.", "Share the event code": "Jaa tapahtumakoodi", "Gym name": "Salin nimi", "Leave the event": "Poistu tapahtumasta", "not connected": "ei yhteyttä", "not heard for {0} s": "ei yhteyttä {0} s", "not heard for {0} min": "ei yhteyttä {0} min", "this phone": "tämä puhelin", "sets the goal": "asettaa tavoitteen", "not counted": "ei lasketa", "{0} riding": "{0} polkee", "Count again": "Laske taas", "Don't count": "Älä laske", "Waiting for the other gyms…": "Odotetaan muita saleja…", "Not connected to the event. Riding goes on and the calories are sent when the connection is back. If this stays, the network may block phone connections: try mobile data.": "Ei yhteyttä tapahtumaan. Ajo jatkuu, ja kalorit lähetetään, kun yhteys palaa. Jos tämä ei häviä, verkko voi estää puhelinten yhteydet: kokeile mobiilidataa.", "The main screen has not been heard. If it is gone for good, this phone can take over. No calories are lost.": "Päänäyttöön ei ole yhteyttä. Jos se on lopullisesti poissa, tämä puhelin voi ottaa sen paikan. Kaloreita ei katoa.", "Take over as the main screen": "Ota päänäytön paikka", "Take over as the main screen?": "Otetaanko päänäytön paikka?", "Leave {0} out of the total?": "Jätetäänkö {0} pois summasta?", "Bring your gym to our ERGGrind charity ride. Event code {0}": "Tuo salisi mukaan ERGGrind-hyväntekeväisyysajoon. Tapahtumakoodi {0}", "Leave the event? What your gym has biked stays in its total.": "Poistutaanko tapahtumasta? Salisi polkemat kalorit jäävät summaan.", "Gyms": "Salit", "In an event, type only what your own gym has done.": "Kirjoita tapahtumassa vain oman salisi määrä.", "This sets every gym in the event to zero. Go on?": "Tämä nollaa tapahtuman kaikki salit. Jatketaanko?", "Earned by gym": "Salien ansaitsemat", "That is an event code for coaches. Join the event on the Charity tab.": "Se on valmentajien tapahtumakoodi. Liity tapahtumaan Keräys-välilehdellä.", "Leave event {0} and join {1}?": "Poistutaanko tapahtumasta {0} ja liitytään tapahtumaan {1}?",
@@ -649,6 +651,7 @@ const FI = {
 "Send a result": "Lähetä tulos", "Copy result: {0}": "Kopioi tulos: {0}", "Copy notes": "Kopioi muistiinpanot", "Copy title": "Kopioi otsikko", "Save the file": "Tallenna tiedosto", "Open {0}": "Avaa {0}", "Copying did not work": "Kopiointi ei onnistunut", "Place {0} of {1}": "Sija {0}/{1}", "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes.": "WODconnect ei ota vastaan tiedostoa. Kirjaa tulos siellä tavalliseen tapaan ja liitä tulos ja muistiinpanot.", "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser.": "Tallenna tiedosto, avaa Stravan lataussivu selaimessa ja valitse tiedosto. Liitä sitten otsikko ja teksti ja tarkista laji. Jos Strava-sovellus aukeaa, kirjoita selaimeen strava.com/upload.", "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes.": "Tallenna tiedosto, avaa Garmin Connect selaimessa (ei sovelluksessa), valitse Tuo tiedot ja valitse tiedosto. Aseta sitten suorituksen tyyppi ja liitä muistiinpanot.", "If your watch recorded this workout too, skip the file, or it will be there twice.": "Jos kellosi tallensi saman treenin, jätä tiedosto väliin, muuten treeni näkyy kahdesti."
 };
 const NEWS = [
+ ["0.16.0", ["The live screen has a Back button on top, and the phone's own Back button closes it instead of the app.", "Charity: Live stream is next to Live screen, and opens inside the app."], ["Livenäytön yläreunassa on Takaisin-painike, ja puhelimen oma takaisin-painike sulkee näytön eikä sovellusta.", "Hyväntekeväisyys: Livelähetys on Livenäytön vieressä ja aukeaa sovelluksen sisällä."]],
  ["0.15.2", ["Charity guide: the falling vihreä kuula now shows. It was there in 0.15.1, but had already landed before you got to the step."], ["Keräyksen opas: putoava vihreä kuula näkyy nyt. Se oli jo versiossa 0.15.1, mutta ehti pudota ennen kuin vaihe aukesi."]],
  ["0.15.1", ["The animated guides: the numbers count up, the bar moves along, and a vihreä kuula drops into the cup."], ["Animoidut oppaat: luvut juoksevat ylöspäin, palkki kulkee mukana ja vihreä kuula putoaa kuppiin."]],
  ["0.15.0", ["Two animated guides: How hosting works on the WOD Code tab, and How the charity ride works on the Charity tab. Tap one to open it."], ["Kaksi animoitua opasta: Näin yhteistreeni toimii WOD Code -välilehdellä ja Näin keräys toimii Keräys-välilehdellä. Avaa napauttamalla."]],
@@ -671,7 +674,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.15.2", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.16.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -1185,6 +1188,7 @@ let hid = 0; document.addEventListener("visibilitychange", () => { if (document.
    Each phone counts the calories its own erg adds, whatever the workout, and sends its running total. The coach's phone adds the
    phones up, keeps the event and tells everyone. ?stream=CODE is the picture for the live stream (web widget in PRISM Live or OBS). */
 const STREAM = qp.get("stream") || "";
+const INAPP = STREAM === "app";                                      // the picture opened over the app
 const TEST = STREAM === "test";                                      // the picture with made-up riders: no connection, nothing is saved
 const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 80000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 21.7, k: 320, eaten: 0, tow: "auto", snd: "on", step: 0, done: false, base: 0, by: {}, who: {}, tb: "athlete" };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
 const FOODS = { kuula: ["vihreä kuula", 21.7, 320], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g (kuula from the boxes: 12 pieces are 260 g, 23 are 500 g, 320 kcal in 100 g; the others are estimates): starting points, the coach corrects them
@@ -1372,7 +1376,7 @@ function chStat() {
   chErgs(); evStat(); const v = chView(), e = $("chStat"); if (!e || !v) return; const x = chLine(v);
   paint(e, `<div class="tiles"><div class="tile"><b>${nf(v.cal, 0)}</b><span>kcal / ${nf(v.goalK, 0)}</span></div><div class="tile"><b>${nf(x.kg, 2)}</b><span>kg / ${nf(v.goal, 1)}</span></div><div class="tile"><b>${nf(x.n, 0)}</b><span>${T("pieces")} / ${nf(v.goalK / v.k * 100 / v.g, 0)}</span></div></div><p class="note">${x.owe ? T("Eaten {0}, still to bike {1} kcal", nf(v.eaten, 0), nf(x.owe, 0)) : T("Eaten {0}, still to eat {1}", nf(v.eaten, 0), nf(x.left, 0))}</p>`);
   const t = $("chTeam"); if (t) { const d = chBoard(), top = d.rows.length ? d.rows[0].cal : 1; paint(t, d.rows.map((z, i) => `<div class="tb"><span>${i + 1}. <b>${esc(chName(z.n, d.by))}</b></span><span><b>${nf(Math.floor(chKg(v, z.cal) * 1000 / v.g + 1e-9), 0)}</b> ${T("pieces")} · ${nf(z.cal, 0)} kcal</span><i style="width:${(100 * z.cal / top).toFixed(1)}%"></i></div>`).join("") || `<p class="note">${T("Shows here when someone has biked.")}</p>`); }
-  const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
+  const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="p" data-view="stream">${T("Live stream")}</button></div><div class="row"><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
 }
 /* ---- the Charity tab: not set up -> setup in three steps (1 goal, 2 riders, 3 stream) -> the ride. CE.step is 1-3 in the setup, 0 at the ride ---- */
 const chOpen = {}, STEPS = ["Goal", "Riders", "Stream"];
@@ -1402,7 +1406,7 @@ function chStep2() {
     <h3>${evIn() ? T("Code for the riders in your gym") : T("Code for the riders")}</h3><div class="wodbig ev4">${esc(Wod.code)}</div><p class="note">${T("Each rider opens the link on the phone at the erg and connects the phone to the PM5.")}</p><div class="row"><button class="p" id="wShare">${T("Share the code")}</button></div><div id="chErgs"></div>`;
 }
 function chStep3() {
-  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button id="chOpen">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
+  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
     <details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
 }
 function chRide() {
@@ -1432,14 +1436,14 @@ function chTurn(on, step) {                                         // on: the g
 function chGoStep(n) { if (n === 2 && Wod.role !== "coach") Wod.host(); up(n ? { step: n } : { step: 0, done: true }); document.activeElement && document.activeElement.blur(); renderChar(); scrollTo(0, 0); }
 function renderChar() {
   const c = $("charCard");
-  if (!isCoach()) { const on = !!CV; if (c.dataset.a !== String(on)) { c.dataset.a = on; c.innerHTML = on ? chCard("Charity ride", '<div id="chStat"></div>') + chCard("Who earned the most", '<div id="chTeam"></div>') : chCard("Charity ride", `<p class="note">${T("The coach turns this on. The total shows here.")}</p>`); } return chStat(); }
+  if (!isCoach()) { const on = !!CV; if (c.dataset.a !== String(on)) { c.dataset.a = on; c.innerHTML = on ? chCard("Charity ride", `<div id="chStat"></div><div class="row"><button data-view="stream">${T("Live stream")}</button></div>`) + chCard("Who earned the most", '<div id="chTeam"></div>') : chCard("Charity ride", `<p class="note">${T("The coach turns this on. The total shows here.")}</p>`); } return chStat(); }
   delete c.dataset.a; const s = CE.step, first = !CE.done;            // first: the setup is being made; later a step is opened to change one thing
   const foot = !first ? `<div class="row" style="margin-top:16px"><button class="p" data-step="0">${T("Done")}</button></div>` : s < 3 ? chFoot(`<button class="p" data-step="${s + 1}">${T("Next")}: ${T(STEPS[s])}</button>`, s - 1) : chFoot(`<button class="p" id="chGo">${T("Start the ride")}</button>`, 2) + `<div class="row"><button data-step="0">${T("Ready, start later")}</button></div>`;
   c.innerHTML = !CE.on ? chIntro() : !s ? chRide() : `<div class="card" id="chWiz">${chHead()}${[chStep1, chStep2, chStep3][s - 1]()}${foot}</div>`;
   const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; }, seg = (id, f) => on(id, "onclick", e => { const b = e.target.closest("button"); if (b) f(b.dataset.v); });
   c.querySelectorAll("[data-step]").forEach(b => b.onclick = () => chGoStep(+b.dataset.step));
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
-  on("chTry", "onclick", chTest); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
+  on("chTry", "onclick", () => streamView("test")); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
   on("chSetup", "onclick", async () => { if (chWhole() >= 1 && !await ask(T("The last ride's {0} kcal are set to zero. Go on?", nf(chWhole(), 0)), true)) return; if (evIn()) evLeave(); chZero(); chOldKuula(); chTurn(true, 1); scrollTo(0, 0); });
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (!CE.step && !await ask(T("Turn the charity ride off? The totals stay, and you can continue later."), true)) return; chTurn(false); });
@@ -1458,7 +1462,7 @@ function renderChar() {
   c.querySelectorAll("[data-eat]").forEach(b => b.onclick = () => up({ eaten: Math.max(0, CE.eaten + +b.dataset.eat) }));
   const url = () => location.origin + location.pathname + "?stream=" + Wod.code + "&lang=" + S.lang + (LOCAL ? "&net=local" : "") + (qp.get("relay") ? "&relay=" + encodeURIComponent(qp.get("relay")) : "");
   const room = () => { if (Wod.role !== "coach") Wod.host(); };
-  on("chShare", "onclick", e => { room(); share(url(), e.target); }); on("chOpen", "onclick", () => { room(); window.open(url(), "_blank"); });
+  on("chShare", "onclick", e => { room(); share(url(), e.target); });
   on("chNew", "onclick", e => arm(e.target, async () => { if (evIn()) { if (await ask(T("This sets every gym in the event to zero. Go on?"), true)) { evZero(); evBump({ run: evId() }); renderChar(); myTick(true); } return; } chZero(); renderChar(); myTick(true); }));
   chStat(); chMeans();
 }
@@ -1557,7 +1561,7 @@ const Pile = {
   }
 };
 function streamDraw() {
-  const v = CV, on = !!v && (Wod.role || TEST); $("stream").classList.toggle("wait", !on); if (!on) { paint($("stMsg"), `<b>ERGGrind</b> ${T("Waiting for the coach's phone…")}`); return; }
+  const v = CV, on = !!v && (Wod.role || TEST || INAPP); $("stream").classList.toggle("wait", !on); if (!on) { paint($("stMsg"), `<b>ERGGrind</b> ${T("Waiting for the coach's phone…")}`); return; }
   const cal = Pile.shown, kg = chKg(v, cal), x = chLine(v), one = chKg(v, 1) * 1000 / v.g, part = (kg * 1000 / v.g) % 1;
   paint($("stTitle"), esc(v.title)); paint($("stSponsor"), v.sponsor ? `${T("Sponsor")}: <b>${esc(v.sponsor)}</b>` : ""); $("stSponsor").style.display = v.sponsor ? "" : "none"; $("stTitle").style.display = v.title ? "" : "none";
   const inKg = v.tu === "kg", K = nf(cal, 0), KG = nf(kg, kg < 100 ? 3 : 2), tK = nf(v.goalK, 0), tKG = nf(v.goal, v.goal % 1 ? 1 : 0);
@@ -1582,9 +1586,6 @@ function chDemo() {                                               // three made-
     if (CE.tb === "gym") v.gy = v.bd.rows.map((z, i) => ({ n: z.n, cal: z.cal, r: 8 - i, w: 1500, ch: (8 - i) * 940 + 60 * Math.sin(n / 1500 + i) }));
     who.forEach(([name, m, w], i) => { sum[i] += add * w / all; const W = w + 14 * Math.sin(n / 1700 + i * 2); onLane({ aid: "test" + i, n: name, m, s: 4, sid: X.sid, t: 1, w: W, ch: W * 3.4416 + 300, nc: sum[i] }, "test" + i); });
   }, 250);
-}
-function chTest() {                                               // over the app, so an erg or a room stays connected behind it
-  const d = document.createElement("div"); d.id = "chTest"; d.innerHTML = `<iframe src="${location.pathname}?stream=test&bg=dark&lang=${S.lang}" title="${T("Test")}" allow="autoplay"></iframe><button class="p">${T("Close the test")}</button>`; d.querySelector("button").onclick = () => d.remove(); document.body.appendChild(d);
 }
 /* ---- the charity leaderboard as towers of food: side views, drawn in a 100-wide box; h is how much one adds to the tower ---- */
 const bun = (y, h, a, b, more) => `<rect x="0" y="${y}" width="100" height="${h}" rx="${h / 2}" fill="${b}"/><path d="M0 ${y + h * .55}Q0 ${y} ${h * .6} ${y}H${100 - h * .6}Q100 ${y} 100 ${y + h * .55}Q50 ${y + h * .8} 0 ${y + h * .55}z" fill="${a}"/>${more || ""}`;
@@ -1617,7 +1618,7 @@ const TOWM = qp.get("towers") || "";                               // &towers=on
 const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m === "on" || m !== "off" && (TEST ? s % 24 < 12 : s % 60 < 20); };
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
-  unlockAudio(); if (TEST) chDemo(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
+  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
   const f = now => { if (now - last < 30) return requestAnimationFrame(f); const dt = Math.min(.1, (now - last) / 1000); last = now;   // 30 pictures a second like the video: the phone may be filming too
     if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
@@ -1790,7 +1791,7 @@ function renderSetup() {                                          // the coach's
 }
 function renderBtns() {
   const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW()), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
-  paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button><button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
+  paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button>${X.w.ch ? `<button class="big p" data-view="stream">${T("Live stream")}</button></div><div class="row">` : ""}<button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
 }
 function renderWod() {
   let h = `<h2>WOD Code</h2>`;
@@ -1801,14 +1802,14 @@ function renderWod() {
   paint($("wodCard"), h);
   const b = $("wodBadge"); b.style.display = Wod.role && $("runPill").style.display === "none" ? "inline-flex" : "none"; $("ver").style.display = Wod.role ? "none" : ""; b.textContent = (Wod.role === "coach" ? T("COACH") : T("ATHLETE")) + " " + Wod.code + (Wod.role === "coach" ? " · " + Wod.peers.size : Wod.coach ? " ✓" : " …");
 }
-function openLive() { if (STREAM) return; $("live").classList.add("on"); awake(); drawLive(); }
-function closeLive() { $("live").classList.remove("on"); }
+function openLive() { if (STREAM) return; $("live").classList.add("on"); streamClose(true); Back.sync(); awake(); drawLive(); }
+function closeLive() { $("live").classList.remove("on"); Back.sync(); }
 function drawLive() {
   if (!$("live").classList.contains("on")) return; const w = X.w, l = lanes[aid], left = (X.go - cnow()) / 1000, run = X.phase === "run", cd = run && left > 0;
   $("live").classList.toggle("noerg", !l); paint($("lvT"), `<b>${X.phase === "idle" ? "ERGGrind" : esc(title(w))}</b>${Wod.code ? " · " + esc(Wod.code) : ""}${l ? "" : zoneKey()}`); paint($("lvClk"), run ? ft(Math.max(0, -left)) : "");
   const c = $("lvCd"), n = Math.ceil(left); c.className = cd ? "on" : run && left > -1 ? "on go" : ""; paint(c, cd ? `<b>${n}</b><span>${esc(title(w))}</span>` : `<b>GO</b>`);
   drawViews(w, l, run ? ft(Math.max(0, -left)) : "");
-  $("lvEnd").style.display = isCoach() && run ? "" : "none";
+  $("lvStr").style.display = chView() ? "" : "none"; $("lvEnd").style.display = isCoach() && run ? "" : "none";
 }
 /* ================= the live screen's looks =================
    Colour: the rider's whole screen fills up on the way to the goal, in the colour of the effort. Race lanes: everyone on the way to the finish.
@@ -1884,6 +1885,30 @@ function renderEff() {
   const set = v => { v = Math.round(v); if (v >= 40 && v <= 1500) { S.pw = Object.assign({}, S.pw, { [S.name]: v }); save(); myTick(true); } renderEff(); };
   $("effCard").querySelectorAll("[data-e]").forEach(x => x.onclick = () => set(pwOf(S.name) + +x.dataset.e)); $("effW").onchange = e => set(+e.target.value);
 }
+/* ================= the two full-screen views: the live screen and the stream picture =================
+   Both have the same bar with Back on top, and the phone's Back button closes them. Open views share one step in the browser's history. */
+Object.assign(FI, { "Live stream": "Livelähetys" });
+const Back = {
+  in: false, skip: 0,                                             // in: our step is in the history; skip: we are taking it out ourselves
+  up: () => $("live").classList.contains("on") || !!$("stView"),
+  sync() {
+    if (STREAM || this.skip) return; const up = this.up(); if (up === this.in) return; this.in = up;
+    if (up) history.pushState({ view: 1 }, ""); else { this.skip = 1; history.back(); }
+  }
+};
+addEventListener("popstate", () => { if (Back.skip) { Back.skip = 0; return Back.sync(); } if (!Back.in) return; Back.in = false; $("live").classList.remove("on"); streamClose(true); });
+function streamClose(quiet) { const d = $("stView"); if (d) d.remove(); if (!quiet) Back.sync(); }
+/* the stream picture over the app: it reads the numbers from this page (egStream), so it needs no connection of its own. what: "app" or "test" */
+function streamView(what) {
+  streamClose(true); const d = document.createElement("div"); d.id = "stView";
+  d.innerHTML = `<div class="vbar"><button data-view="back">← ${T("Back")}</button>${what === "app" && X.phase === "run" ? `<button data-view="live">${T("Live screen")}</button>` : ""}</div><iframe src="${location.pathname}?stream=${what}&bg=dark&lang=${S.lang}" title="${T("Live stream")}" allow="autoplay"></iframe>`;
+  document.body.appendChild(d); $("live").classList.remove("on"); awake(); Back.sync();
+}
+window.egStream = () => { const v = chView(); return JSON.stringify({ ch: v ? { ...v, bd: chBoard() } : null, lanes }); };
+function streamFromApp() {                                         // inside that picture
+  const f = () => { try { const m = JSON.parse(parent.egStream()); for (const k in lanes) if (!m.lanes[k]) delete lanes[k]; Object.assign(lanes, m.lanes); chHear(m.ch); } catch (e) { CV = null; } }; f(); setInterval(f, 250);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; const v = b.dataset.view; if (v === "stream") streamView("app"); else if (v === "live") { streamClose(true); openLive(); } else streamClose(); });
 /* ================= the PM5 look =================
    Riders should recognise the monitor in front of them: the connect help and the live screen are drawn as a PM5.
    Screens follow the pictures in Concept2's PM5 manual. What the monitor shows after Connect is not in the manual, so that one is simplified. */
@@ -2076,7 +2101,7 @@ function renderPrefs() {
   $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `ergs ${pool.map(g => `${g.tr.name} ${g.m} ws ${g.ws} type ${g.type}${g.on ? "" : " off"}`).join("; ") || "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
 }
 function renderAll() {
-  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
+  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = "← " + T("Back"); $("lvStr").textContent = T("Live stream"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
   for (const k in APPS) { const e = $("app" + k); if (APPS[k][0]) e.href = APPS[k][0]; e.querySelector("div>small").textContent = T(APPS[k][1]); }
   renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive(); Guide.render();
 }

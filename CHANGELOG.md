@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.16.0
+- The live screen and the stream picture have the same bar on top with Back. The phone's Back button closes them too, and returns to the tab they were opened from.
+- Charity ride: Live screen and Live stream side by side on the WOD and Charity tabs, End below them. Each view has a button to the other.
+- The stream picture opens over the app instead of a new browser tab and takes its numbers from the app, so it works without a connection. Riders can open it too. The shared stream link for PRISM and OBS is unchanged.
+
 ## v0.15.2
 - Animated guides: every step starts its movement when it opens. Chrome runs CSS animations of hidden SVG parts, so the falling pieces, the codes and the cloud had played before their step was shown.
 - The pieces fall slower and from the top of the stream picture, and the steps with falling pieces repeat while they are open. In the several gyms step the piece lands on top of the pile.

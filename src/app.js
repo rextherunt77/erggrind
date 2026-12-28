@@ -1,4 +1,4 @@
-const VERSION = "0.15.2", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.16.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -379,7 +379,7 @@ function renderSetup() {                                          // the coach's
 }
 function renderBtns() {
   const run = X.phase === "run", same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW()), r = Object.values(lanes), ok = r.filter(l => l.s === 3).length;
-  paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button><button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
+  paint($("woBtn"), run ? `<div class="row"><button class="big p" id="bLive">${T("Live screen")}</button>${X.w.ch ? `<button class="big p" data-view="stream">${T("Live stream")}</button></div><div class="row">` : ""}<button class="big stop" id="bEnd">${T("End")}</button></div>` : `<div class="row"><button class="big" id="bSend">${T("Send to the ergs")}</button><button class="big p" id="bGo">${T("Start")}</button></div><p class="note">${same && r.length ? T("{0} of {1} ergs ready", ok, r.length) : T("Start also sends the workout if you have not sent it, and counts down {0} s on every phone.", S.cd)}</p>`);
 }
 function renderWod() {
   let h = `<h2>WOD Code</h2>`;
@@ -390,16 +390,17 @@ function renderWod() {
   paint($("wodCard"), h);
   const b = $("wodBadge"); b.style.display = Wod.role && $("runPill").style.display === "none" ? "inline-flex" : "none"; $("ver").style.display = Wod.role ? "none" : ""; b.textContent = (Wod.role === "coach" ? T("COACH") : T("ATHLETE")) + " " + Wod.code + (Wod.role === "coach" ? " · " + Wod.peers.size : Wod.coach ? " ✓" : " …");
 }
-function openLive() { if (STREAM) return; $("live").classList.add("on"); awake(); drawLive(); }
-function closeLive() { $("live").classList.remove("on"); }
+function openLive() { if (STREAM) return; $("live").classList.add("on"); streamClose(true); Back.sync(); awake(); drawLive(); }
+function closeLive() { $("live").classList.remove("on"); Back.sync(); }
 function drawLive() {
   if (!$("live").classList.contains("on")) return; const w = X.w, l = lanes[aid], left = (X.go - cnow()) / 1000, run = X.phase === "run", cd = run && left > 0;
   $("live").classList.toggle("noerg", !l); paint($("lvT"), `<b>${X.phase === "idle" ? "ERGGrind" : esc(title(w))}</b>${Wod.code ? " · " + esc(Wod.code) : ""}${l ? "" : zoneKey()}`); paint($("lvClk"), run ? ft(Math.max(0, -left)) : "");
   const c = $("lvCd"), n = Math.ceil(left); c.className = cd ? "on" : run && left > -1 ? "on go" : ""; paint(c, cd ? `<b>${n}</b><span>${esc(title(w))}</span>` : `<b>GO</b>`);
   drawViews(w, l, run ? ft(Math.max(0, -left)) : "");
-  $("lvEnd").style.display = isCoach() && run ? "" : "none";
+  $("lvStr").style.display = chView() ? "" : "none"; $("lvEnd").style.display = isCoach() && run ? "" : "none";
 }
 /*{{views.js}}*/
+/*{{back.js}}*/
 /*{{pm5look.js}}*/
 /*{{tour.js}}*/
 function cues() {
@@ -459,7 +460,7 @@ function renderPrefs() {
   $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `ergs ${pool.map(g => `${g.tr.name} ${g.m} ws ${g.ws} type ${g.type}${g.on ? "" : " off"}`).join("; ") || "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
 }
 function renderAll() {
-  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
+  document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = "← " + T("Back"); $("lvStr").textContent = T("Live stream"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
   for (const k in APPS) { const e = $("app" + k); if (APPS[k][0]) e.href = APPS[k][0]; e.querySelector("div>small").textContent = T(APPS[k][1]); }
   renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive(); Guide.render();
 }
