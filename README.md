@@ -9,6 +9,7 @@ It is a separate app next to REPGrind, WODGrind and METGrind.
 - `?demo=bike`, `?demo=row` or `?demo=ski` opens it with a pretend erg.
 - One phone can connect to several monitors; Mikko's Triangle (a minute on each of three ergs) uses three.
 - `?stream=CODE` is the charity stream picture for PRISM Live or OBS.
+- `?stream=test` rehearses that picture with made-up riders: a whole ride in four minutes, over and over.
 
 Live at https://rextherunt77.github.io/erggrind/
 
