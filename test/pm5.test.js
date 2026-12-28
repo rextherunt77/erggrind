@@ -57,3 +57,20 @@ test('split numbers start again when the monitor reports a split', () => {
   e.data({ id: 0x37, st: 360, sd: 3400, no: 1 }); assert.deepEqual(e.sp, { d: 3400, c: 118 });
   e.l.c = 125; assert.equal(e.cal - e.sp.c, 7); e.reset(); assert.deepEqual(e.sp, { d: 0, c: 0 });
 });
+
+/* ---- workout file for Strava and Garmin ---- */
+const { tcx } = require("../src/send.js"), all = (s, r) => [...s.matchAll(r)].map(m => m[1]);
+const row = t => [t, Math.round(t * 5), 200, 100, 28, 150, Math.round(t / 4)], AT = Date.UTC(2026, 11, 28, 9, 0, 0);
+test("workout file: one piece ends at the monitor's result", () => {
+  const f = tcx({ at: AT, w: { k: "one", u: "m", v: 1000 } }, { m: "bike", t: 200.4, d: 1000, cal: 51, h: 150, tr: Array.from({ length: 200 }, (_, i) => row(i + 1)) }, "a < b & c");
+  assert.match(f, /Sport="Biking"/); assert.match(f, /a &lt; b &amp; c/); assert.deepEqual(all(f, /<Calories>(\d+)/g), ["51"]);
+  const d = all(f, /<Trackpoint><Time>[^<]+<\/Time><DistanceMeters>(\d+)/g).map(Number), t = all(f, /<Trackpoint><Time>([^<]+)/g); assert.equal(d[0], 0); assert.equal(d.at(-1), 1000);
+  assert.equal(t[0], "2026-12-28T09:00:00.000Z"); assert.equal(t.at(-1), "2026-12-28T09:03:20.400Z"); d.forEach((x, i) => assert.ok(!i || x >= d[i - 1])); t.forEach((x, i) => assert.ok(!i || x > t[i - 1]));
+});
+test("workout file: intervals become laps with the rest between them", () => {
+  const f = tcx({ at: AT, w: { k: "iv", u: "m", v: 500, n: 3, r: 60 } }, { m: "row", t: 300, d: 1500, cal: 75, h: 0, ivs: [[100, 500], [100, 500], [100, 500]], tr: Array.from({ length: 300 }, (_, i) => row(i + 1)) }, "");
+  assert.deepEqual(all(f, /<Lap StartTime="([^"]+)/g), ["2026-12-28T09:00:00.000Z", "2026-12-28T09:02:40.000Z", "2026-12-28T09:05:20.000Z"]);
+  assert.equal(all(f, /<Calories>(\d+)/g).reduce((s, x) => s + +x, 0), 75); assert.deepEqual(all(f, /<\/TotalTimeSeconds><DistanceMeters>(\d+)/g), ["500", "500", "500"]);
+  const t = all(f, /<Trackpoint><Time>([^<]+)/g); assert.equal(t.at(-1), "2026-12-28T09:07:00.000Z"); t.forEach((x, i) => assert.ok(!i || x > t[i - 1], x));
+});
+test("workout file: works without live data", () => { const f = tcx({ at: AT, w: { k: "free" } }, { m: "ski", t: 60, d: 250, cal: 12, h: 0, tr: [] }, ""); assert.equal(all(f, /<Trackpoint>()/g).length, 2); });

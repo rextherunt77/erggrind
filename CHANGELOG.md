@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.13.0
+- Results and History: "Send a result" for one athlete, with a tab for WODconnect, Strava and Garmin: the result, a title and notes to copy, the workout file to save, and a link to the service.
+- The workout file (TCX) has one lap per interval with the rests between them, and always ends at the monitor's final time and distance.
+- Nothing is sent by the app itself: Strava needs a server for its secret key, Garmin a partner approval, and WODconnect has no public interface that we found.
+
 ## v0.12.1
 - A ready-made workout (5 × 500 m and the others, under Single and Intervals) shows as selected while the fields match it.
 

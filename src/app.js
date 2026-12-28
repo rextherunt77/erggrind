@@ -1,4 +1,4 @@
-const VERSION = "0.12.1", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.13.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -202,7 +202,7 @@ function hover(ev) {
 }
 document.addEventListener("pointermove", hover); document.addEventListener("pointerdown", hover);
 const chSeg = () => `<div class="seg" data-ch>${[["d", T("Distance")], ["p", T("Pace")], ["w", T("Watts")]].map(([k, n]) => `<button data-m="${k}" class="${chM === k ? "sel" : ""}">${n}</button>`).join("")}</div>`;
-const report = (e, key) => table(e) + `<div style="margin-top:12px">${chSeg()}</div><div style="margin-top:10px">${chart(e, key)}</div><div class="row" data-x="${key}"><button data-a="share">${T("Share")}</button><button data-a="csv">CSV</button><button data-a="tcx">TCX</button></div>`;
+const report = (e, key) => table(e) + `<div style="margin-top:12px">${chSeg()}</div><div style="margin-top:10px">${chart(e, key)}</div><div class="row" data-x="${key}"><button data-a="share">${T("Share")}</button><button data-a="csv">CSV</button></div>${sendBox(e, key)}`;
 const EV = {};
 function renderRes() {
   const h = load("eg_hist", []), e = h[h.length - 1]; if (e) EV.r = e;
@@ -221,10 +221,7 @@ function saveFile(name, text, type) { const a = document.createElement("a"); a.h
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
 function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
-function tcx(e, l) {
-  const iso = s => new Date(e.at + s * 1000).toISOString(), x = s => esc(s);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${l.t}</TotalTimeSeconds><DistanceMeters>${l.d}</DistanceMeters><Calories>${l.cal}</Calories>${l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${l.tr.map(r => `<Trackpoint><Time>${iso(r[0])}</Time><DistanceMeters>${r[1]}</DistanceMeters>${r[5] ? `<HeartRateBpm><Value>${r[5]}</Value></HeartRateBpm>` : ""}<Cadence>${Math.min(254, r[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${r[2]}</Watts></TPX></Extensions></Trackpoint>`).join("\n")}\n</Track></Lap><Notes>${x("ERGGrind " + title(e.w) + " " + MN[l.m] + ": " + resVal(e.w, l))}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
-}
+/*{{send.js}}*/
 async function share(text, el) { try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text); el.textContent = T("Copied"); } catch (e) { } }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -234,7 +231,7 @@ document.addEventListener("click", async ev => {
   else if (b.parentNode.dataset.x) {
     const e = EV[b.parentNode.dataset.x], a = b.dataset.a; if (!e) return;
     if (a === "csv") saveFile(fname(e) + ".csv", csv(e), "text/csv");
-    if (a === "tcx") { const l = e.lanes.find(l => l.id === aid) || e.lanes[0]; if (l.tr && l.tr.length) saveFile(fname(e) + "_" + l.n.replace(/[^\p{L}\p{N}]+/gu, "-") + ".tcx", tcx(e, l), "application/xml"); }
+    sendDo(a, e, b.parentNode.dataset.x, b);
     if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
   }
 });
