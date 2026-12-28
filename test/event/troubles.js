@@ -1,0 +1,38 @@
+/* One entry is one round: everybody rides, something goes wrong and is put right again, everybody stops. */
+module.exports = w => {
+  const { hub, monitors, owner, coach, riders, inGym, mon, live, some, sleep, rnd, Phone, main, GYMS, MIN } = w, last = GYMS - 1;
+  const cutPhones = (a, b) => hub.cut((p, q) => a.includes(p) && (!b || b.includes(q))), ids = l => l.map(x => x.id), names = l => l.map(x => x.name).join(", ");
+  const hide = p => p.do(async () => { const v = s => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => s }); document.dispatchEvent(new Event("visibilitychange")); }; v("hidden"); await new Promise(r => setTimeout(r, 7000)); v("visible"); });
+  const garbage = [null, 5, "x", [], {}, { gyms: 1 }];
+  return [
+    { id: "clean", what: "Nothing goes wrong, but every phone's clock is wrong", run: () => sleep(10000) },
+    { id: "bad-network", what: "Messages are lost, doubled, late and in the wrong order", run: async () => { hub.weather = { loss: .2, twice: .15, late: .1, mix: true }; await sleep(20000); hub.weather = {}; await sleep(4500); } },
+    { id: "bluetooth", what: "Bluetooth drops at five ergs for 8 s, the riders go on", run: async () => { const l = some(5); l.forEach(r => mon(r).setRange(false)); await sleep(8000); l.forEach(r => mon(r).setRange(true)); await Promise.all(l.map(r => r.wait(() => erg.on))); return names(l); } },
+    { id: "ble-mess", what: "Bluetooth messages are lost, doubled, cut short or carry a wild number", run: async () => { const l = some(6); l.forEach(r => { let k = 0; mon(r).mess = b => { k++; const x = rnd(); if (x < .1) return []; if (x < .2) return [b, b]; if (x < .25) return [b.slice(0, 6)]; if (k % 60 === 0 && b[0] === 0x33) { const c = b.slice(); c[5] = 0x60; c[6] = 0xEA; return [c, b]; } return [b]; }; }); await sleep(15000); l.forEach(r => { mon(r).mess = null; }); } },
+    { id: "rider-reload", what: "Four riders' phones reload the page (two had typed the code) and connect again", run: async () => { const l = [...some(2, riders.filter(r => r.typed)), ...some(2, riders.filter(r => !r.typed))]; await Promise.all(l.map(async r => { await r.reload(6000); await r.pair(); })); return names(l); } },
+    { id: "pocket", what: "Three riders' phones are put away for 7 s and come back", run: () => Promise.all(some(3).map(hide)).then(() => sleep(4000)) },
+    { id: "two-tabs", what: "Two riders open the link a second time, in another tab, and connect there too", run: async () => { const l = some(2); const p = await Promise.all(l.map(async r => { const t = await r.tab("&wod=" + coach[r.gym].wod); await r.pair(t); return t; })); await sleep(8000); await Promise.all(p.map(t => t.close())); return names(l); } },
+    { id: "swap", what: "Four riders swap: the piece is ended on the monitor, a new name is chosen, the counter starts from zero", run: async () => { const l = some(4); l.forEach(r => { mon(r).pedal(false); }); await sleep(800); l.forEach(r => mon(r).menu()); await sleep(1500); await Promise.all(l.map((r, i) => r.do(n => setName(n), "Guest " + (i + 1)))); await sleep(2000); l.forEach(r => mon(r).pedal(true)); await sleep(12000); } },
+    { id: "power", what: "Two monitors restart from zero while connected", run: async () => { some(2).forEach(r => mon(r).power()); await sleep(9000); } },
+    { id: "gym-offline", what: "One whole gym is without internet for 25 s", run: async () => { const g = Math.min(2, last), l = ids([coach[g], ...inGym(g)]), heal = cutPhones(l); await sleep(25000); heal(); await sleep(4000); return coach[g].name; } },
+    { id: "coach-reload", what: "A coach's phone reloads during the ride", run: async () => { const c = coach[1]; await c.reload(4000); await c.wait(() => Wod.role === "coach" && X.phase === "run"); return c.name; } },
+    { id: "clock-back", what: "A coach's phone corrects its clock 95 min back and reloads", run: async () => { const c = coach[Math.min(3, last)]; await c.clock(0); await sleep(2000); await c.reload(1000); await c.wait(() => Wod.role === "coach"); return c.name; } },
+    { id: "no-direct", what: "Two gyms can't reach each other directly, the others can", run: async () => { const heal = cutPhones([coach[1].id], [coach[last].id]); await sleep(15000); w.keep = heal; return "still so when checked"; }, after: () => w.keep() },
+    { id: "stream", what: "The stream picture loses the network for 12 s, then reloads", run: async () => { const heal = cutPhones(["stream"]); await sleep(12000); heal(); await sleep(3000); await w.stream().reload(1000); await sleep(3000); } },
+    { id: "nonsense", what: "Broken messages reach the coaches: missing, negative and impossible numbers", run: async () => { const c = coach[0], r = inGym(0)[0]; await r.do(g => { const d = mine(); for (const x of [...g, { ...d, tc: NaN }, { ...d, tc: null }, { ...d, tc: -50 }, { ...d, tc: "x" }, { ...d, by: [[null, -5], 7, ["", NaN]] }, { ...d, cal: 1e12, w: -1 }]) Wod.send("d", x); }, garbage); await coach[1].do(g => { for (const x of [...g, { app: "erggrind", run: EM.cfg.run, gyms: { zz: null, yy: { cal: -5, at: "x" } } }, { app: "erggrind", cfg: { rev: "x", run: 5 } }]) evNet.send("gy", x); }, garbage); await sleep(4000); return c.name; } },
+    { id: "main-gone", what: "The main gym's phone goes silent, another gym takes over and changes the goal, the old one comes back", run: async () => {
+      const c = coach[main()], n = coach[1], heal = cutPhones([c.id]); await n.wait(() => !!document.getElementById("evTake"), null, 60000); await n.click("evTake"); await n.answer(); await n.do(() => up({ goalK: 70000 })); await sleep(4000); const [now, seen] = await Promise.all([n.do(() => chView().cal), w.stream().do(() => CV.cal)]); heal(); main(1); await sleep(4000); return `the stream picture was ${Math.round(now - seen)} kcal behind while the old one was away`; } },
+    { id: "backup", what: "A coach's phone breaks for good, its backup file is opened on another phone with a slow clock", run: async () => {
+      const g = last, c = coach[g]; const file = await c.do(async () => { let t; const s = URL.createObjectURL; URL.createObjectURL = b => { t = b; return s(b); }; bkSave(); URL.createObjectURL = s; return t.text(); }); await sleep(6000); await c.die();
+      const n = new Phone(c.id + "b", { gym: g, name: c.name, wod: c.wod, skew: c.skew - 12 * MIN, seed: { erggrind: { name: "", lang: "en", voice: false, beep: false } } }); await n.open(); const go = n.page.waitForNavigation({ timeout: 15000 }); await n.do(t => { bkLoad(t); }, file); await n.answer(); await go; coach[g] = n; await n.wait(() => Wod.role === "coach" && !!EM); await sleep(24000); return c.name; } },
+    { id: "everything", what: "All of it at once, at random, for 45 s", settle: 60000, run: async () => {
+      hub.weather = { loss: .05, late: .05 }; const end = Date.now() + 45000, jobs = [], free = new Set(riders), take = () => { const r = some(1, [...free])[0]; free.delete(r); return r; };
+      while (Date.now() < end) {
+        const x = rnd(), r = take(); if (!r) { await sleep(1000); continue; }
+        jobs.push((async () => {
+          if (x < .4) { mon(r).setRange(false); await sleep(2000 + rnd() * 9000); mon(r).setRange(true); await r.wait(() => erg.on); } else if (x < .7) { const h = cutPhones([r.id]); await sleep(2000 + rnd() * 12000); h(); } else if (x < .8) await hide(r); else if (x < .9) { await r.reload(3000); await r.pair(); } else { const c = some(1, live())[0], h = cutPhones([c.id]); await sleep(3000 + rnd() * 9000); h(); } free.add(r);
+        })()); await sleep(1500);
+      }
+      await Promise.all(jobs); hub.weather = {}; await sleep(5000); return jobs.length + " troubles"; } },
+  ];
+};

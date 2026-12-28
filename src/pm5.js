@@ -58,7 +58,7 @@ const PM5 = (() => {
     if (id === 0x37 && n >= 19) return { id, st: u24(7) / 10, sd: u24(10), no: u8(18) };
     if (id === 0x39 && n >= 19) return { id, t: u24(5) / 100, d: u24(8) / 10, rate: u8(11), hr: u8(13) && u8(13) < 255 ? u8(13) : 0, df: u8(16), type: u8(18) };
     if (id === 0x3A && n >= 19) return { id, cal: u16(8), watts: u16(10) };
-    return { id };
+    return { id: 0 };                                             // something else, or cut short
   }
   const RIDING = ws => ws === 1 || ws === 2 || ws >= 4 && ws <= 7, REST = ws => ws === 3 || ws === 8 || ws === 9;
 
@@ -92,7 +92,7 @@ const PM5 = (() => {
   class Erg {
     constructor(tr) {
       this.tr = tr; this.on = false; this.lost = false; this.m = null; this.q = Promise.resolve(); this.busy = false;
-      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = this.onraw = () => { }; this.c0 = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
+      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = this.onraw = this.onc0 = () => { }; this.c0 = this.odd = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
       tr.onmux = v => { try { this.data(parse(v)); } catch (e) { this.log("data " + e); } };
       tr.onctl = v => this.ctl(v); tr.onclose = () => this.closed();
     }
@@ -131,8 +131,9 @@ const PM5 = (() => {
       this.onchange();
     }
     count(c) {                                                    // calories added since the last message, across pieces, intervals and Bluetooth drops
-      const n = Date.now(), z = this.c0; this.c0 = { c, at: n }; if (!z || c === z.c) return; const add = c < z.c ? c : c - z.c;
-      if (add > 0 && add <= 3 + (n - z.at + 2000) / 1000 * this.maxRate) this.oncal(add);   // more than anyone can do means an old counter came back
+      const n = Date.now(), z = this.c0, set = () => { this.c0 = { c, at: n }; this.odd = null; this.onc0(this.c0); }; if (!z || c === z.c) return set(); const add = c < z.c ? c : c - z.c;
+      if (add <= 3 + (n - z.at + 2000) / 1000 * this.maxRate) { set(); if (add) this.oncal(add); }
+      else if (this.odd != null && c >= this.odd && c - this.odd < 5) set(); else this.odd = c;   // more than anyone can do: a wild number if it comes once, an old counter if it stays
     }
     end(done) {                                                   // wait a moment for the monitor's own summary, it is the official result
       this.ended = true; const type = this.type, t = this.t, d = this.d, c = this.cal, hr = this.hrs, avgW = this.avgW, at = Date.now(), sum = this.sum;

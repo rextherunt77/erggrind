@@ -34,7 +34,8 @@ function evCfg(c) {
   if (!$("charCard").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderChar();
 }
 function evGym(id, g) {
-  if (id === aid) return bkHear(g); if (typeof id !== "string" || !g) return; id = id.slice(0, 20); const o = EM.gyms[id], at = chNum(g.at, 0, 1e14, 0); if (o && at <= o.at || !o && Object.keys(EM.gyms).length >= 24) return;
+  if (id === aid) { evLast = Math.max(evLast, chNum(g && g.at, 0, 1e14, 0)); return bkHear(g); }   // the others keep only newer numbers: if this phone's clock was put back, go on from what they have
+  if (typeof id !== "string" || !g) return; id = id.slice(0, 20); const o = EM.gyms[id], at = chNum(g.at, 0, 1e14, 0); if (o && at <= o.at || !o && Object.keys(EM.gyms).length >= 24) return;
   const rows = a => (Array.isArray(a) ? a : []).slice(0, 20).filter(Array.isArray).map(x => [cleanName(x[0]), chNum(x[1], 0, 1e7, 0)]);
   EM.gyms[id] = { n: cleanName(g.n), cal: chNum(g.cal, 0, 1e8, 0), eaten: chNum(g.eaten, 0, 1e7, 0), at, r: chNum(g.r, 0, 99, 0), w: chNum(g.w, 0, 1e5, 0), ch: chNum(g.ch, 0, 1e6, 0), ath: rows(g.ath), team: rows(g.team) }; if (o || Date.now() - at < 60000) evHeard[id] = Date.now();
 }

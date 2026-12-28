@@ -25,9 +25,11 @@ function chOldKuula() {                                            // up to 0.9.
 }
 function chInit() { CE = Object.assign({}, EV0, load("eg_event", {})); if (!FOODS[CE.kind]) CE.kind = "kuula"; if (![0, 1, 2, 3].includes(CE.step)) CE.step = 0; if (CE.on && !CE.step) CE.done = true; if (!CE.by || typeof CE.by !== "object") CE.by = {}; if (!CE.who || typeof CE.who !== "object") CE.who = {}; CS = Object.assign({ ev: "", tc: 0, by: {} }, load("eg_mycal", {})); const m = STREAM ? null : load("eg_multi", null); EM = m && m.code && m.cfg && m.gyms ? m : null; if (CE.tb === "gym" && !EM && !TEST) CE.tb = "athlete"; chOldKuula(); }
 const chSave = () => store("eg_event", CE);
-function chMine() { const v = chView(); if (!v) return null; if (CS.ev !== v.ev) { CS = { ev: v.ev, tc: 0, by: {} }; store("eg_mycal", CS); } return CS; }
-function chAdd(c) { const m = chMine(); if (!m || !(c > 0)) return; m.tc += c; m.by[S.name] = (m.by[S.name] || 0) + c; store("eg_mycal", m); }   // saved at once, so a reload loses nothing
-function chLane() { const m = chMine(); return m ? { ev: m.ev, tc: m.tc, nc: m.by[S.name] || 0 } : {}; }
+function chMine() { const v = chView(); if (!v) return null; if (CS.ev !== v.ev) { CS = { ev: v.ev, k: evId(), tc: 0, by: {} }; store("eg_mycal", CS); } return CS; }   // k names this memory: a phone that lost its memory starts a new one, so its total never has to go down
+let chHeld = 0, chTold = false;                                      // biked after a reload before the coach has told about the ride again
+function chAdd(c) { const m = chMine(); if (!m && c > 0 && Wod.role === "athlete" && !chTold) chHeld += c; if (!m || !(c > 0)) return; m.tc += c; m.by[S.name] = (m.by[S.name] || 0) + c; store("eg_mycal", m); }   // saved at once, so a reload loses nothing
+addEventListener("storage", e => { if (e.key !== "eg_mycal" || erg && erg.on) return; const n = load("eg_mycal", null); if (n && n.ev === CS.ev && n.k === CS.k && n.tc > CS.tc) CS = n; });   // the app is open in two tabs: the one without an erg follows
+function chLane() { const m = chMine(); return m ? { ev: m.ev, ck: m.k, tc: m.tc, nc: m.by[S.name] || 0 } : {}; }
 /* who biked how much: a phone sends all its athletes ([name, kcal, team]), the coach's phone keeps them also after they leave */
 const chBy = () => { const m = chMine(); return m ? Object.entries(m.by).slice(-40).map(([n, c]) => [n, Math.round(c * 10) / 10, teamOf(n)]) : undefined; };
 function chRename(a, b) { const m = chMine(); if (!m || a === b || !m.by[a]) return; m.by[b] = (m.by[b] || 0) + m.by[a]; delete m.by[a]; store("eg_mycal", m); }
@@ -46,14 +48,17 @@ function chBoard() {                                                // { by: "gy
   return { by, rows: (evIn() ? evRows(by) : chSum(by === "team")).filter(z => z.cal >= 1).sort((a, b) => b.cal - a.cal || (a.n < b.n ? -1 : 1)).slice(0, 20) };
 }
 const chName = (n, by) => n || (by === "team" ? T("No team") : "?");
-function chTake(id, ev, tc, by) {                                       // coach: a phone's running total; it only drops if that phone lost its memory
-  if (!isCoach() || !CE.on || ev !== CE.ev) return; tc = chNum(tc, 0, 1e6, 0); chWho(id, tc, by); const x = CE.by[id] || (CE.by[id] = { b: 0, l: 0 }); if (tc === x.l) { if (by) { chSave(); chStat(); } return; }
-  if (tc < x.l) x.b += x.l; x.l = tc; chSave(); chSend(); chStat();
+function chTake(id, ev, tc, by, ck) {                                   // coach: a phone's running total. With ck it only goes up: a late message or a second tab must not count the phone twice
+  if (!isCoach() || !CE.on || ev !== CE.ev || typeof tc !== "number" || !(tc >= 0 && tc <= 1e6)) return; const k = /^[a-z0-9]{1,10}$/.test(ck) ? ck : ""; if (k) { id += "." + k; if (CE.by[id] && tc < CE.by[id].l) return; }
+  chWho(id, tc, by); const x = CE.by[id] || (CE.by[id] = { b: 0, l: 0 }); if (tc === x.l) { if (by) { chSave(); chStat(); } return; }
+  if (tc < x.l) x.b += x.l;                                        // only from phones up to 0.16.0, which send no ck: such a phone lost its memory
+  x.l = tc; chSave(); chSend(); chStat();
 }
 function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard() } : { on: 0 }); }
 function chHear(m) {                                                // everyone else: the event as the coach tells it
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
   else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
+  { const c = chHeld; chHeld = 0; chTold = true; if (c && CV && CV.ev === CS.ev) chAdd(c); }
   chStat();
 }
 const nf = (x, d) => x.toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });

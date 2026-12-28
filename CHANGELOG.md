@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.16.3
+- A test event, `test/event`: 5 gyms, 20 ergs and 26 phones running the real page, with connections and data going wrong in 18 ways. It found what is fixed here.
+- Charity: a phone's total only goes up. The app open in two tabs, a late message or a broken one made the coach count that phone's whole total again.
+- A rider who typed the code is back in the room after a reload (up to an hour). Before, only the link brought them back, and the calories went uncounted.
+- After a reload the calories ridden meanwhile are counted, if the same monitor is connected within two minutes.
+- Several gyms: a coach's phone whose clock was put back is heard at once. Before, the others ignored its new numbers until its clock had caught up.
+- One wild or cut-off number from the monitor no longer loses the calories around it.
+
 ## v0.16.0
 - The live screen and the stream picture have the same bar on top with Back. The phone's Back button closes them too, and returns to the tab they were opened from.
 - Charity ride: Live screen and Live stream side by side on the WOD and Charity tabs, End below them. Each view has a button to the other.

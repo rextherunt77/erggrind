@@ -15,6 +15,14 @@ test("every frame fits one Bluetooth write and survives byte stuffing", () => {
   for (let v = 100; v < 9000; v += 7) for (const u of ["m", "s", "c"]) for (const f of PM5.pack(PM5.commands({ k: "one", u, v }))) { assert.ok(f.length <= 20); assert.ok(PM5.unframe(f)); }
 });
 test("splits stay inside the monitor's limits", () => { for (const u of ["m", "s", "c"]) for (let v = PM5.LIM[u][0]; v <= PM5.LIM[u][1]; v += 13) { const s = Math.min(v, PM5.splitFor(u, v)); assert.ok(v / s <= 50, u + v); } });
+test("calories: wild numbers, old counters, restarts and a reload", () => {
+  const e = new PM5.Erg({}), real = Date.now; let now = 1e12, got = 0; Date.now = () => now; e.oncal = c => got += c; const say = (...a) => { got = 0; for (const c of a) { now += 250; e.count(c); } return got; };
+  try {
+    assert.equal(say(100, 101, 102), 2); assert.equal(say(60000, 103, 104), 2); assert.equal(say(0, 1, 2), 2); assert.equal(say(500, 500, 501, 501), 1);   // one wild number; a restart; an old counter that stays
+    e.c0 = { c: 40, at: now - 30000 }; assert.equal(say(52, 53), 13);  // the page was away for 30 s
+    got = 0; const v = new DataView(Uint8Array.of(0x33, 0, 0, 0, 0, 9).buffer); e.data(PM5.parse(v)); assert.equal(got, 0); assert.equal(say(54), 1);      // a message cut short
+  } finally { Date.now = real; }
+});
 test("machine types", () => assert.deepEqual([0, 5, 128, 192, 194, 224, 225, 226].map(PM5.machine), ["row", "row", "ski", "bike", "bike", "row", "ski", "bike"]));
 const ride = async (kind, p, stopAfter) => {
   const s = new Sim(kind, 200, 60), e = new PM5.Erg(s); await e.connect(); await e.program(p);
