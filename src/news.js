@@ -1,4 +1,5 @@
 const NEWS = [
+ ["0.15.2", ["Charity guide: the falling vihreä kuula now shows. It was there in 0.15.1, but had already landed before you got to the step."], ["Keräyksen opas: putoava vihreä kuula näkyy nyt. Se oli jo versiossa 0.15.1, mutta ehti pudota ennen kuin vaihe aukesi."]],
  ["0.15.1", ["The animated guides: the numbers count up, the bar moves along, and a vihreä kuula drops into the cup."], ["Animoidut oppaat: luvut juoksevat ylöspäin, palkki kulkee mukana ja vihreä kuula putoaa kuppiin."]],
  ["0.15.0", ["Two animated guides: How hosting works on the WOD Code tab, and How the charity ride works on the Charity tab. Tap one to open it."], ["Kaksi animoitua opasta: Näin yhteistreeni toimii WOD Code -välilehdellä ja Näin keräys toimii Keräys-välilehdellä. Avaa napauttamalla."]],
  ["0.14.1", ["Mikko's Triangle is now the last button in the list of ready-made workouts."], ["Mikko's Triangle on nyt valmiiden treenien listan viimeinen painike."]],
