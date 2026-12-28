@@ -1,7 +1,7 @@
 # Changelog
 
 ## v0.15.1
-- Charity guide: a piece falls into the cup and stays there in the ride and several gyms steps too, and the shared total goes up by its calories when it lands.
+- Animated guides: the calories on the phones, the total, the pieces and the bar count up together. In the charity guide the pieces fall into the cup when the total has earned them, and one more falls in the several gyms step.
 
 ## v0.15.0
 - Two animated guides, closed until tapped: how hosting works in six steps (WOD Code tab) and how the charity ride works in seven (Charity tab). They play by themselves; Back, Pause, Next and the bars under the picture step through them.
