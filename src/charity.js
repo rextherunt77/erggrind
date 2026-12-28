@@ -17,7 +17,7 @@ const chFull = v => v && Object.assign(v, { goal: v.goalK / v.k / 10 });      //
 const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ...(evIn() ? { gy: evGyms() } : {}), ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: evIn() ? evTotal("eaten") : CE.eaten, tow: CE.tow, snd: CE.snd, cal: evIn() ? evTotal("cal") : chWhole() }) : null : CV;
 const chGoalText = v => v.tu === "kg" ? nf(v.goal, v.goal % 1 ? 1 : 0) + " kg" : nf(v.goalK, 0) + " kcal";
 function renderChForm() {                                         // the WOD tab while the charity goal is on: nothing more to set up
-  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p>${evIn() && !EM.main ? "" : `<div class="row"><button id="chEdit">${T("Change the goal")}</button></div>`}`; renderBtns();
+  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p><div class="row">${evIn() && !EM.main ? "" : `<button id="chEdit">${T("Change the goal")}</button>`}<button id="chOffW">${T("Turn off")}</button></div>`; renderBtns();
 }
 const chKg = (v, cal) => cal / v.k / 10;                            // kcal -> kg of food
 function chOldKuula() {                                            // up to 0.9.0 a kuula was guessed as 10 g and 359 kcal: put right unless something has been biked or eaten, or another gym decides
@@ -60,7 +60,7 @@ function chHear(m) {                                                // everyone 
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
   else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
   { const c = chHeld; chHeld = 0; chTold = true; if (c && CV && CV.ev === CS.ev) chAdd(c); }
-  chStat();
+  chTab(); chStat();
 }
 const nf = (x, d) => x.toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 function chLine(v) { const kg = chKg(v, v.cal), n = Math.floor(kg * 1000 / v.g + 1e-9); return { kg, n, left: Math.max(0, n - v.eaten), owe: Math.max(0, Math.ceil(v.eaten * v.g * v.k / 100 - v.cal)) }; }
