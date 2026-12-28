@@ -59,12 +59,15 @@ function raceLanes(w) {
 let lvAll = false;
 function drawViews(w, l, clk) {
   $("live").classList.toggle("all", !!l && lvAll); $("lvMe").style.display = l ? "" : "none"; $("lvAll").textContent = lvAll ? T("My numbers") : T("Everyone");
-  if (l) colourView(w, l, clk); if (!l || lvAll || innerWidth >= 760) raceLanes(w);
+  const pm = !!l && !lvAll && pmLook(), was = $("live").classList.contains("pm"); $("live").classList.toggle("pm", pm);
+  if (pm !== was) { $("lvMe").innerHTML = ""; $("lvMe").style.backgroundColor = ""; }
+  if (pm) pmView(w, l); else if (l) colourView(w, l, clk); if (!l || lvAll || pm || innerWidth >= 760) raceLanes(w);
 }
 $("lvAll").onclick = () => { lvAll = !lvAll; drawLive(); };
 function renderEff() {
   const p = pwOf(S.name), b = ZONES.map((z, i) => `<span><i style="background:${z[1]}"></i>${T(z[0])} ${i < 3 ? (i ? Math.round(p * z[3]) + "–" : "<") + Math.round(p * ZONES[i + 1][3]) : ">" + Math.round(p * z[3])} W</span>`).join("");
-  $("effCard").innerHTML = `<h2>${T("Effort colours")}</h2><div class="crow"><span class="cl">${T("Hard starts at")}${S.name ? `<br><span class="note">${T("for {0}", esc(S.name))}</span>` : ""}</span><button data-e="-10" aria-label="${T("Less")}">−</button><input id="effW" inputmode="numeric" value="${p}" aria-label="${T("Hard starts at")}"><button data-e="10" aria-label="${T("More")}">+</button><span>W</span></div><div class="zl">${b}</div><p class="note">${T("Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.")}</p>`;
+  $("effCard").innerHTML = `<h2>${T("Live screen look")}</h2><div class="seg" id="pLook" style="margin-bottom:16px"><button data-v="pm" class="${pmLook() ? "sel" : ""}">${T("PM5 monitor")}</button><button data-v="colour" class="${pmLook() ? "" : "sel"}">${T("Effort colours")}</button></div><h2>${T("Effort colours")}</h2><div class="crow"><span class="cl">${T("Hard starts at")}${S.name ? `<br><span class="note">${T("for {0}", esc(S.name))}</span>` : ""}</span><button data-e="-10" aria-label="${T("Less")}">−</button><input id="effW" inputmode="numeric" value="${p}" aria-label="${T("Hard starts at")}"><button data-e="10" aria-label="${T("More")}">+</button><span>W</span></div><div class="zl">${b}</div><p class="note">${T("Each athlete can have their own limit. It colours the live screen and their lane on the leaderboard.")}</p>`;
+  $("pLook").onclick = e => { const b = e.target.closest("button"); if (b) { S.look = b.dataset.v; save(); renderEff(); } };
   const set = v => { v = Math.round(v); if (v >= 40 && v <= 1500) { S.pw = Object.assign({}, S.pw, { [S.name]: v }); save(); myTick(true); } renderEff(); };
   $("effCard").querySelectorAll("[data-e]").forEach(x => x.onclick = () => set(pwOf(S.name) + +x.dataset.e)); $("effW").onchange = e => set(+e.target.value);
 }
