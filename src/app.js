@@ -1,4 +1,4 @@
-const VERSION = "0.18.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.18.1", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -343,6 +343,8 @@ function board(w, big) {
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
 function tiles(l) { return `<div class="tiles t4">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.ch ? Math.round(l.ch) : "–", "cal/h")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(ft(l.t), T("time"))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
 const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+let athEd = false;                                                // the athlete row is being edited
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{ pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>' }[k]}</svg>`;
 function renderErg() {
   const l = erg ? mine() : null; let h = `<h2>${T("Your erg")}</h2>`;
   if (!erg) {
@@ -353,7 +355,8 @@ function renderErg() {
     const tri = triForm(), need = !tri || triMiss(tri).length;
     h += ergList() + (need && canBle() ? `<div class="row"><button id="eConn" class="${tri ? "p" : ""}" ${my.linking ? "disabled" : ""}>${T("Connect another erg")}</button></div>` : "") + (need && pool.some(g => g.tr.go) ? `<div class="row">${TRI_M.filter(m => !triErg(m)).map(m => `<button data-demo="${m}">Demo ${MN[m]}</button>`).join("")}</div>` : "") + (tri ? triSex() : "") + (l && !tri ? `<div style="margin-top:10px">${tiles(l)}</div>` : "");
   }
-  h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}"><span>${esc(n)}${n === S.name ? " ✎" : ""}${under(teamOf(n))}</span></button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
+  const chip = (n, i) => athEd ? `<span class="ed"><button data-ath="r${i}" title="${T("Edit")}"><span>${esc(n)}${under(teamOf(n))}</span>${ico("pencil")}</button><button class="cx" data-ath="x${i}" aria-label="${esc(T("Remove") + " " + n)}">${ico("bin")}</button></span>` : `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}"><span>${esc(n)}${under(teamOf(n))}</span></button>`;
+  h = h.replace("</h2>", () => `</h2><div class="chips ath">${S.names.map(chip).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length ? `<button data-ath="e" class="${athEd ? "sel" : ""}">${athEd ? T("Done") : T("Edit")}</button>` : ""}</div>`);
   if (my.err) h += `<p class="note bad">${esc(my.err)}</p>`;
   if (erg && my.bad && !isTri(X.w)) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
   paint($("ergCard"), h); How.mount();
@@ -423,10 +426,15 @@ function dlg(msg, o) {                                            // o.team: a s
   });
 }
 const ask = (m, no) => dlg(m, { no }), askWho = (m, val, team) => dlg(m, { input: 1, no: 1, val, team: team || "" }), askText = (m, val) => dlg(m, { input: 1, no: 1, val });
-async function athTap(k) {
+async function athTap(k) {                                         // the same as in REPGrind: a tap chooses, Edit shows a pencil and a bin for everyone
+  if (k === "e") { athEd = !athEd; return renderErg(); }
   if (k === "+") { const a = await askWho(T("Name of the athlete")); if (a && a.n) { setTeam(a.n, a.tm); setName(a.n); } return; }
-  if (k === "-") { const n = S.name; if (await ask(T("Remove {0} from this phone's list? Results stay in the history.", n), true)) { S.names = S.names.filter(x => x !== n); S.name = ""; setName(S.names[0]); } return; }
-  const n = S.names[+k]; if (n !== S.name) return setName(n); const a = await askWho(T("Name of the athlete"), n, teamOf(n)); if (!a || !a.n) return;
+  const n = S.names[+k.replace(/\D/, "")]; if (!n) return;
+  if (k[0] === "x") {
+    if (!await ask(T("Remove {0} from this phone's list? Results stay in the history.", n), true)) return; S.names = S.names.filter(x => x !== n); delete S.teams[n]; if (!S.names.length) athEd = false;
+    if (S.name !== n) { save(); return renderErg(); } S.name = ""; if (S.names.length) return setName(S.names[0]); save(); myTick(true); Wod.publish(); return renderAll();
+  }
+  if (k[0] !== "r") return setName(n); const a = await askWho(T("Name of the athlete"), n, teamOf(n)); if (!a || !a.n) return;
   setTeam(a.n, a.tm); if (a.n !== n) chRename(n, a.n); setName(a.n, n);
 }
 async function nameLane(id) {
