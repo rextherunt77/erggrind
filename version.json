@@ -1,1 +1,1 @@
-{"version": "0.17.0", "notes": ["Several gyms: if the main gym's phone goes silent, the stream picture moves to another gym by itself. The link stays the same."]}
+{"version": "0.18.0", "notes": ["Charity: a QR code to the charity's own donation page, and the sponsor's logo, on the stream picture. Set them under Charity > Stream."]}

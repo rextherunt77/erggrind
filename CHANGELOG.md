@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.19.0
+- Charity: the donation link shows as a QR code on the stream picture, and the sponsor can have a logo. Both are optional and are set in the Stream step, where the code can be tried before the event. The donation link and the sponsor's name moved there from the Goal step.
+- The QR code is made in the app and holds the link as it was typed. A donation link can now have 200 characters (before 80). Anything that is not a web address, such as a MobilePay number, still shows as text.
+- The logo is made small on the coach's phone and is asked for once by each screen that needs it. In an event every coach's phone keeps a copy, so it is still there when the stream moves to another gym. It is in the backup file too. Every coach's phone needs 0.19.0.
+
 ## v0.17.0
 - Several gyms: the stream picture opened from a link follows the event. If its gym's phone is silent for 12 seconds it goes to another gym's coach, which has the same total, and stays there. It remembers the gyms over a reload. Needs 0.17.0 on the coaches' phones.
 - `test/event`: a round where the main phone goes silent, nobody takes over and the picture is also reloaded.

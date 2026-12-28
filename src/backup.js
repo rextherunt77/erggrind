@@ -1,6 +1,6 @@
 /* ---- backup file: another phone opens it and becomes the coach's phone that broke, with its room, totals and place in the event ---- */
 function bkSave() {
-  const d = new Date(), z = n => String(n).padStart(2, "0"), o = { app: "erggrind-backup", v: 1, at: Date.now(), aid, name: S.name, code: Wod.role === "coach" ? Wod.code : "", ce: CE, em: EM && { ...EM, gyms: { ...EM.gyms, [aid]: evMine() } } };
+  const d = new Date(), z = n => String(n).padStart(2, "0"), o = { app: "erggrind-backup", v: 1, at: Date.now(), aid, name: S.name, code: Wod.role === "coach" ? Wod.code : "", ce: CE, logo: load("eg_logo", null), em: EM && { ...EM, gyms: { ...EM.gyms, [aid]: evMine() } } };
   saveFile(`erggrind-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`, JSON.stringify(o), "application/json");
 }
 function bkPick() { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = async () => { if (i.files[0]) bkLoad(await i.files[0].text()); }; i.click(); }
@@ -14,7 +14,7 @@ async function bkLoad(text) {
   Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; pool.forEach(g => g.drop());
   if (em) { EM = em; evCfg({ ...e.cfg, rev: Math.max(1, +e.cfg.rev || 0) }); for (const id in e.gyms) if (id !== o.aid) evGym(id, e.gyms[id]); ce.back = 1; em = { ...EM, main: e.main && EM.cfg.by === o.aid }; }
   if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; save(); bkBusy = true;
-  try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
+  try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); if (Logo.ok(o.logo)) localStorage.setItem("eg_logo", JSON.stringify({ h: o.logo.h, d: o.logo.d })); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
   location.replace(location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : ""));
 }
 /* after a backup was opened: the other gyms may know newer numbers of this gym than the file. Their total is the floor while the riders'

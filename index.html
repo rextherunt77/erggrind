@@ -121,12 +121,13 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 #stBox{position:absolute;right:2em;top:2em;bottom:2em;width:36em;display:flex;flex-direction:column;background:#0b0d10d9;border-radius:1.6em;padding:1.5em 1.6em;gap:.5em}
 #stTitle{font-size:1.9em;font-weight:800;line-height:1.15}#stKg{font-size:5.9em;font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap}#stKg small{font-size:.3em;letter-spacing:0;color:#d5dbe3}
 #stHead{display:flex;align-items:center;gap:.6em;font-size:1.7em;font-weight:700;color:var(--ft)}#stNext{width:1.3em;height:1.3em;border-radius:50%;flex:none}#stGoal{margin-left:auto;color:#fff;white-space:nowrap}
-#stTrack{height:.9em;border-radius:.5em;background:#ffffff24;overflow:hidden}#stream{--fc:#7ac943;--ft:#b9d99a}#stream.bake{--fc:#e8a13c;--ft:#f3cf96}#stSponsor{font-size:1.3em;text-align:center;color:#d5dbe3}#stSponsor b{color:#fff}
+#stTrack{height:.9em;border-radius:.5em;background:#ffffff24;overflow:hidden}#stream{--fc:#7ac943;--ft:#b9d99a}#stream.bake{--fc:#e8a13c;--ft:#f3cf96}
+#stGive{display:flex;align-items:center;justify-content:center;gap:1em;text-align:center;color:#d5dbe3}#stGive:empty{display:none}#stGive b{color:#fff}#stGive>svg{flex:none;width:13em;height:13em;border-radius:.5em}#stGive .gt{min-width:0;display:flex;flex-direction:column;gap:.5em;align-items:center}#stGive.qr .gt{flex:1}
+#stGive .gl{font-size:1.5em;font-weight:700;overflow-wrap:anywhere;line-height:1.2;color:#fff}#stGive.qr .gl span{display:block;font-size:.8em;font-weight:600;color:#d5dbe3}#stGive.qr .gl b{font-size:1.35em}#stGive .gs{font-size:1.3em}#stGive .gs small{display:block;font-size:.85em;margin-bottom:.2em}#stGive img{display:block;max-width:12em;max-height:4.2em;border-radius:.35em;margin:auto}
 #stBar{height:100%;background:var(--fc);border-radius:.5em}
 #stEq{font-size:2.5em;line-height:1.1;color:#d5dbe3}#stEq b{color:#fff;font-size:1.35em}
 #stSub{display:flex;justify-content:space-between;gap:.15em 1em;font-size:1.45em;color:#d5dbe3}#stSub b{color:#fff}
 #pile{flex:1;min-height:0;width:100%;border:.25em solid #ffffff59;border-top-color:transparent;border-radius:.6em .6em 2em 2em;margin-top:.4em}
-#stLink{font-size:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
 #stWho{position:absolute;left:2em;bottom:2em;display:grid;gap:.4em;font-size:1.7em}#stWho>div{display:flex;gap:1em;align-items:baseline;background:#0b0d10d9;border-radius:.6em;padding:.35em .8em}#stWho b{min-width:7em}#stWho span{min-width:4em;text-align:right;color:#d5dbe3;white-space:nowrap}
 @media (orientation:portrait){body.stream #stream{font-size:min(2.35vw,1.25vh)}#stBox{left:1em;right:1em;top:auto;width:auto;bottom:1em;height:56%}#stWho{left:1em;top:1em;bottom:auto}}
 #stView{position:fixed;inset:0;z-index:50;background:#0b0d10;display:flex;flex-direction:column;padding-top:calc(6px + env(safe-area-inset-top))}#stView iframe{flex:1;border:0;width:100%}#stView .vbar{padding:0 10px 6px}
@@ -138,7 +139,7 @@ body.stream #stream{display:block;position:fixed;inset:0;font-size:min(1.05vw,1.
 .tb{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 0 10px}.tb i{position:absolute;left:0;bottom:3px;height:3px;border-radius:2px;background:var(--acc)}.tb span:last-child{white-space:nowrap;color:var(--mut)}.tb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb span:last-child b{color:var(--fg,#fff)}
 .ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}.ev>span:nth-child(2){flex:1;min-width:0}.ev small{display:block;color:var(--mut)}.ev.gone b{text-decoration:line-through;opacity:.6}.ev button{padding:6px 9px;font-size:12px}
 @media (max-width:480px){#tabbar button{font-size:11px;letter-spacing:-.2px}}
-#charCard details{margin-top:12px}
+#charCard details{margin-top:12px}#giveQr a{display:block;width:180px;margin:10px auto;text-align:center;color:var(--txt);font-weight:700;overflow-wrap:anywhere}#giveQr svg{display:block;width:180px;height:180px;border-radius:8px;margin-bottom:6px}#giveLogo{display:block;max-width:200px;max-height:100px;border-radius:6px;margin:10px auto}
 .steps{display:flex;gap:6px;margin-bottom:6px}.steps button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 2px;font-size:14px;background:none;color:var(--mut);border-radius:0;border-bottom:3px solid #ffffff1c}.steps i{font-style:normal;font-weight:800;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffffff1c;text-align:center;font-size:13px}
 .steps .sel{color:#fff;font-weight:700;border-color:var(--acc)}.steps .sel i{background:var(--acc);color:#14171c}.steps .ok i{background:#2f9e52;color:#fff}
 #charCard h3{font-size:16px;margin:20px 0 8px}#charCard .wodbig.ev4{font-size:40px;margin:2px 0}#charCard details.card{margin-top:10px}#charCard .hi{margin-bottom:6px}
@@ -309,7 +310,7 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 <section class="pane" data-t="str"><div class="card guide" id="gd_char"></div><div id="charCard"></div></section>
 <section class="pane" data-t="set"><div class="card" id="prefCard"></div><div class="card" id="effCard"></div><div class="card" id="instCard"></div><div class="card" id="appsCard"></div><div class="card" id="newCard"></div><div class="card" id="helpCard"></div><div class="card" id="bugCard"></div></section>
 <div id="live"><div class="vbar"><button id="lvClose"></button><button id="lvStr" data-view="stream"></button></div><div id="lvTop"><span id="lvT"></span><span id="lvClk"></span></div><div id="lvBody"><div id="lvMe"></div><div id="lvBd"></div></div><div id="lvCd"></div><div id="lvBtn"><button id="lvAll"></button><button id="lvEnd" class="stop"></button></div></div>
-<div id="stream" class="wait"><div id="stTest"></div><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stLink"></div><div id="stSponsor"></div></div></div>
+<div id="stream" class="wait"><div id="stTest"></div><div id="stMsg"></div><div id="stWho"></div><div id="stTow"><h3><b id="towT"></b><span id="towU"></span></h3><div id="towRow"></div><div id="towNm"></div></div><div id="stBox"><div id="stTitle"></div><div id="stKg"></div><div id="stTrack"><div id="stBar"></div></div><div id="stHead"><i id="stNext"></i><span id="stFood"></span><span id="stGoal"></span></div><div id="stEq"></div><div id="stSub"></div><canvas id="pile"></canvas><div id="stGive"></div></div></div>
 <div id="dlg"><div class="dbox"><p id="dlgT"></p><input type="text" id="dlgI" maxlength="20" style="width:100%;margin-bottom:12px"><input type="text" id="dlgTm" list="dlgTeams" maxlength="20" autocomplete="off" style="width:100%;margin-bottom:12px"><datalist id="dlgTeams"></datalist><div class="dl2"><button id="dlgNo"></button><button class="p" id="dlgOk">OK</button></div></div></div>
 <nav id="tabbar">
   <button data-t="erg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="tb_erg"></span></button>
@@ -654,6 +655,7 @@ const FI = {
 "Send a result": "Lähetä tulos", "Copy result: {0}": "Kopioi tulos: {0}", "Copy notes": "Kopioi muistiinpanot", "Copy title": "Kopioi otsikko", "Save the file": "Tallenna tiedosto", "Open {0}": "Avaa {0}", "Copying did not work": "Kopiointi ei onnistunut", "Place {0} of {1}": "Sija {0}/{1}", "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes.": "WODconnect ei ota vastaan tiedostoa. Kirjaa tulos siellä tavalliseen tapaan ja liitä tulos ja muistiinpanot.", "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser.": "Tallenna tiedosto, avaa Stravan lataussivu selaimessa ja valitse tiedosto. Liitä sitten otsikko ja teksti ja tarkista laji. Jos Strava-sovellus aukeaa, kirjoita selaimeen strava.com/upload.", "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes.": "Tallenna tiedosto, avaa Garmin Connect selaimessa (ei sovelluksessa), valitse Tuo tiedot ja valitse tiedosto. Aseta sitten suorituksen tyyppi ja liitä muistiinpanot.", "If your watch recorded this workout too, skip the file, or it will be there twice.": "Jos kellosi tallensi saman treenin, jätä tiedosto väliin, muuten treeni näkyy kahdesti."
 };
 const NEWS = [
+ ["0.18.0", ["Charity: a QR code to the charity's own donation page, and the sponsor's logo, on the stream picture. Set them under Charity > Stream."], ["Keräys: QR-koodi järjestön omalle lahjoitussivulle ja sponsorin logo lähetyskuvassa. Aseta ne kohdassa Keräys > Lähetys."]],
  ["0.17.0", ["Several gyms: if the main gym's phone goes silent, the stream picture moves to another gym by itself. The link stays the same."], ["Usean salin keräys: jos pääsalin puhelin hiljenee, lähetyskuva siirtyy itse toiseen saliin. Linkki pysyy samana."]],
  ["0.16.3", ["Charity: calories are no longer counted twice if a rider has the app open in two tabs.", "If a rider's phone reloads, it returns to the coach's code by itself, and what was ridden meanwhile is counted once the monitor is connected again."], ["Hyväntekeväisyys: kaloreita ei enää lasketa kahteen kertaan, jos sovellus on auki kahdessa välilehdessä.", "Jos urheilijan puhelin lataa sivun uudelleen, se palaa itse valmentajan koodiin, ja sillä välin poljetut kalorit lasketaan, kun mittari on taas yhdistetty."]],
  ["0.16.2", ["The RowErg, SkiErg and BikeErg in the animated guides now look like the real machines, with the flywheel in the right place."], ["Animoitujen oppaiden RowErg, SkiErg ja BikeErg näyttävät nyt oikeilta laitteilta, ja vauhtipyörä on oikealla paikallaan."]],
@@ -681,7 +683,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.17.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.18.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -1144,7 +1146,7 @@ function netJoin(code) {
   }
   if (!window.Trystero || !window.RTCPeerConnection) throw new Error("no WebRTC");
   const room = Trystero.joinRoom({ appId: APP_ID, password: "eg-" + code, relayConfig: { urls: RELAYS }, turnConfig: TURN }, "wod-" + code), A = {}, pid = c => c && c.peerId !== undefined ? c.peerId : c;
-  for (const n of ["hello", "st", "ping", "pong", "d", "nm", "ch", "gy"]) A[n] = room.makeAction(n);
+  for (const n of ["hello", "st", "ping", "pong", "d", "nm", "ch", "gy", "lg"]) A[n] = room.makeAction(n);
   return { send: (a, d, to) => { try { const r = A[a].send(d, to ? { target: to } : undefined); r && r.catch && r.catch(() => { }); } catch (e) { } }, on: (a, f) => A[a].onMessage((d, c) => { try { f(d, pid(c)); } catch (e) { console.warn(e); } }), onJoin: f => room.onPeerJoin(c => f(pid(c))), onLeave: f => room.onPeerLeave(c => f(pid(c))), onErr: f => { if (room.onError) room.onError(f); }, leave: () => { try { room.leave(); } catch (e) { } } };
 }
 const Wod = {
@@ -1163,7 +1165,8 @@ const Wod = {
     n.on("ping", (d, p) => { if (this.role === "coach" && d) { this.seen[p] = Date.now(); n.send("pong", { t: d.t, tc: Date.now() }, p); } });
     n.on("pong", (d, p) => { if (p !== this.coach || !d) return; const t = Date.now(), rtt = t - d.t; if (!(rtt >= 0 && rtt < 10000) || !isFinite(d.tc)) return; if (!this.best || rtt <= this.best.rtt * 1.5 || t - this.best.at > 60000) { this.best = { rtt, at: t }; off = d.tc - (d.t + rtt / 2); } });
     n.on("st", (m, p) => this.onSt(m, p)); n.on("d", (d, p) => onLane(d, p));
-    n.on("ch", (d, p) => { if (this.role === "athlete" && p === this.coach) chHear(d); });
+    n.on("ch", (d, p) => { if (this.role === "athlete" && p === this.coach) { chHear(d); if (CV && (STREAM || $("stView"))) Logo.need(CV.logo, n, p); } });
+    n.on("lg", (d, p) => { if (this.role === "coach" ? d && d.ask : p === this.coach && d && !d.ask) Logo.hear(d, n, p, CV && CV.logo); });   // the sponsor's logo, for the stream picture
     n.on("nm", (d, p) => { if (this.role === "athlete" && p === this.coach && d && d.aid === aid) namedByCoach(d); });   // the coach names the athlete on this erg
     n.onJoin(p => { this.peers.add(p); dlog("peer in, relays " + this.relays()); role === "coach" ? this.publish(p) : hello(p); myTick(true); renderWod(); });
     n.onLeave(p => { this.peers.delete(p); delete this.seen[p]; if (p === this.coach) this.coach = null; renderWod(); draw(); });
@@ -1199,13 +1202,13 @@ let hid = 0; document.addEventListener("visibilitychange", () => { if (document.
 const STREAM = qp.get("stream") || "";
 const INAPP = STREAM === "app";                                      // the picture opened over the app
 const TEST = STREAM === "test";                                      // the picture with made-up riders: no connection, nothing is saved
-const EV0 = { on: false, ev: "", title: "", link: "", tu: "kcal", goalK: 80000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 21.7, k: 320, eaten: 0, tow: "auto", snd: "on", step: 0, done: false, base: 0, by: {}, who: {}, tb: "athlete" };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
+const EV0 = { on: false, ev: "", title: "", link: "", logo: "", tu: "kcal", goalK: 80000, goalKg: 25, kind: "kuula", sponsor: "", food: "", g: 21.7, k: 320, eaten: 0, tow: "auto", snd: "on", step: 0, done: false, base: 0, by: {}, who: {}, tb: "athlete" };   // target in kcal or in kg (tu says which one was set), g grams of one piece, k kcal in 100 g, base what the coach corrected by hand
 const FOODS = { kuula: ["vihreä kuula", 21.7, 320], piirakka: ["lihapiirakka", 120, 285], pulla: ["korvapuusti", 70, 334], munkki: ["munkki", 75, 360], rinkeli: ["munkkirinkeli", 60, 400], viineri: ["viineri", 90, 370] };   // name, g of one, kcal in 100 g (kuula from the boxes: 12 pieces are 260 g, 23 are 500 g, 320 kcal in 100 g; the others are estimates): starting points, the coach corrects them
 /* ---- several gyms, one goal: every gym has its own WOD Code and coach; the coaches' phones share an event code ----
    Every phone in the event keeps the newest numbers of every gym and passes them on, so any of them can add up the total, also when
    one is away. The main one only decides the goal. A gym that was offline sends its running total when it is back: nothing is added twice. */
 let EM = null, evNet = null;                                        // EM: { code, main, name, cfg: { rev, by, run, gone, goal… }, gyms: { id: { n, cal, eaten, at … } } }
-const EVK = ["tu", "goalK", "goalKg", "kind", "g", "k", "title", "sponsor", "link", "food"], evHeard = {}; let evPeers = 0, evTick = 0, evJoined = 0, evTimer = 0, evLast = 0;
+const EVK = ["tu", "goalK", "goalKg", "kind", "g", "k", "title", "sponsor", "link", "logo", "food"], evHeard = {}; let evPeers = 0, evTick = 0, evJoined = 0, evTimer = 0, evLast = 0;
 const evIn = () => !!EM && !STREAM, evId = () => Math.random().toString(36).slice(2, 10), evSave = () => store("eg_multi", EM);
 const evGone = id => (EM.cfg.gone || []).includes(id);
 function evMine() {                                                // this gym as the others see it
@@ -1234,7 +1237,7 @@ function evBump(o) { Object.assign(EM.cfg, o, { rev: (EM.cfg.rev || 0) + 1, by: 
 function evZero() { Object.assign(CE, { ev: evId(), by: {}, who: {}, base: 0, floor: 0, back: 0, eaten: 0 }); EM.gyms = {}; chSave(); }
 function evCfg(c) {
   if (!c || typeof c !== "object" || typeof c.run !== "string" || !c.run || typeof c.by !== "string") return; const rev = chNum(c.rev, 0, 1e9, 0), me = EM.cfg; if (!(rev > (me.rev || 0) || rev === me.rev && c.by > me.by)) return;
-  const s = (x, n) => String(x || "").slice(0, n), n = { rev, by: s(c.by, 20), run: s(c.run, 12), gone: (Array.isArray(c.gone) ? c.gone : []).slice(0, 40).map(x => s(x, 20)), tu: c.tu === "kg" ? "kg" : "kcal", goalK: chNum(c.goalK, 10, 1e7, 80000), goalKg: chNum(c.goalKg, .01, 1e4, 25), kind: FOODS[c.kind] ? c.kind : "kuula", g: chNum(c.g, .1, 1e4, 21.7), k: chNum(c.k, 1, 900, 320), title: s(c.title, 60), sponsor: s(c.sponsor, 60), link: s(c.link, 80), food: s(c.food, 30) };
+  const s = (x, n) => String(x || "").slice(0, n), n = { rev, by: s(c.by, 20), run: s(c.run, 12), gone: (Array.isArray(c.gone) ? c.gone : []).slice(0, 40).map(x => s(x, 20)), tu: c.tu === "kg" ? "kg" : "kcal", goalK: chNum(c.goalK, 10, 1e7, 80000), goalKg: chNum(c.goalKg, .01, 1e4, 25), kind: FOODS[c.kind] ? c.kind : "kuula", g: chNum(c.g, .1, 1e4, 21.7), k: chNum(c.k, 1, 900, 320), title: s(c.title, 60), sponsor: s(c.sponsor, 60), link: s(c.link, LINKMAX), logo: Logo.id(c.logo), food: s(c.food, 30) };
   if (me.run && n.run !== me.run) evZero();                         // the main screen started everything from zero
   EM.cfg = n; EM.main = n.by === aid; for (const k of EVK) CE[k] = n[k]; evSave(); chSave(); chSend(true); myTick(true); renderSetup();
   if (!$("charCard").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderChar();
@@ -1249,14 +1252,14 @@ function evGym(id, g) {
 function evSend(all, to) {
   if (!evNet || !EM || CE.back && Date.now() - evJoined < 8000) return; const m = { app: "erggrind", run: EM.cfg.run || "", gyms: { [aid]: evMine() } }; if (all) { m.cfg = EM.cfg; m.gyms = { ...EM.gyms, ...m.gyms }; } evNet.send("gy", m, to);
 }
-function evHear(m) {
-  if (!EM || !m || m.app !== "erggrind") return; if (m.cfg) evCfg(m.cfg); if (!EM.cfg.run || m.run !== EM.cfg.run || !m.gyms || typeof m.gyms !== "object") return;
+function evHear(m, p) {
+  if (!EM || !m || m.app !== "erggrind") return; if (m.cfg) { evCfg(m.cfg); if (m.cfg.logo === CE.logo) Logo.need(CE.logo, evNet, p); } if (!EM.cfg.run || m.run !== EM.cfg.run || !m.gyms || typeof m.gyms !== "object") return;
   for (const id of Object.keys(m.gyms).slice(0, 24)) evGym(id, m.gyms[id]); evSave(); chSend(); chStat();
 }
 function evConnect() {
   if (evNet) { const n = evNet; evNet = null; setTimeout(() => n.leave(), 100); } clearInterval(evTimer); evPeers = 0; evJoined = Date.now(); if (!evIn()) return;
   let n; try { n = evNet = netJoin("C" + EM.code.slice(1)); } catch (e) { dlog("event join failed " + e); return; } const ps = new Set(); let alone = Date.now(); dlog("event " + EM.code);
-  n.on("gy", m => { if (evNet === n) evHear(m); }); n.onErr(e => dlog("event net " + (e && (e.code || e.message) || e)));
+  n.on("gy", (m, p) => { if (evNet === n) evHear(m, p); }); n.on("lg", (m, p) => { if (evNet === n) Logo.hear(m, n, p, CE.logo); }); n.onErr(e => dlog("event net " + (e && (e.code || e.message) || e)));
   n.onJoin(p => { ps.add(p); if (evNet !== n) return; evPeers = ps.size; dlog("event peers " + evPeers); evSend(true, p); chStat(); }); n.onLeave(p => { ps.delete(p); if (evNet !== n) return; evPeers = ps.size; chStat(); });
   evTimer = setInterval(() => { if (ps.size) alone = Date.now(); else if (Date.now() - alone > (EM.main ? 45000 : 20000)) return evConnect(); evSend(++evTick % 3 === 0); chStat(); }, 1500);
 }
@@ -1291,7 +1294,7 @@ async function evTap(b) {
 document.addEventListener("click", e => { const b = e.target.closest("#charCard button"); if (b && (b.dataset.evg || /^ev[A-Z]/.test(b.id))) evTap(b); });
 /* ---- backup file: another phone opens it and becomes the coach's phone that broke, with its room, totals and place in the event ---- */
 function bkSave() {
-  const d = new Date(), z = n => String(n).padStart(2, "0"), o = { app: "erggrind-backup", v: 1, at: Date.now(), aid, name: S.name, code: Wod.role === "coach" ? Wod.code : "", ce: CE, em: EM && { ...EM, gyms: { ...EM.gyms, [aid]: evMine() } } };
+  const d = new Date(), z = n => String(n).padStart(2, "0"), o = { app: "erggrind-backup", v: 1, at: Date.now(), aid, name: S.name, code: Wod.role === "coach" ? Wod.code : "", ce: CE, logo: load("eg_logo", null), em: EM && { ...EM, gyms: { ...EM.gyms, [aid]: evMine() } } };
   saveFile(`erggrind-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`, JSON.stringify(o), "application/json");
 }
 function bkPick() { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = async () => { if (i.files[0]) bkLoad(await i.files[0].text()); }; i.click(); }
@@ -1305,7 +1308,7 @@ async function bkLoad(text) {
   Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; pool.forEach(g => g.drop());
   if (em) { EM = em; evCfg({ ...e.cfg, rev: Math.max(1, +e.cfg.rev || 0) }); for (const id in e.gyms) if (id !== o.aid) evGym(id, e.gyms[id]); ce.back = 1; em = { ...EM, main: e.main && EM.cfg.by === o.aid }; }
   if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; save(); bkBusy = true;
-  try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
+  try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); if (Logo.ok(o.logo)) localStorage.setItem("eg_logo", JSON.stringify({ h: o.logo.h, d: o.logo.d })); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
   location.replace(location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : ""));
 }
 /* after a backup was opened: the other gyms may know newer numbers of this gym than the file. Their total is the floor while the riders'
@@ -1336,12 +1339,125 @@ function boing(kind, v) {
   if (!Boing.out) { Boing.out = ac.createDynamicsCompressor(); Boing.out.connect(ac.destination); }
   Boing.last = n; Boing.on++; boingAt(ac, Boing.out, ac.currentTime + .005, kind, v, how === "soft" ? .14 : .5).onended = () => { Boing.on--; };
 }
+/* ---- the donation link as a QR code, and the sponsor's logo, on the stream picture ----
+   The QR code holds the charity's own address, nothing in between. The logo is a small picture: the event tells only its name (a hash of it),
+   and a phone that lacks it asks for it once, so the messages that go out all the time stay small. Every coach's phone in an event keeps a copy. */
+/* ---- a QR code for a link, made here so that nothing is asked from another site: bytes, error correction M (15 %), versions 1-10 ----
+   qrCode(text) gives rows of true (dark) and false, or null if the text is too long. After ISO/IEC 18004. */
+const QR = {
+  all: [26, 44, 70, 100, 134, 172, 196, 242, 292, 346], ec: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26], blocks: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5],      // codewords in all, for correction in one block, and blocks, by version
+  mid: [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]],                                       // centres of the small squares
+  mask: [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => ((x / 3 | 0) + (y / 2 | 0)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2],   // 0: turn the module over
+  mul(a, b) { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >>> 7) * 0x11d; z ^= (b >>> i & 1) * a; } return z; },
+  gen(n) { const g = Array(n).fill(0); g[n - 1] = 1; let r = 1; for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) g[j] = this.mul(g[j], r) ^ (g[j + 1] || 0); r = this.mul(r, 2); } return g; },
+  rest(data, g) { const r = Array(g.length).fill(0); for (const b of data) { const f = b ^ r.shift(); r.push(0); g.forEach((c, i) => r[i] ^= this.mul(c, f)); } return r; },
+  bch(v, poly, n) { let r = v; for (let i = 0; i < n; i++) r = r << 1 ^ (r >>> n - 1) * poly; return v << n | r; },
+  bad(m) {                                                        // how hard a pattern is to read: long runs, 2x2 blocks, what looks like a corner, too dark or light
+    const n = m.length, t = m[0].map((_, x) => m.map(r => r[x])); let p = 0, dark = 0;
+    for (const a of [m, t]) for (const r of a) { const s = r.map(Number).join(""); for (const q of s.match(/0{5,}|1{5,}/g) || []) p += q.length - 2; for (const w of ["10111010000", "00001011101"]) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) p += 40; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (m[y][x]) dark++; if (x && y && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x] && m[y][x] === m[y - 1][x - 1]) p += 3; }
+    return p + Math.floor(Math.abs(dark / n / n - .5) * 20) * 10;
+  }
+};
+function qrCode(text) {
+  const by = [...new TextEncoder().encode(text)], head = v => v > 9 ? 20 : 12, room = v => QR.all[v - 1] - QR.ec[v - 1] * QR.blocks[v - 1];
+  let v = 1; while (v <= 10 && head(v) + by.length * 8 > room(v) * 8) v++; if (v > 10) return null;
+  /* the data, padded, cut into blocks with their correction, and mixed */
+  const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >>> i & 1); }; put(4, 4); put(by.length, head(v) - 4); by.forEach(b => put(b, 8)); put(0, Math.min(4, room(v) * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const d = []; for (let i = 0; i < bits.length; i += 8) d.push(parseInt(bits.slice(i, i + 8).join(""), 2)); for (let p = 0xec; d.length < room(v); p ^= 0xec ^ 0x11) d.push(p);
+  const nb = QR.blocks[v - 1], short = Math.floor(d.length / nb), long = d.length % nb, g = QR.gen(QR.ec[v - 1]), B = [], E = [], out = []; for (let i = 0, k = 0; i < nb; i++) { const l = short + (i >= nb - long ? 1 : 0); B.push(d.slice(k, k + l)); E.push(QR.rest(B[i], g)); k += l; }
+  for (const S of [B, E]) for (let i = 0; i < S[nb - 1].length; i++) for (const b of S) if (i < b.length) out.push(b[i]);
+  /* what is always there: corners, small squares, dotted lines, version */
+  const n = 17 + v * 4, m = Array.from({ length: n }, () => Array(n).fill(false)), fix = Array.from({ length: n }, () => Array(n).fill(false)), set = (x, y, on) => { if (x >= 0 && y >= 0 && x < n && y < n) { m[y][x] = !!on; fix[y][x] = true; } };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [X, Y] of [[3, 3], [n - 4, 3], [3, n - 4]]) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = Math.max(Math.abs(x), Math.abs(y)); set(X + x, Y + y, r !== 2 && r !== 4); }
+  const c = QR.mid[v - 1], e = c.length - 1; c.forEach((X, i) => c.forEach((Y, j) => { if (i === 0 && j === 0 || i === 0 && j === e || i === e && j === 0) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(X + x, Y + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); }));
+  if (v > 6) { const w = QR.bch(v, 0x1f25, 12); for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, b = i / 3 | 0; set(a, b, w >>> i & 1); set(b, a, w >>> i & 1); } }
+  const form = k => { const w = QR.bch(k, 0x537, 10) ^ 0x5412, z = i => w >>> i & 1; for (let i = 0; i < 6; i++) set(8, i, z(i)); set(8, 7, z(6)); set(8, 8, z(7)); set(7, 8, z(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, z(i)); for (let i = 0; i < 8; i++) set(n - 1 - i, 8, z(i)); for (let i = 8; i < 15; i++) set(8, n - 15 + i, z(i)); set(8, n - 8, 1); };   // k: the mask; correction M is 00
+  form(0);
+  let i = 0; for (let r = n - 1; r > 0; r -= 2) { if (r === 6) r = 5; for (let q = 0; q < n; q++) for (const x of [r, r - 1]) { const y = (r + 1 & 2) === 0 ? n - 1 - q : q; if (!fix[y][x]) { m[y][x] = !!(out[i >> 3] >>> 7 - (i & 7) & 1); i++; } } }
+  const turn = k => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fix[y][x] && !QR.mask[k](x, y)) m[y][x] = !m[y][x]; };
+  let best = 0, low = Infinity; for (let k = 0; k < 8; k++) { turn(k); form(k); const p = QR.bad(m); if (p < low) { low = p; best = k; } turn(k); } turn(best); form(best); return m;
+}
+if (typeof module !== "undefined") module.exports = { qrCode };
+Object.assign(FI, { "Donate": "Lahjoita", "Donation QR code and sponsor logo (optional)": "Lahjoituksen QR-koodi ja sponsorin logo (valinnainen)", "Title and food weight (optional)": "Otsikko ja ruoan paino (valinnainen)", "Paste the address of the charity's own donation page. Viewers scan the code and donate straight to the charity.": "Liitä tähän järjestön oman lahjoitussivun osoite. Katsojat skannaavat koodin ja lahjoittavat suoraan järjestölle.", "Scan the code or tap it, and check that the charity's own page opens.": "Skannaa koodi tai napauta sitä ja tarkista, että järjestön oma sivu aukeaa.", "This is not a web address, so it shows as text without a QR code.": "Tämä ei ole verkko-osoite, joten se näkyy tekstinä ilman QR-koodia.", "This address is too long for the QR code. Use a shorter one.": "Osoite on liian pitkä QR-koodiin. Käytä lyhyempää.", "Sponsor's name": "Sponsorin nimi", "Pick the sponsor's logo": "Valitse sponsorin logo", "Change the logo": "Vaihda logo", "Remove the logo": "Poista logo", "The logo shows instead of the name.": "Logo näkyy nimen sijasta.", "This picture could not be opened. Try a PNG or JPG file.": "Kuvaa ei voitu avata. Kokeile PNG- tai JPG-tiedostoa.", "Donations and sponsor": "Lahjoitukset ja sponsori", "QR code": "QR-koodi", "logo": "logo" });
+const LINKMAX = 200;
+function giveUrl(s) {                                             // "www.charity.fi/give" -> the whole address, or "" if it is something else, such as a MobilePay number
+  s = String(s || "").trim(); if (!s || /\s/.test(s) || s.length === 80) return "";   // up to 0.17.0 a phone cut the link at 80 characters: no code for half an address (giveClean keeps whole ones off that length)
+  try { const u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); return /^https?:$/.test(u.protocol) && /^([^.]+\.)+[a-z][a-z0-9-]+$/i.test(u.hostname) && !u.username ? u.href : ""; } catch (e) { return ""; }
+}
+const giveClean = s => { s = s.trim().slice(0, LINKMAX); return s.length === 80 && giveUrl(s + "#") && !s.includes("#") ? s + "#" : s; };
+const giveText = s => { if (!giveUrl(s)) return s; const t = s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[/#?]+$/, ""); return t.length > 40 ? t.split(/[/?#]/)[0] : t; };   // short enough to read and type
+const giveQr = { u: null, svg: "" };
+function giveSvg(link) {                                          // black on white with its empty edge, "" when there is no code
+  const u = giveUrl(link); if (giveQr.u === u) return giveQr.svg; giveQr.u = u; const m = u && qrCode(u); if (!m) return giveQr.svg = "";
+  let d = ""; m.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x]) { let w = 1; while (r[x + w]) w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w; } });
+  return giveQr.svg = `<svg viewBox="-4 -4 ${m.length + 8} ${m.length + 8}" shape-rendering="crispEdges" role="img" aria-label="${T("QR code")}"><path fill="#fff" d="M-4 -4h${m.length + 8}v${m.length + 8}h-${m.length + 8}z"/><path d="${d}"/></svg>`;
+}
+
+const Logo = {
+  got: null, asked: {}, MAX: 90000,
+  name(d) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < d.length; i++) { const c = d.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return "l" + (a >>> 0).toString(36) + (b >>> 0).toString(36); },
+  id: x => typeof x === "string" && /^l[a-z0-9]{2,14}$/.test(x) ? x : "",
+  ok(o) { return !!o && typeof o.d === "string" && o.d.length <= this.MAX && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(o.d) && this.name(o.d) === o.h; },
+  get(h) {                                                        // the picture, or "" if this phone does not have it
+    if (!h) return ""; if (this.got && this.got.h === h) return this.got.d; let o = load("eg_logo", null); if (!o || o.h !== h) { o = null; try { if (STREAM && parent !== window) o = { h, d: parent.egLogo(h) }; } catch (e) { } }
+    if (!this.ok(o)) return ""; this.got = o; return o.d;
+  },
+  need(h, net, p) { if (!h || !net || !p || this.get(h)) return; const t = Date.now(); if (t - (this.asked[p] || 0) < 8000) return; this.asked[p] = t; net.send("lg", { ask: h }, p); },   // only from those who named it, so older versions never see this message
+  hear(m, net, p, want) {
+    if (!m) return; if (m.ask) { const h = this.id(m.ask), d = this.get(h); if (d) net.send("lg", { h, d }, p); return; }
+    if (!want || m.h !== want || !this.ok(m)) return; this.got = { h: m.h, d: m.d }; if (evIn() && CE.logo === m.h) { store("eg_logo", this.got); if (CE.step === 3) renderChar(); }
+  },
+  async make(file) {                                              // any picture -> its empty edges cut off, on a white or dark plate, at most 480 x 240 and small enough to send
+    const url = URL.createObjectURL(file), i = new Image(); try { i.src = url; await i.decode(); } catch (e) { URL.revokeObjectURL(url); return null; }
+    const W0 = i.naturalWidth || 600, H0 = i.naturalHeight || 300, s = Math.min(1, 1200 / Math.max(W0, H0)), vec = /svg/.test(file.type), z = vec ? 1200 / Math.max(W0, H0) : s, c = document.createElement("canvas"), w = c.width = Math.max(1, Math.round(W0 * z)), h = c.height = Math.max(1, Math.round(H0 * z)), g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(i, 0, 0, w, h); URL.revokeObjectURL(url); const p = g.getImageData(0, 0, w, h).data, clear = p[3] < 20; let x0 = w, y0 = h, x1 = -1, y1 = -1, lum = 0, n = 0;
+    for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k += 4) { if (clear ? p[k + 3] < 20 : Math.abs(p[k] - p[0]) + Math.abs(p[k + 1] - p[1]) + Math.abs(p[k + 2] - p[2]) + Math.abs(p[k + 3] - p[3]) < 40) continue; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (p[k + 3] > 128) { n++; lum += (p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11) / 255; } }
+    if (x1 < 0) { if (clear) return null; x0 = y0 = 0; x1 = w - 1; y1 = h - 1; } const cw = x1 - x0 + 1, ch = y1 - y0 + 1, plate = clear ? (n && lum / n > .8 ? "#14171c" : "#fff") : `rgb(${p[0]},${p[1]},${p[2]})`;   // a white logo without a background needs a dark plate
+    for (let big = 1; big > .2; big *= .75) {
+      const pad = 16 * big, k = Math.min((480 * big - 2 * pad) / cw, (240 * big - 2 * pad) / ch), o = document.createElement("canvas"), q = o.getContext("2d"); o.width = Math.round(cw * k + 2 * pad); o.height = Math.round(ch * k + 2 * pad); q.fillStyle = plate; q.fillRect(0, 0, o.width, o.height); q.imageSmoothingQuality = "high"; q.drawImage(c, x0, y0, cw, ch, pad, pad, cw * k, ch * k);
+      for (const [t, v] of [["image/webp", .92], ["image/png"], ["image/jpeg", .85]]) { const d = o.toDataURL(t, v); if (d.startsWith("data:" + t) && d.length <= this.MAX) return { h: this.name(d), d }; }
+    }
+    return null;
+  },
+  pick() {
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => {
+      if (!i.files[0]) return; const o = await this.make(i.files[0]); if (!o) return ask(T("This picture could not be opened. Try a PNG or JPG file.")); if (!store("eg_logo", o)) return ask(T("Could not save on this phone."));
+      this.got = o; up({ logo: o.h }); renderChar();
+    }; i.click();
+  }
+};
+window.egLogo = h => Logo.get(h);
+
+/* the settings, in the Stream step */
+function giveForm() {
+  const h = T("Donation QR code and sponsor logo (optional)"); if (chJoined()) return "";   // the main screen sets these
+  const d = Logo.get(CE.logo);
+  return `<details id="chGive"><summary class="note">${h}</summary>${chFld("chLink", T("Donation link"), CE.link)}<p class="note">${T("Paste the address of the charity's own donation page. Viewers scan the code and donate straight to the charity.")}</p><div id="giveQr"></div>
+    ${chFld("chSponsor", T("Sponsor's name"), CE.sponsor)}${d ? `<img id="giveLogo" src="${d}" alt="${esc(CE.sponsor || T("Sponsor"))}">` : ""}<div class="row"><button id="lgPick">${T(d ? "Change the logo" : "Pick the sponsor's logo")}</button>${d ? `<button id="lgOff">${T("Remove the logo")}</button>` : ""}</div><p class="note">${T("The logo shows instead of the name.")}</p></details>`;
+}
+function giveShow() {                                              // the code as the viewers get it, to be tried before the event
+  const e = $("giveQr"); if (!e) return; const u = giveUrl(CE.link), q = giveSvg(CE.link);
+  paint(e, !CE.link ? "" : q ? `<a href="${esc(u)}" target="_blank" rel="noopener">${q}<span>${esc(giveText(CE.link))}</span></a><p class="note">${T("Scan the code or tap it, and check that the charity's own page opens.")}</p>` : `<p class="note">${T(u ? "This address is too long for the QR code. Use a shorter one." : "This is not a web address, so it shows as text without a QR code.")}</p>`);
+}
+function giveBind(on) {
+  on("chLink", "onchange", e => { up({ link: giveClean(e.target.value) }); e.target.value = CE.link; giveShow(); }); on("chSponsor", "onchange", e => up({ sponsor: e.target.value.trim().slice(0, 60) }));
+  on("lgPick", "onclick", () => Logo.pick()); on("lgOff", "onclick", () => { up({ logo: "" }); store("eg_logo", null); renderChar(); }); giveShow();
+}
+const giveRow = v => [giveSvg(v.link) ? T("QR code") + " · " + giveText(v.link) : v.link, v.logo ? (v.sponsor ? v.sponsor + " · " : "") + T("logo") : v.sponsor].filter(Boolean).map(esc).join("<br>");
+
+/* the bottom of the stream picture: the code with the address next to it, and the sponsor */
+function giveDraw(v) {
+  const q = giveSvg(v.link), d = Logo.get(v.logo), by = d ? `<div class="gs"><small>${T("Sponsor")}</small><img src="${d}" alt="${esc(v.sponsor)}"></div>` : v.sponsor ? `<div class="gs">${T("Sponsor")}: <b>${esc(v.sponsor)}</b></div>` : "";
+  const l = v.link ? `<div class="gl">${q ? `<b>${T("Donate")}</b>` : ""}<span>${esc(giveText(v.link))}</span></div>` : ""; $("stGive").className = q ? "qr" : ""; paint($("stGive"), l || by ? `${q}<div class="gt">${l}${by}</div>` : "");
+}
 let CE = null, CS = null, CV = null, chAt = 0;                      // CE the coach's event, CS what this phone has biked, CV what the coach says
 const chNum = (x, a, b, d) => { x = +x; return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
 const chSumUp = () => CE.base + Object.values(CE.by).reduce((s, x) => s + x.b + x.l, 0), chWhole = () => Math.max(chSumUp(), CE.floor || 0);
 const chGoal = () => CE.tu === "kg" ? CE.goalKg * CE.k * 10 : CE.goalK;
 const chFull = v => v && Object.assign(v, { goal: v.goalK / v.k / 10 });      // the same target in kg
-const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ...(evIn() ? { gy: evGyms() } : {}), ev: CE.ev, title: CE.title, link: CE.link, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: evIn() ? evTotal("eaten") : CE.eaten, tow: CE.tow, snd: CE.snd, cal: evIn() ? evTotal("cal") : chWhole() }) : null : CV;
+const chView = any => any || isCoach() ? CE.on || any ? chFull({ on: 1, ...(evIn() ? { gy: evGyms() } : {}), ev: CE.ev, title: CE.title, link: CE.link, logo: CE.logo, tu: CE.tu, goalK: chGoal(), kind: CE.kind, sponsor: CE.sponsor, food: CE.food || T(FOODS[CE.kind][0]), g: CE.g, k: CE.k, eaten: evIn() ? evTotal("eaten") : CE.eaten, tow: CE.tow, snd: CE.snd, cal: evIn() ? evTotal("cal") : chWhole() }) : null : CV;
 const chGoalText = v => v.tu === "kg" ? nf(v.goal, v.goal % 1 ? 1 : 0) + " kg" : nf(v.goalK, 0) + " kcal";
 function renderChForm() {                                         // the WOD tab while the charity goal is on: nothing more to set up
   $("woBox").innerHTML = `<h2>${T("Workout")}</h2><p style="font-size:20px;margin:4px 0"><b>${esc(title({ ch: 1 }))}</b></p><p class="note">${T("Every erg rides freely towards the shared goal. Riders can swap at any time.")}</p>${evIn() && !EM.main ? "" : `<div class="row"><button id="chEdit">${T("Change the goal")}</button></div>`}`; renderBtns();
@@ -1385,7 +1501,7 @@ function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.no
 function chHear(m) {                                                // everyone else: the event as the coach tells it
   if (STREAM && !Alt.hear(m)) return;
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
-  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
+  else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, LINKMAX), logo: Logo.id(m.logo), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
   { const c = chHeld; chHeld = 0; chTold = true; if (c && CV && CV.ev === CS.ev) chAdd(c); }
   chStat();
 }
@@ -1417,7 +1533,7 @@ function chStep1() {
   if (chJoined()) return `<h3>${T("The main screen of the event sets the goal")}</h3><p style="font-size:20px"><b>${chGoalText(chView())} · ${esc(chView().food)}</b></p>`;
   return `<h3>${T("How much do you want to bike together?")}</h3>${chChoice("chTu", [["kcal", "In calories"], ["kg", "In kilos of food"]], CE.tu)}${CE.tu === "kg" ? chFld("chGoal", T("Target (kg)"), CE.goalKg, 1) : chFld("chGoal", T("Target (kcal)"), CE.goalK, 1)}
     <h3>${T("Which food?")}</h3><div class="chips" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><p id="chMeans" style="font-weight:700"></p>
-    <details id="chMore"><summary class="note">${T("Title, sponsor and food weight (optional)")}</summary>${chFld("chTitle", T("Title"), CE.title)}${chFld("chSponsor", T("Sponsor"), CE.sponsor)}${chFld("chLink", T("Donation link"), CE.link)}${chFld("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${chFld("chG", T("One piece (g)"), CE.g, 1)}${chFld("chK", T("kcal in 100 g"), CE.k, 1)}<p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p></details>`;
+    <details id="chMore"><summary class="note">${T("Title and food weight (optional)")}</summary>${chFld("chTitle", T("Title"), CE.title)}${chFld("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${chFld("chG", T("One piece (g)"), CE.g, 1)}${chFld("chK", T("kcal in 100 g"), CE.k, 1)}<p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p></details>`;
 }
 function chStep2() {
   const gyms = evIn() ? `<h3>${EM.main ? T("Code for the other gyms' coaches") : T("Gyms in the event")}</h3><div class="wodbig ev4">${EM.code}</div>${EM.main ? `<p class="note">${T("Each coach opens the link, types the gym's name and gets an own code for the riders. Don't give this code to riders.")}</p>` : ""}<div class="row"><button id="evShare" class="${EM.main ? "p" : ""}">${T("Share the event code")}</button><button id="evName">${T("Gym name")} ✎</button></div><div id="evList"></div>` : "";
@@ -1426,7 +1542,7 @@ function chStep2() {
 }
 function chStep3() {
   return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
-    <details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
+    ${giveForm()}<details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
 }
 function chRide() {
   const row = (h, v) => `<div class="csum"><span>${T(h)}</span><b>${v}</b></div>`;
@@ -1434,7 +1550,7 @@ function chRide() {
     + chCard("Eaten", `<div class="row"><button class="p" data-eat="1">${T("+1 eaten")}</button><button data-eat="5">+5</button><button data-eat="-1">−1</button></div>`)
     + chCard("Who earned the most", `${chChoice("chTb", [...(evIn() ? [["gym", "Gyms"]] : []), ["athlete", "Athletes"], ["team", "Teams"]], CE.tb)}<div id="chTeam"></div><p class="note">${T("Set a team by tapping the athlete's name on the WOD Code tab.")}</p>`)
     + (evIn() ? chCard("Gyms in the event", `<div id="evList"></div>`) : "")
-    + chCard("Setup of the ride", row("Goal", `${chGoalText(chView())} · ${esc(chView().food)}`) + row("Code for the riders", esc(Wod.code || "–")) + (evIn() ? row("Event code", EM.code) : "") + `<div class="row"><button data-step="1">${T("Change the setup")}</button></div>`, "chCard2")
+    + chCard("Setup of the ride", row("Goal", `${chGoalText(chView())} · ${esc(chView().food)}`) + row("Code for the riders", esc(Wod.code || "–")) + (evIn() ? row("Event code", EM.code) : "") + (giveRow(chView()) ? row("Donations and sponsor", giveRow(chView())) : "") + `<div class="row"><button data-step="1">${T("Change the setup")}</button></div>`, "chCard2")
     + `<details class="card" id="chFix"><summary class="note">${T("Backup, corrections and ending")}</summary>
       <h3>${T("Backup")}</h3><p class="note">${T("Totals are saved on this phone all the time. In an event every coach's phone also keeps every gym's total. A file is for the case that this phone breaks: open it on another phone, and that phone takes its place.")}</p><div class="row"><button id="bkSave">${T("Save a backup file")}</button><button id="bkLoad">${T("Open a backup file")}</button></div>
       <h3>${T("Set what is already done")}</h3><p class="note">${T("If a phone crashed or its data is gone, type the totals here. Counting goes on from them.")}${evIn() ? " " + T("In an event, type only what your own gym has done.") : ""}</p>${chFld("chDoneV", CE.tu === "kg" ? T("Done (kg)") : T("Done (kcal)"), "", 1)}${chFld("chDoneE", T("Eaten (pieces)"), "", 1)}<div class="row"><button id="chSet">${T("Set")}</button></div>
@@ -1467,9 +1583,9 @@ function renderChar() {
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (!CE.step && !await ask(T("Turn the charity ride off? The totals stay, and you can continue later."), true)) return; chTurn(false); });
   if (!CE.on) return;
-  for (const [id, k, n] of [["chTitle", "title", 60], ["chSponsor", "sponsor", 60], ["chLink", "link", 80], ["chFood", "food", 30]]) on(id, "onchange", e => up({ [k]: e.target.value.trim().slice(0, n) }));
+  for (const [id, k, n] of [["chTitle", "title", 60], ["chFood", "food", 30]]) on(id, "onchange", e => up({ [k]: e.target.value.trim().slice(0, n) }));
   for (const [id, k, a, b] of [CE.tu === "kg" ? ["chGoal", "goalKg", .01, 1e4] : ["chGoal", "goalK", 10, 1e7], ["chG", "g", .1, 1e4], ["chK", "k", 1, 900]]) on(id, "onchange", e => { up({ [k]: chNum(num(e.target.value), a, b, CE[k]) }); e.target.value = CE[k]; });
-  on("chGoal", "oninput", e => chMeans(num(e.target.value)));
+  giveBind(on); on("chGoal", "oninput", e => chMeans(num(e.target.value)));
   on("chSet", "onclick", () => {                                   // the total becomes what was typed; an empty field stays as it is
     const a = num($("chDoneV").value), e = num($("chDoneE").value), o = {}; if (a >= 0) { o.base = (CE.tu === "kg" ? a * CE.k * 10 : a) - (chSumUp() - CE.base); o.floor = 0; } if (e >= 0) o.eaten = Math.round(e);
     if (!("base" in o) && !("eaten" in o)) return; up(o); dlog("already done set by hand: " + chWhole() + " kcal, eaten " + CE.eaten); chOpen.chFix = false; renderChar(); scrollTo(0, 0);
@@ -1601,13 +1717,13 @@ const Pile = {
 function streamDraw() {
   const v = CV, on = !!v && (Wod.role || TEST || INAPP); $("stream").classList.toggle("wait", !on); if (!on) { paint($("stMsg"), `<b>ERGGrind</b> ${T("Waiting for the coach's phone…")}`); return; }
   const cal = Pile.shown, kg = chKg(v, cal), x = chLine(v), one = chKg(v, 1) * 1000 / v.g, part = (kg * 1000 / v.g) % 1;
-  paint($("stTitle"), esc(v.title)); paint($("stSponsor"), v.sponsor ? `${T("Sponsor")}: <b>${esc(v.sponsor)}</b>` : ""); $("stSponsor").style.display = v.sponsor ? "" : "none"; $("stTitle").style.display = v.title ? "" : "none";
+  paint($("stTitle"), esc(v.title)); giveDraw(v); $("stTitle").style.display = v.title ? "" : "none";
   const inKg = v.tu === "kg", K = nf(cal, 0), KG = nf(kg, kg < 100 ? 3 : 2), tK = nf(v.goalK, 0), tKG = nf(v.goal, v.goal % 1 ? 1 : 0);
   paint($("stKg"), inKg ? `${KG}<small> / ${tKG} kg</small>` : `${K}<small> / ${tK} kcal</small>`); paint($("stEq"), inKg ? `= <b>${K}</b> / ${tK} kcal` : `= <b>${KG}</b> / ${tKG} kg`); paint($("stGoal"), `${Math.floor(Math.min(100, cal / v.goalK * 100))} %`);
   $("stKg").style.fontSize = Math.min(5.9, 5.9 * 12 / (inKg ? KG + tKG : K + tK).length).toFixed(2) + "em";
   $("stBar").style.width = Math.min(100, cal / v.goalK * 100).toFixed(2) + "%";
   paint($("stSub"), `<span><b>${nf(x.n, 0)}</b> ${T("pieces")}</span><span><b>${nf(v.eaten, 0)}</b> ${T("eaten")}</span>${x.owe ? `<span><b>${nf(x.owe, 0)}</b> ${T("kcal to bike")}</span>` : `<span><b>${nf(x.left, 0)}</b> ${T("to eat")}</span>`}`);
-  $("stream").classList.toggle("bake", v.kind !== "kuula"); paint($("stFood"), esc(v.food)); $("stNext").style.background = `conic-gradient(var(--fc) ${(part * 360).toFixed(0)}deg,#ffffff2e 0)`; $("stLink").textContent = v.link; $("stLink").style.display = v.link ? "" : "none";
+  $("stream").classList.toggle("bake", v.kind !== "kuula"); paint($("stFood"), esc(v.food)); $("stNext").style.background = `conic-gradient(var(--fc) ${(part * 360).toFixed(0)}deg,#ffffff2e 0)`;
   const ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s && l.s < 9).sort((a, b) => b.w - a.w || a.ci - b.ci).slice(0, 8);
   if (v.gy) paint($("stWho"), v.gy.map(g => `<div><b>${esc(g.n)}</b><span>${g.r ? T("{0} riding", g.r) : "–"}</span><span>${g.ch ? nf(g.ch, 0) + " cal/h" : "–"}</span><span>${nf(g.cal, 0)} kcal</span></div>`).join(""));
   else paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${l.ch ? Math.round(l.ch) + " cal/h" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));

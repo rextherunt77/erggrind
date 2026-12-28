@@ -44,6 +44,7 @@ async function setUp() {
   for (let g = 0; g < GYMS; g++) coach.push(new Phone("coach" + g, { gym: g, name: CITY[g], skew: clocks[g % 5], seed: { erggrind: { name: "", lang: "en", voice: false, beep: false, cd: 5 } } }));
   const c = coach[0]; await c.open(); await c.do(() => showTab("str")); await c.click("chSetup"); await c.wait(() => !!document.getElementById("chGoal"));
   await c.do(() => { const e = document.getElementById("chGoal"); e.value = "80000"; e.dispatchEvent(new Event("change")); }); await c.do(() => document.querySelector('#chWiz [data-step="2"].p').click());
+  await c.do(async () => { const k = document.createElement("canvas"), g = k.getContext("2d"); k.width = 900; k.height = 400; g.fillStyle = "#0a4da2"; g.font = "bold 200px sans-serif"; g.fillText("Test", 200, 260); const o = await Logo.make(await new Promise(r => k.toBlob(r))); store("eg_logo", o); up({ logo: o.h, link: "https://www.example.org/lahjoita?kampanja=" + "erggrind-".repeat(8) }); });
   await c.do(() => document.querySelector('#chMany [data-v="many"]').click()); await c.answer(CITY[0]); await c.wait(() => !!EM && !!Wod.code); code = await c.do(() => EM.code);
   for (const o of coach.slice(1)) { await o.open("&event=" + code); await o.answer(o.name); await o.wait(() => EM && EM.cfg.run && Wod.code); o.query = ""; }
   for (const o of coach) o.wod = await o.do(() => Wod.code);
@@ -66,7 +67,7 @@ async function look() {
   const get = (p, f) => p.dead ? null : p.do(f).catch(() => null), o = { truth: riders.map(r => mon(r).total) };
   o.rider = await Promise.all(riders.map(r => get(r, () => CS.tc))); o.seen = await Promise.all(riders.map(r => get(r, () => CV && CV.cal)));
   o.gym = await Promise.all(coach.map(c => get(c, () => ({ own: chWhole(), names: chSum(false).reduce((s, z) => s + z.cal, 0) + CE.base, all: chView().cal, goal: chView().goalK, eaten: chView().eaten, text: (document.querySelector("#chStat .tile b") || {}).textContent }))));
-  o.stream = await get(stream, () => ({ all: CV && CV.cal, goal: CV && CV.goalK, eaten: CV && CV.eaten, text: document.getElementById("stKg").firstChild && document.getElementById("stKg").firstChild.textContent })); return o;
+  o.stream = await get(stream, () => ({ all: CV && CV.cal, goal: CV && CV.goalK, eaten: CV && CV.eaten, qr: !!CV && giveUrl(CV.link).length === 114 && !!document.querySelector("#stGive > svg"), logo: !!document.querySelector("#stGive img"), text: document.getElementById("stKg").firstChild && document.getElementById("stKg").firstChild.textContent })); return o;
 }
 const sum = a => a.reduce((s, x) => s + x, 0), dig = t => +String(t).replace(/\D/g, "");
 let old = null;                                                       // what was already wrong before this round
@@ -77,7 +78,7 @@ function compare(o) {                                                // [where, 
   const all = sum(o.gym.map((x, g) => x ? x.own : sum(riders.map((r, i) => r.gym === g ? o.truth[i] : 0)) + now.gym[g])), ref = o.gym[main];
   coach.forEach((c, g) => { const x = o.gym[g]; if (!x) return; put(c.name + " screen", x.all - all); if (x.text && Math.abs(dig(x.text) - x.all) > 1) bad.push([c.name + " shows " + x.text, 0]); if (ref && (x.goal !== ref.goal || x.eaten !== ref.eaten)) bad.push([c.name + " has another goal or eaten", 0]); });
   riders.forEach((r, i) => { if (o.seen[i] != null) put(r.name + "'s screen", o.seen[i] - all); else if (!r.dead) bad.push([r.name + " is out of the ride", 0]); });
-  if (o.stream) { put("stream", (o.stream.all || 0) - all); if (Math.abs(dig(o.stream.text) - all) > 1) bad.push(["stream picture shows " + o.stream.text, 0]); }
+  if (o.stream) { put("stream", (o.stream.all || 0) - all); if (Math.abs(dig(o.stream.text) - all) > 1) bad.push(["stream picture shows " + o.stream.text, 0]); if (!o.stream.qr) bad.push(["stream picture has no donation code", 0]); if (!o.stream.logo) bad.push(["stream picture has no sponsor logo", 0]); }
   return { bad, now, all, truth: sum(o.truth), counted: all - sum(o.truth) };
 }
 
