@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.0
+- Connect card: an animated PM5 and phone go through the four steps (Menu, Connect, Connect to the erg, pick the number and pair). Folded away once this phone has connected to a real monitor, and shown again if connecting fails.
+- Live screen drawn as the whole monitor, with the numbers where the PM5's All Data display has them and everyone's lanes below. Units switches between pace, watts and calories an hour. The colour screen stays as a choice in Setup.
+- The monitor's screen after Connect is simplified: the manual does not show it.
+
 ## v0.9.1
 - Vihreä kuula from the boxes: 12 pieces are 260 g and 23 are 500 g, with 320 kcal in 100 g, so 21.7 g and 69 kcal each (was a guess of 10 g and 359 kcal). A saved setup with the old guess is corrected if nothing has been biked or eaten yet. The first goal is 80,000 kcal, which is 25 kg.
 

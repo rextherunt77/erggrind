@@ -1,4 +1,4 @@
-const VERSION = "0.9.1", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.10.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -98,7 +98,7 @@ async function connectErg(demo) {
   if (erg) erg.drop(); const g = erg = new PM5.Erg(tr); g.log = dlog; g.onchange = () => myTick(); g.oncal = chAdd; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
   my.linking = true; renderErg();
   try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); erg = null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
-  await g.until(() => g.m, 4000); my.linking = false; my.sid = 0;
+  await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } my.sid = 0;
   if (X.phase === "set" || X.phase === "run") programMine();
   myTick(true); renderAll();
 }
@@ -336,13 +336,13 @@ const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderErg() {
   const l = erg ? mine() : null, on = erg && erg.on; let h = `<h2>${T("Your erg")}</h2>`;
   if (!erg) {
-    h += canBle() ? `<p class="note">${T("On the PM5 monitor press Connect (or Menu, then Connect). Then press the button here and choose the PM5.")}</p>` : `<p class="note bad">${T("This browser can't read the erg. Use Chrome on an Android phone or a computer. You can still coach, join with a WOD Code and watch the leaderboard here.")}</p>`;
+    h += canBle() ? S.paired && !my.err ? `<details style="margin-bottom:10px"><summary class="note">${T("How to connect")}</summary>${How.html()}</details>` : How.html() : `<p class="note bad">${T("This browser can't read the erg. Use Chrome on an Android phone or a computer. You can still coach, join with a WOD Code and watch the leaderboard here.")}</p>`;
     h += `<div class="row">${canBle() ? `<button class="p big" id="eConn" ${my.linking ? "disabled" : ""}>${T("Connect to the erg")}</button>` : ""}</div><details style="margin-top:10px"><summary class="note">${T("No erg here? Try a demo erg")}</summary><div class="row">${["bike", "row", "ski"].map(m => `<button data-demo="${m}">${MN[m]}</button>`).join("")}</div></details>`;
   } else h += `<div class="st" style="width:100%"><span class="dot ${on ? "on" : "wait"}"></span><b>${MN[l.m]}</b><span class="note">${my.linking ? T("connecting…") : erg.lost ? T("Bluetooth lost, reconnecting…") : esc(erg.tr.name) + (l.df ? " · " + T("drag") + " " + l.df : "")}</span><button id="eDrop" style="margin-left:auto;padding:7px 12px">${T("Disconnect")}</button></div><div style="margin-top:10px">${tiles(l)}</div>`;
   h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}">${esc(n)}${n === S.name ? " ✎" : ""}</button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
   if (my.err) h += `<p class="note bad">${esc(my.err)}</p>`;
   if (erg && my.bad) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
-  paint($("ergCard"), h);
+  paint($("ergCard"), h); How.mount();
 }
 function renderRoom() {
   const c = $("boardCard"), b = board(X.w), a = Wod.role === "athlete"; c.style.display = b || a ? "" : "none"; if (!b && !a) return;
@@ -387,6 +387,7 @@ function drawLive() {
   $("lvEnd").style.display = isCoach() && run ? "" : "none";
 }
 /*{{views.js}}*/
+/*{{pm5look.js}}*/
 function cues() {
   if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
