@@ -14,7 +14,8 @@
 .gs .pop{animation:gpop .5s both}@keyframes gpop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
 .gs .tap{animation:gtap 1.6s infinite}@keyframes gtap{0%,30%,60%,100%{transform:none}45%{transform:scale(.86)}}
 .gs .gb{transform-origin:left;animation:ggrow .8s both}@keyframes ggrow{from{transform:scaleX(0)}}
-.gs .fall{animation:gfall .9s both}@keyframes gfall{0%{transform:translateY(-130px);opacity:0;animation-timing-function:ease-in}15%{opacity:1}55%{transform:none;animation-timing-function:ease-out}72%{transform:translateY(-22px);animation-timing-function:ease-in}88%{transform:none;animation-timing-function:ease-out}94%{transform:translateY(-5px)}100%{transform:none;opacity:1}}
+.gs .fall{animation:gfall .9s both}@keyframes gfall{0%{transform:translateY(var(--f,-130px));opacity:0;animation-timing-function:ease-in}15%{opacity:1}55%{transform:none;animation-timing-function:ease-out}72%{transform:translateY(-22px);animation-timing-function:ease-in}88%{transform:none;animation-timing-function:ease-out}94%{transform:translateY(-5px)}100%{transform:none;opacity:1}}
+.gs .was{opacity:0;animation:gwas 1.3s step-end both}@keyframes gwas{0%{opacity:1}100%{opacity:0}}.gs .now{animation:gnow 1.3s step-end both}@keyframes gnow{0%{opacity:0}100%{opacity:1}}   /* the total changes when the piece lands */
 .gs .eat{animation:geat 2.4s infinite both}@keyframes geat{0%,30%{transform:none;opacity:1}75%,100%{transform:scale(.1);opacity:0}}
 .gs.go .wh{animation:gspin 1.1s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
 .gs .cd{opacity:0;animation:gcd 3s infinite}.gs .c1{animation-delay:1s}.gs .c2{animation-delay:2s}@keyframes gcd{0%,30%{opacity:1}33.4%,100%{opacity:0}}
