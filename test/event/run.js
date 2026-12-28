@@ -42,7 +42,7 @@ async function setUp() {
   srv = srv || await serve(hub, monitors, owner); browser = browser || await chromium.launch({ args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--mute-audio"] });
   const clocks = [0, 7 * MIN, -4 * MIN, 95 * MIN, -20000];             // phones whose clocks are wrong
   for (let g = 0; g < GYMS; g++) coach.push(new Phone("coach" + g, { gym: g, name: CITY[g], skew: clocks[g % 5], seed: { erggrind: { name: "", lang: "en", voice: false, beep: false, cd: 5 } } }));
-  const c = coach[0]; await c.open(); await c.do(() => showTab("str")); await c.click("chSetup"); await c.wait(() => !!document.getElementById("chGoal"));
+  const c = coach[0]; await c.open(); await c.do(() => chSwitch(true)); await c.click("chSetup"); await c.wait(() => !!document.getElementById("chGoal"));
   await c.do(() => { const e = document.getElementById("chGoal"); e.value = "80000"; e.dispatchEvent(new Event("change")); }); await c.do(() => document.querySelector('#chWiz [data-step="2"].p').click());
   await c.do(async () => { const k = document.createElement("canvas"), g = k.getContext("2d"); k.width = 900; k.height = 400; g.fillStyle = "#0a4da2"; g.font = "bold 200px sans-serif"; g.fillText("Test", 200, 260); const o = await Logo.make(await new Promise(r => k.toBlob(r))); store("eg_logo", o); up({ logo: o.h, link: "https://www.example.org/lahjoita?kampanja=" + "erggrind-".repeat(8) }); });
   await c.do(() => document.querySelector('#chMany [data-v="many"]').click()); await c.answer(CITY[0]); await c.wait(() => !!EM && !!Wod.code); code = await c.do(() => EM.code);

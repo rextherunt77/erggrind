@@ -13,7 +13,7 @@ async function bkLoad(text) {
   const e = o.em; let em = null; if (ok(e) && /^C[A-Z0-9]{3}$/.test(e.code) && ok(e.cfg) && ok(e.gyms)) em = { code: e.code, main: !!e.main, name: cleanName(e.name), cfg: { rev: 0, by: "", run: String(e.cfg.run || "").slice(0, 12) }, gyms: {} };
   Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; pool.forEach(g => g.drop());
   if (em) { EM = em; evCfg({ ...e.cfg, rev: Math.max(1, +e.cfg.rev || 0) }); for (const id in e.gyms) if (id !== o.aid) evGym(id, e.gyms[id]); ce.back = 1; em = { ...EM, main: e.main && EM.cfg.by === o.aid }; }
-  if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; save(); bkBusy = true;
+  if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; S.char = true; save(); bkBusy = true;
   try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); if (Logo.ok(o.logo)) localStorage.setItem("eg_logo", JSON.stringify({ h: o.logo.h, d: o.logo.d })); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
   location.replace(location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : ""));
 }
