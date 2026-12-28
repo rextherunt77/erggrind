@@ -1,4 +1,4 @@
-const VERSION = "0.16.2", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.16.3", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -99,7 +99,9 @@ async function connectErg(demo) {
   const tr = demo ? new SimErg(demo, 150 + Math.random() * 90, +qp.get("simx") || 1) : new PM5.Ble();
   try { await tr.pick(); } catch (e) { dlog("pick " + e); if (e.name !== "NotFoundError") { my.err = T("Bluetooth did not open: {0}", e.message || e); } renderErg(); return; }
   const twin = tr.dev && pool.find(g => g.tr.dev === tr.dev); if (twin) dropErg(twin);   // the same monitor picked again
-  const g = new PM5.Erg(tr), first = !erg; pool.push(g); if (first) erg = g; g.log = m => dlog((g.m ? g.m + " " : "") + m); g.onchange = () => { if (g === erg) myTick(); }; g.oncal = c => { if (g === erg) chAdd(c); }; g.onraw = c => triRaw(g, c); g.keep = () => X.phase === "run"; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
+  const g = new PM5.Erg(tr), first = !erg; pool.push(g); if (first) erg = g; g.log = m => dlog((g.m ? g.m + " " : "") + m); g.onchange = () => { if (g === erg) myTick(); }; g.oncal = c => { if (g === erg) chAdd(c); };
+  { const z = load("eg_mon", null); if (!demo && tr.name !== "PM5" && z && z.n === tr.name && Math.abs(Date.now() - z.at) < 120000) g.c0 = { c: z.c, at: z.at }; let q = {}; g.onc0 = z => { if (g === erg && !demo && (z.c !== q.c || z.at - q.at > 5000)) store("eg_mon", { n: tr.name, ...(q = z) }); }; }   // the page was reloaded and it is the same monitor: what was biked meanwhile counts too
+  g.onraw = c => triRaw(g, c); g.keep = () => X.phase === "run"; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
   my.linking = true; renderErg();
   try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); pool.splice(pool.indexOf(g), 1); if (erg === g) erg = pool[0] || null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
   await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } if (isTri(X.w)) triArm(); else if (first) my.sid = 0;
@@ -107,7 +109,7 @@ async function connectErg(demo) {
   myTick(true); renderAll();
 }
 function dropErg(g) {
-  if (!g) return; g.drop(); pool.splice(pool.indexOf(g), 1); if (g !== erg) { myTick(true); renderAll(); return; }
+  if (!g) return; g.drop(); if (g === erg) store("eg_mon", null); pool.splice(pool.indexOf(g), 1); if (g !== erg) { myTick(true); renderAll(); return; }
   erg = null; if (pool.length) { useErg(pool[0]); return; } my.fin = null; my.sid = 0; myTick(true); Wod.bye(); delete lanes[aid]; renderAll(); }
 async function programMine() {
   if (isTri(X.w)) return triArm();
@@ -152,7 +154,7 @@ function onLane(o, peer) {
   if (o.s === 0) { if (lanes[id] && !(lanes[id].t > 0)) delete lanes[id]; draw(); return; }
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
-  chTake(id, o.ev, o.tc, o.by);
+  chTake(id, o.ev, o.tc, o.by, o.ck);
   const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), tri: same ? triClean(o.tri, n) : null, early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
@@ -296,17 +298,17 @@ const Wod = {
     n.onLeave(p => { this.peers.delete(p); delete this.seen[p]; if (p === this.coach) this.coach = null; renderWod(); draw(); });
     this.timer = setInterval(() => {
       if (role === "coach") { if (++this.k % 3 === 0) this.publish(); chSend(true); }
-      else if (this.coach && Date.now() - this.heard < 14000) n.send("ping", { t: Date.now() }, this.coach);
+      else if (this.coach && Date.now() - this.heard < 14000) { store("eg_room", { c: code, at: Date.now() }); n.send("ping", { t: Date.now() }, this.coach); }
       else { this.coach = null; hello(); if (Date.now() - this.at > 15000) { const s = this.last; this.connect(code, role); this.last = s; return; } }
       renderWod();
     }, 1500);
     renderAll(); return true;
   }, k: 0,
-  host(code) { off = 0; S.code = code || newCode(); save(); this.connect(S.code, "coach"); this.publish(); },
+  host(code) { off = 0; store("eg_room", null); S.code = code || newCode(); save(); this.connect(S.code, "coach"); this.publish(); },
   join(raw) {
     const c = normCode(raw); if (c[0] === "C" && c.length === 4) { this.err = T("That is an event code for coaches. Join the event on the Charity tab."); renderWod(); return; } const other = { R: "REPGrind", W: "WODGrind" }[c[0]];
     if (c.length !== 4 || c[0] !== "E") { this.err = other && c.length === 4 ? T("That is a {0} code. Join it in {0}.", other) : T("ERGGrind codes have 4 characters and start with E."); renderWod(); return; }
-    S.code = ""; save(); for (const k in lanes) if (k !== aid) delete lanes[k]; X = { sid: 0, phase: "idle", w: X.w, go: 0 }; my.sid = 0; my.fin = null; this.connect(c, "athlete"); showTab("erg");
+    S.code = ""; save(); store("eg_room", { c, at: Date.now() }); for (const k in lanes) if (k !== aid) delete lanes[k]; X = { sid: 0, phase: "idle", w: X.w, go: 0 }; my.sid = 0; my.fin = null; this.connect(c, "athlete"); showTab("erg");
   },
   onSt(m, p) {                                                    // only the first coach found decides
     if (this.role !== "athlete" || !m || m.app !== "erggrind" || !m.x) return; if (this.coach && p !== this.coach) return;
@@ -316,7 +318,7 @@ const Wod = {
     if (JSON.stringify(n) !== JSON.stringify(X)) setX(n); else if (n.phase !== "idle" && n.phase !== "done" && erg && erg.on && my.sid !== n.sid) programMine();
   },
   leaveNet() { clearInterval(this.timer); if (this.net) { const n = this.net; this.net = null; n.leave(); } },
-  leave() { CV = null; if (this.role === "coach") this.send("st", { app: "erggrind", v: 1, end: 1, x: X, sent: Date.now() }); else this.bye(); const n = this.net; this.net = null; clearInterval(this.timer); setTimeout(() => n && n.leave(), 400); this.role = this.code = ""; this.coach = null; off = 0; S.code = ""; save(); for (const k in lanes) if (k !== aid) delete lanes[k]; X = Object.assign({}, X, { phase: X.phase === "done" ? "done" : "idle" }); try { history.replaceState(null, "", location.pathname + (LOCAL ? "?net=local" : "")); } catch (e) { } renderAll(); }
+  leave() { CV = null; store("eg_room", null); if (this.role === "coach") this.send("st", { app: "erggrind", v: 1, end: 1, x: X, sent: Date.now() }); else this.bye(); const n = this.net; this.net = null; clearInterval(this.timer); setTimeout(() => n && n.leave(), 400); this.role = this.code = ""; this.coach = null; off = 0; S.code = ""; save(); for (const k in lanes) if (k !== aid) delete lanes[k]; X = Object.assign({}, X, { phase: X.phase === "done" ? "done" : "idle" }); try { history.replaceState(null, "", location.pathname + (LOCAL ? "?net=local" : "")); } catch (e) { } renderAll(); }
 };
 let hid = 0; document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") { hid = Date.now(); return; } if (erg || X.phase === "run") awake(); if (Wod.net && Date.now() - hid > 5000) Wod.connect(Wod.code, Wod.role); });
 
@@ -491,6 +493,6 @@ $("ver").textContent = "v" + VERSION;
 renderAll(); showTab(["erg", "res", "hist", "wod", "str", "set"].includes(S.tab) ? S.tab : "erg");
 if (EM && !qp.get("event")) evConnect();
 if (qp.get("event") && !STREAM) { const c = normCode(qp.get("event")); if (S.code) Wod.host(S.code); if (EM && EM.code === c) evConnect(); else (async () => { if (!EM || await ask(T("Leave event {0} and join {1}?", EM.code, c), true)) { if (EM) evLeave(); evStart(c); } else evConnect(); })(); try { history.replaceState(null, "", location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : "")); } catch (e) { } }
-else if (STREAM) streamStart(); else if (qp.get("wod")) Wod.join(qp.get("wod")); else if (S.code) Wod.host(S.code);
+else if (STREAM) streamStart(); else if (qp.get("wod")) Wod.join(qp.get("wod")); else if (S.code) Wod.host(S.code); else { const r = load("eg_room", null); if (r && Math.abs(Date.now() - r.at) < 3600e3) Wod.join(r.c); }   // a rider who typed the code and reloaded is back in the same room
 if (qp.get("demo") && MN[qp.get("demo")]) { S.name = S.name || qp.get("name") || "Demo"; connectErg(qp.get("demo")); }
 Tour.auto();

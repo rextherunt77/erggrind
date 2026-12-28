@@ -1,1 +1,1 @@
-{"version": "0.16.2", "notes": ["The RowErg, SkiErg and BikeErg in the animated guides now look like the real machines, with the flywheel in the right place."]}
+{"version": "0.16.3", "notes": ["Charity: calories are no longer counted twice if a rider has the app open in two tabs.", "If a rider's phone reloads, it returns to the coach's code by itself, and what was ridden meanwhile is counted once the monitor is connected again."]}
