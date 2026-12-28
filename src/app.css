@@ -45,7 +45,7 @@ button.stop.armed{background:#b3261e;color:#fff}
 .app .ck{margin-left:auto;color:var(--acc);font-weight:700}
 #updN{color:var(--mut);font-size:12px;margin-top:2px}
 #runPill{color:var(--ink);background:var(--acc);border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700}
-.ath{margin-bottom:10px}.chips .sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.ath{margin-bottom:10px}.chips .sel{background:#2b1a05;box-shadow:inset 0 0 0 2px var(--acc)}
 .hi .cd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
 /* the picture for a live stream: ?stream=CODE */
 #stream{display:none}body.stream{background:transparent;padding:0;max-width:none}html:has(body.stream){background:transparent}body.stream>:not(#stream):not(script){display:none!important}

@@ -5,6 +5,9 @@
 - The workout file (TCX) has one lap per interval with the rests between them, and always ends at the monitor's final time and distance.
 - Nothing is sent by the app itself: Strava needs a server for its secret key, Garmin a partner approval, and WODconnect has no public interface that we found.
 
+## v0.12.1
+- A ready-made workout (5 × 500 m and the others, under Single and Intervals) shows as selected while the fields match it.
+
 ## v0.12.0
 - A short tour on the first visit, in the same style as in REPGrind and WODGrind. It asks whether you are on an erg or coaching and shows the steps for that. A rider who opens a coach's link goes straight to the rider's steps.
 - It can be skipped, closes by itself if the workout starts, and opens again from Setup. Phones that already use ERGGrind don't get it by themselves.
