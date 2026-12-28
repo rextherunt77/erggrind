@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.15.2
+- Animated guides: every step starts its movement when it opens. Chrome runs CSS animations of hidden SVG parts, so the falling pieces, the codes and the cloud had played before their step was shown.
+- The pieces fall slower and from the top of the stream picture, and the steps with falling pieces repeat while they are open. In the several gyms step the piece lands on top of the pile.
+
 ## v0.15.1
 - Animated guides: the calories on the phones, the total, the pieces and the bar count up together. In the charity guide the pieces fall into the cup when the total has earned them, and one more falls in the several gyms step.
 
