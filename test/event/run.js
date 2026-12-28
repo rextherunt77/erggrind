@@ -42,7 +42,7 @@ async function setUp() {
   srv = srv || await serve(hub, monitors, owner); browser = browser || await chromium.launch({ args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--mute-audio"] });
   const clocks = [0, 7 * MIN, -4 * MIN, 95 * MIN, -20000];             // phones whose clocks are wrong
   for (let g = 0; g < GYMS; g++) coach.push(new Phone("coach" + g, { gym: g, name: CITY[g], skew: clocks[g % 5], seed: { erggrind: { name: "", lang: "en", voice: false, beep: false, cd: 5 } } }));
-  const c = coach[0]; await c.open(); await c.do(() => showTab("str")); await c.click("chSetup"); await c.wait(() => !!document.getElementById("chGoal"));
+  const c = coach[0]; await c.open(); await c.do(() => chSwitch(true)); await c.click("chSetup"); await c.wait(() => !!document.getElementById("chGoal"));
   await c.do(() => { const e = document.getElementById("chGoal"); e.value = "80000"; e.dispatchEvent(new Event("change")); }); await c.do(() => document.querySelector('#chWiz [data-step="2"].p').click());
   await c.do(() => document.querySelector('#chMany [data-v="many"]').click()); await c.answer(CITY[0]); await c.wait(() => !!EM && !!Wod.code); code = await c.do(() => EM.code);
   for (const o of coach.slice(1)) { await o.open("&event=" + code); await o.answer(o.name); await o.wait(() => EM && EM.cfg.run && Wod.code); o.query = ""; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.18.0
+- Setup has a switch "Use the charity ride". While it is off, the Charity tab and everything about the ride is hidden. It is off unless a ride is already on. The ride can also be turned off on the WOD tab and at the bottom of the Charity tab. Totals stay, and the ride can be continued.
+- Riders see the Charity tab only while their coach has a ride on.
+- An event link, an event code or a backup file brings the Charity tab back by itself. Turning the ride off during a ride also stops the ergs.
+
 ## v0.17.0
 - Several gyms: the stream picture opened from a link follows the event. If its gym's phone is silent for 12 seconds it goes to another gym's coach, which has the same total, and stays there. It remembers the gyms over a reload. Needs 0.17.0 on the coaches' phones.
 - `test/event`: a round where the main phone goes silent, nobody takes over and the picture is also reloaded.

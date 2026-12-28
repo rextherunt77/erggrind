@@ -1,1 +1,1 @@
-{"version": "0.17.0", "notes": ["Several gyms: if the main gym's phone goes silent, the stream picture moves to another gym by itself. The link stays the same."]}
+{"version": "0.18.0", "notes": ["The charity ride has one switch in Setup. While it is off, the Charity tab is hidden and nothing about it shows. Totals are kept."]}

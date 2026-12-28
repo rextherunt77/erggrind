@@ -1,4 +1,4 @@
-const VERSION = "0.17.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.18.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -71,7 +71,7 @@ function setX(n) {
   if (n.sid !== p.sid) { for (const k in lanes) { const l = lanes[k]; if (Date.now() - l.at > 6000) delete lanes[k]; else Object.assign(l, { tri: null, t: 0, d: 0, cal: 0, ti: 0, early: 0, s: Math.min(l.s, 2) }); } for (const k in traces) delete traces[k]; my.fin = null; my.early = 0; my.sid = 0; cued.clear(); saved = 0; }
   if (n.phase !== "idle" && n.phase !== "done" && (n.sid !== p.sid || my.sid !== n.sid)) programMine();
   if (n.phase === "run" && p.phase !== "run") { openLive(); if (erg && erg.tr.go && !isTri(n.w)) erg.tr.go(Math.max(0, n.go - cnow()) + 200 + Math.random() * 900); }
-  if (n.phase === "done" && p.phase === "run") { stopMine(); setTimeout(saveSession, 1200); setTimeout(saveSession, 4000); }
+  if ((n.phase === "done" || n.phase === "idle" && p.w.ch && n.sid === p.sid) && p.phase === "run") { stopMine(); setTimeout(saveSession, 1200); setTimeout(saveSession, 4000); }
   if (isCoach()) { store("eg_x", Object.assign({ at: Date.now() }, X)); Wod.publish(); }
   myTick(true); renderAll();
 }
@@ -306,7 +306,7 @@ const Wod = {
   }, k: 0,
   host(code) { off = 0; store("eg_room", null); S.code = code || newCode(); save(); this.connect(S.code, "coach"); this.publish(); },
   join(raw) {
-    const c = normCode(raw); if (c[0] === "C" && c.length === 4) { this.err = T("That is an event code for coaches. Join the event on the Charity tab."); renderWod(); return; } const other = { R: "REPGrind", W: "WODGrind" }[c[0]];
+    const c = normCode(raw); if (c[0] === "C" && c.length === 4) { S.char = true; save(); chTab(); this.err = T("That is an event code for coaches. Join the event on the Charity tab."); renderWod(); return; } const other = { R: "REPGrind", W: "WODGrind" }[c[0]];
     if (c.length !== 4 || c[0] !== "E") { this.err = other && c.length === 4 ? T("That is a {0} code. Join it in {0}.", other) : T("ERGGrind codes have 4 characters and start with E."); renderWod(); return; }
     S.code = ""; save(); store("eg_room", { c, at: Date.now() }); for (const k in lanes) if (k !== aid) delete lanes[k]; X = { sid: 0, phase: "idle", w: X.w, go: 0 }; my.sid = 0; my.fin = null; this.connect(c, "athlete"); showTab("erg");
   },
@@ -437,7 +437,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), chOffW: () => chSwitch(false), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };
@@ -464,7 +464,7 @@ function renderPrefs() {
 function renderAll() {
   document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = "← " + T("Back"); $("lvStr").textContent = T("Live stream"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
   for (const k in APPS) { const e = $("app" + k); if (APPS[k][0]) e.href = APPS[k][0]; e.querySelector("div>small").textContent = T(APPS[k][1]); }
-  renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive(); Guide.render();
+  chTab(); renderErg(); renderRoom(); if (!$("woBox").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSetup(); renderBtns(); renderWod(); if (!$("charCard").contains(document.activeElement)) renderChar(); renderPrefs(); renderEff(); renderRes(); renderHist(); drawLive(); Guide.render();
 }
 /* update notice, as in REPGrind and WODGrind: never during a workout; Later hides it until the next version */
 const vNum = v => String(v).split(/[.-]/).map(Number), vNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
