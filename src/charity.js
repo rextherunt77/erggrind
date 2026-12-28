@@ -51,7 +51,7 @@ const chName = (n, by) => n || (by === "team" ? T("No team") : "?");
 function chTake(id, ev, tc, by, ck) {                                   // coach: a phone's running total. With ck it only goes up: a late message or a second tab must not count the phone twice
   if (!isCoach() || !CE.on || ev !== CE.ev || typeof tc !== "number" || !(tc >= 0 && tc <= 1e6)) return; const k = /^[a-z0-9]{1,10}$/.test(ck) ? ck : ""; if (k) { id += "." + k; if (CE.by[id] && tc < CE.by[id].l) return; }
   chWho(id, tc, by); const x = CE.by[id] || (CE.by[id] = { b: 0, l: 0 }); if (tc === x.l) { if (by) { chSave(); chStat(); } return; }
-  if (tc < x.l) x.b += x.l;                                        // only from phones up to 0.16.0, which send no ck: such a phone lost its memory
+  if (tc < x.l) x.b += x.l;                                        // only from phones up to 0.16.2, which send no ck: such a phone lost its memory
   x.l = tc; chSave(); chSend(); chStat();
 }
 function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard() } : { on: 0 }); }
