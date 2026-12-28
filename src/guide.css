@@ -3,8 +3,9 @@
 .gh{width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;background:none;border-radius:14px}.gh svg{width:32px;height:32px}.gh span{flex:1;min-width:0}.gh b{display:block;font-size:16px}.gh small{color:var(--mut);font-weight:500;font-size:13px}.gh i{font-style:normal;color:var(--mut);font-size:18px}
 .gs{display:block;width:calc(100% - 28px);max-width:460px;height:auto;background:#111418;border-radius:12px}@media (min-width:500px){.guide>.gs{margin:0 auto}}
 .gs text{fill:var(--txt);text-anchor:middle;font-family:inherit;font-variant-numeric:tabular-nums}.gs .st{text-anchor:start}.gs .b{font-weight:800}.gs .mu{fill:#a3adb9;font-weight:600}.gs .ac{fill:var(--acc)}.gs .gr{fill:var(--ok)}.gs .ink{fill:var(--ink)}.gs .wh1{fill:#fff}
-.gs .ph{fill:#232a33;stroke:#66717f;stroke-width:2}.gs .coach{stroke:var(--acc);stroke-width:3}.gs .bt1{fill:var(--acc)}.gs .so{fill:#aeb7c2}
-.gs .ln{fill:none;stroke:#aeb7c2;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.gs .wh{fill:none;stroke:var(--acc2);stroke-width:3;stroke-dasharray:4 5}.gs .jar{stroke:#ffffff59}.gs .ho{fill:#232a33;stroke:#66717f;stroke-width:2;stroke-linejoin:round}
+.gs .ph{fill:#232a33;stroke:#66717f;stroke-width:2}.gs .coach{stroke:var(--acc);stroke-width:3}.gs .bt1{fill:var(--acc)}
+.gs .ln{fill:none;stroke:#aeb7c2;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.gs .wh{fill:none;stroke:var(--acc2);stroke-width:17;stroke-dasharray:18 17}.gs .ea{fill:#c3cad3}.gs .eb{fill:#7f8a97}.gs .el1,.gs .el2,.gs .el3{fill:none;stroke:#c3cad3;stroke-linecap:round;stroke-linejoin:round}.gs .el2{stroke:#7f8a97}.gs .el3{stroke:#b5d334}.gs .ew{fill:#2a323c;stroke:#c3cad3;stroke-width:13}.gs .eg{fill:#b5d334}
+.gs .jar{stroke:#ffffff59}.gs .ho{fill:#232a33;stroke:#66717f;stroke-width:2;stroke-linejoin:round}
 .gs .li{fill:none;stroke:#5d6875;stroke-width:2}.gs .da{stroke:var(--acc2);stroke-dasharray:4 4}.gs .cl{fill:#2b3a4a;stroke:var(--acc2);stroke-width:2}.gs .blu{fill:none;stroke:var(--acc2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gs [data-s]{transition:opacity .4s}.gs .of{opacity:.16}.gs .no{display:none}
 .gs .gd{fill:var(--acc);animation:gdot 1.6s linear infinite both}.gs .gd.bt{fill:var(--acc2)}.gs .el{animation-name:gelb;animation-duration:2.4s}.gs .l1{animation-delay:.35s!important}.gs .l2{animation-delay:.7s!important}

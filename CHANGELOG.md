@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.16.2
+- Animated guides: the three machines are traced from a picture of the real ones, in their proportions, and a little bigger. SkiErg: flywheel at the bottom. RowErg: flywheel in front, raised on its legs. BikeErg: flywheel under the handlebars.
+
 ## v0.16.1
 - The gym or team saved for an athlete shows in small text under the name: on the athlete buttons, the leaderboard and in results. It is saved with new results; older ones don't have it. The full-screen live views are unchanged.
 
