@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.14.1
+- Mikko's Triangle is the last of the ready-made workouts, under Single and Intervals, instead of a row of its own.
+
 ## v0.14.0
 - One phone can connect to several PM5s. Outside Mikko's Triangle one of them is in use at a time, and "Use this" changes it. One phone per erg works as before.
 - Mikko's Triangle: a minute on each erg and a minute of rest, 10 rounds. The order and the rounds can be changed (row, ski, bike to begin with; the official order is bike, row, ski). It ends after the last station, at 39:00.
