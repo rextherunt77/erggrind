@@ -200,24 +200,13 @@ function streamDraw() {
   else paint($("stWho"), ls.map(l => `<div><b>${esc(l.n)}</b><span>${l.w ? Math.round(l.w) + " W" : "–"}</span><span>${l.ch ? Math.round(l.ch) + " cal/h" : "–"}</span><span>${Math.round(l.nc || 0)} kcal</span></div>`).join(""));
   $("stream").classList.toggle("tow", towNow(v) && towers(v));
 }
-function chDemo() {                                               // three made-up riders fill the coach's own target in about a minute
-  document.body.classList.add("test"); $("stTest").textContent = T("TEST · made-up numbers");
-  const v = Object.assign(chView(true), { cal: 0, eaten: 0 }), who = [["Testi 1", "bike", 210], ["Testi 2", "row", 180], ["Testi 3", "ski", 150]], sum = [0, 0, 0], t0 = Date.now(); let last = t0;
-  if (!v.title) v.title = T("Charity ride"); CV = v; const all = who.reduce((s, x) => s + x[2], 0);
-  setInterval(() => {
-    const n = Date.now(), dt = Math.min(1, (n - last) / 1000), add = v.cal < v.goalK ? v.goalK / 60 * dt : 0; last = n; v.cal = Math.min(v.goalK, v.cal + add); v.eaten = Math.floor(chKg(v, v.cal) * 1000 / v.g * Math.min(.7, (n - t0) / 80000));
-    const tm = CE.tb !== "athlete", bd = [[T("Test gym") + " A", .3], [T("Test gym") + " B", .26], [T("Test gym") + " C", .2], [T("Test gym") + " D", .14], [T("Test gym") + " E", .1]];
-    v.bd = { by: CE.tb, rows: (tm ? bd.map(([g, k], i) => ({ n: g, cal: v.cal * k * (1 + .12 * Math.sin(n / 9000 + i * 2)) })) : who.map((x, i) => ({ n: x[0], cal: sum[i] }))).sort((a, b) => b.cal - a.cal) };
-    if (CE.tb === "gym") v.gy = v.bd.rows.map((z, i) => ({ n: z.n, cal: z.cal, r: 8 - i, w: 1500, ch: (8 - i) * 940 + 60 * Math.sin(n / 1500 + i) }));
-    who.forEach(([name, m, w], i) => { sum[i] += add * w / all; const W = w + 14 * Math.sin(n / 1700 + i * 2); onLane({ aid: "test" + i, n: name, m, s: 4, sid: X.sid, t: 1, w: W, ch: W * 3.4416 + 300, nc: sum[i] }, "test" + i); });
-  }, 250);
-}
+/*{{rehearse.js}}*/
 /*{{towers.js}}*/
 const TOWM = qp.get("towers") || "";                               // &towers=on or off in the stream link wins over the coach's choice; auto is 20 seconds of every minute
 const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m === "on" || m !== "off" && (TEST ? s % 24 < 12 : s % 60 < 20); };
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
-  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else { Alt.start(); Wod.join(STREAM); } let last = performance.now(), first = true, slow = 0;
+  unlockAudio(); if (TEST) Rehearse.start(); else if (INAPP) streamFromApp(); else { Alt.start(); Wod.join(STREAM); } let last = performance.now(), first = true, slow = 0;
   const f = now => { if (now - last < 30) return requestAnimationFrame(f); const dt = Math.min(.1, (now - last) / 1000); last = now;   // 30 pictures a second like the video: the phone may be filming too
     if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
