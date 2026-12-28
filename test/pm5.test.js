@@ -51,3 +51,9 @@ test("calories an hour: the monitor's number, or Concept2's formula when it send
   const e = new PM5.Erg({ ...T0 }), msg = (w, c) => new DataView(Uint8Array.from([0x36, 0, 0, 0, w & 255, w >> 8, c & 255, c >> 8, 0, 0, ...Array(9).fill(0)]).buffer);
   e.tr.onmux(msg(200, 988)); assert.equal(e.calh, 988); e.tr.onmux(msg(200, 0)); assert.equal(e.calh, 988);
 });
+
+test('split numbers start again when the monitor reports a split', () => {
+  const e = new PM5.Erg({}); e.type = 5; e.l = { t: 360, d: 3400, c: 118 }; assert.deepEqual(e.sp, { d: 0, c: 0 });
+  e.data({ id: 0x37, st: 360, sd: 3400, no: 1 }); assert.deepEqual(e.sp, { d: 3400, c: 118 });
+  e.l.c = 125; assert.equal(e.cal - e.sp.c, 7); e.reset(); assert.deepEqual(e.sp, { d: 0, c: 0 });
+});

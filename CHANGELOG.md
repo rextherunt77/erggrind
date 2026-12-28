@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.0
+- BikeErg: the live screen opens in the calorie view, laid out like a real PM5: Cal/hr, Cal, metres, split Cal and projected metres. RowErg and SkiErg open in pace. Units is remembered per machine.
+- The drawn monitor's screen is light grey, as on a real one.
+- Split calories and metres count from the monitor's own split messages. After joining a piece part-way they count from the start until the next split.
+- With no goal, the projection is for 30 minutes and then for full hours.
+
 ## v0.10.1
 - Charity: the ride screen shows the goal and codes, and one button opens the setup with Goal, Riders and Stream as tabs (was three rows that looked like the same place).
 
