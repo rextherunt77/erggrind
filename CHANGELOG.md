@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.0
+- BikeErg: the live screen opens in the calorie view, laid out like a real PM5: Cal/hr, Cal, metres, split Cal and projected metres. RowErg and SkiErg open in pace. Units is remembered per machine.
+- The drawn monitor's screen is light grey, as on a real one.
+- Split calories and metres count from the monitor's own split messages. After joining a piece part-way they count from the start until the next split.
+- With no goal, the projection is for 30 minutes and then for full hours.
+
 ## v0.10.0
 - Connect card: an animated PM5 and phone go through the four steps (Menu, Connect, Connect to the erg, pick the number and pair). Folded away once this phone has connected to a real monitor, and shown again if connecting fails.
 - Live screen drawn as the whole monitor, with the numbers where the PM5's All Data display has them and everyone's lanes below. Units switches between pace, watts and calories an hour. The colour screen stays as a choice in Setup.
