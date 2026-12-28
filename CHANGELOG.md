@@ -4,6 +4,9 @@
 - Charity: "Rehearse the stream" replaces "Try with test data". A whole ride in four minutes with made-up riders who get on and off: slow at first, then fast to the goal, the full jar for 20 seconds, and again from the start. The picture says all the time that it is a rehearsal.
 - "Share the rehearsal link" gives a link for PRISM Live or OBS that carries the goal, food, texts, towers and sound of the setup. It needs no coach's phone, so it does not try the connection between phones.
 
+## v0.18.1
+- The athlete row works as in REPGrind: a tap chooses, Edit gives everyone a pencil (name and gym) and a bin (asks first), and Done closes it. Any athlete can be edited or removed without choosing them first, also the last one.
+
 ## v0.18.0
 - Setup has a switch "Use the charity ride". While it is off, the Charity tab and everything about the ride is hidden. It is off unless a ride is already on. The ride can also be turned off on the WOD tab and at the bottom of the Charity tab. Totals stay, and the ride can be continued.
 - Riders see the Charity tab only while their coach has a ride on.
