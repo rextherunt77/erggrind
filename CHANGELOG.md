@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.1
+- Charity: the ride screen shows the goal and codes, and one button opens the setup with Goal, Riders and Stream as tabs (was three rows that looked like the same place).
+
 ## v0.10.0
 - Connect card: an animated PM5 and phone go through the four steps (Menu, Connect, Connect to the erg, pick the number and pair). Folded away once this phone has connected to a real monitor, and shown again if connecting fails.
 - Live screen drawn as the whole monitor, with the numbers where the PM5's All Data display has them and everyone's lanes below. Units switches between pace, watts and calories an hour. The colour screen stays as a choice in Setup.
