@@ -236,6 +236,11 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 .pmm .sd{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:8cqw 0 6cqw}.pmm .sd i{height:7cqw;border-radius:4cqw;background:#8b8e91}
 .pmm .ks{display:flex;justify-content:space-between;gap:2.5cqw;margin-top:3.2cqw}.pmm .ks button{flex:1;min-height:44px;border-radius:30px;background:#6a6d70;box-shadow:inset 0 0 0 1px #8d9194;color:#fff;font-size:max(14px,4cqw);padding:2.6cqw 2px}
 @container (min-width:760px){#live.pm #lvBody{flex-direction:row;align-items:flex-start}#live.pm #lvMe{right:auto;width:50%}#live.pm:not(.noerg) #lvTop,#live.pm:not(.noerg) #lvBody{margin-left:0}.pmm{width:min(100%,calc((100cqh - 150px)/1.22))}#live.pm:not(.noerg) #lvBtn{margin-top:0}}
+/* the first-visit tour, same look as in WODGrind */
+#tour{position:fixed;inset:0;z-index:60}#tour.ask{background:rgba(0,0,0,.72)}#tour.ask #tourHole{display:none}#tourHole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:2px solid var(--acc);transition:all .25s;pointer-events:none}
+#tourBox{position:fixed;left:12px;right:12px;max-width:560px;margin:auto;background:#1b2027;border:1px solid var(--acc);border-radius:14px;padding:14px;font-size:15px;line-height:1.45}#tour.ask #tourBox{top:50%;transform:translateY(-50%)}#tour.ask #tourT{font-size:18px;font-weight:700}
+#tourBox .tb2{display:flex;justify-content:space-between;align-items:center;margin-top:10px}#tourBox small{color:var(--mut)}#tourBox .tb2 button{padding:11px 16px}
+@media (prefers-reduced-motion:reduce){#tourHole{transition:none}}
 </style></head>
 <body>
 <header><h1><img src="icons/erggrind-icon.svg" width="26" height="26" alt="" style="margin-right:7px"><span class="wm">ERG<b>GRIND</b></span>&nbsp;<small id="ver" style="color:var(--mut);font-weight:500;letter-spacing:0"></small></h1><div class="pill"><button id="runPill" style="display:none"></button><button id="wodBadge"></button>
@@ -601,6 +606,7 @@ const FI = {
 "Setup of the ride": "Ajon asetukset"
 };
 const NEWS = [
+ ["0.12.0", ["A short tour for new users, with its own steps for riders and for coaches. See it any time: Setup, Show the tour again."], ["Lyhyt esittely uusille käyttäjille, omat vaiheet urheilijoille ja valmentajille. Katso se milloin vain: Asetukset, Näytä esittely uudelleen."]],
  ["0.11.0", ["BikeErg: the live screen opens in calories, laid out like the real PM5, with Cal/hr, calories, metres, split and projected metres. RowErg and SkiErg open in pace. Units switches, and each machine remembers its own.", "The screen is light grey like the real one."], ["BikeErg: livenäyttö aukeaa kaloreissa ja on aseteltu kuten oikea PM5: Cal/hr, kalorit, metrit, split ja ennuste. RowErg ja SkiErg aukeavat vauhdissa. Yksiköt vaihtaa näkymän, ja kukin laite muistaa omansa.", "Näyttö on vaaleanharmaa kuten oikea."]],
  ["0.10.1", ["Charity: one button changes the setup, with Goal, Riders and Stream as tabs."], ["Hyväntekeväisyys: yksi painike muuttaa asetuksia, ja Tavoite, Urheilijat ja Lähetys ovat välilehtinä."]],
  ["0.10.0", ["Connecting is now shown on a moving picture of the PM5: which buttons to press and what to tap on the phone.", "The live screen looks like the PM5, with the leaderboard under it. Units switches between pace, watts and calories. The colour screen is still there: choose it in Setup."], ["Yhdistäminen näytetään nyt liikkuvana kuvana PM5:stä: mitä nappeja painetaan ja mitä puhelimesta napautetaan.", "Livenäyttö näyttää PM5:ltä ja tulostaulu on sen alla. Yksiköt vaihtaa vauhdin, wattien ja kalorien välillä. Värinäyttö on yhä tallella: valitse se asetuksista."]],
@@ -615,7 +621,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.11.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.12.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -1569,6 +1575,87 @@ function pmView(w, l) {
   const low = (v, t) => `<div class="r lo"><span class="c">${pfit(v, 11.5, 43)}</span><small>${t}</small></div>`;
   paint(el.querySelector(".lcd"), `<div class="r r1"><span class="c">${pfit(time, 15, 44)}${rest ? `<small>${T("rest")}</small>` : ""}</span><span class="c">${pfit(num(l.r), 15, 18)}${l.m === "bike" ? '<small class="rpm">r\np\nm</small>' : "<small>s/m</small>"}</span></div><div class="r r2">${pfit(now, 24, 56)}<small>${un}</small></div><div class="r r1 r3"><span class="c">${pfit(r3[0], 15, ch ? 34 : 38)}<small style="white-space:pre">${r3[1]}</small></span><span class="c">${l.h ? pfit(Math.round(l.h), 13, 20) + `<small class="hr">♥</small>` : ""}</span></div>${low(...r4)}${low(...r5)}${low(...r6)}`);
 }
+/* ================= a short tour on the first visit, as in REPGrind and WODGrind =================
+   Asks first who is looking: someone on an erg and a coach need different things. A rider who opens a coach's link goes straight to the rider's steps.
+   A step is [tab, what to show, text, only when, what to show if that is too tall for the screen]; a step whose place is not on the screen is left out. */
+Object.assign(FI, { "Welcome to ERGGrind! What will you do here?": "Tervetuloa ERGGrindiin! Mitä teet täällä?", "I'm on an erg": "Olen laitteella", "I'm the coach": "Olen valmentaja", "Skip the tour": "Ohita esittely", "Skip": "Ohita", "Show the tour again": "Näytä esittely uudelleen", "Tour": "Esittely",
+  "Tap + Athlete and add your name. It shows on the leaderboard.": "Napauta + Urheilija ja lisää nimesi. Se näkyy tulostaululla.",
+  "Connect the phone to the PM5. The moving picture shows which buttons to press on the monitor. Then tap Connect to the erg.": "Yhdistä puhelin PM5:een. Liikkuva kuva näyttää, mitä nappeja monitorista painetaan. Napauta sitten Yhdistä laitteeseen.",
+  "This browser can't read the erg: that needs Chrome on Android or a computer. You can still join with a code and follow the leaderboard.": "Tämä selain ei voi lukea laitetta: siihen tarvitaan Chrome Androidilla tai tietokoneella. Voit silti liittyä koodilla ja seurata tulostaulua.",
+  "Is a coach running the workout? Type the code here and join. The workout then comes to your monitor by itself.": "Vetääkö valmentaja treenin? Kirjoita koodi tähän ja liity. Treeni tulee silloin monitoriisi itsestään.",
+  "You have joined with the coach's code. The workout comes to your monitor by itself, and the live screen opens when it starts.": "Olet liittynyt valmentajan koodilla. Treeni tulee monitoriisi itsestään, ja livenäyttö aukeaa, kun treeni alkaa.",
+  "Training on your own? Choose the workout on this page and press Start. The live screen opens by itself.": "Treenaatko yksin? Valitse treeni tältä sivulta ja paina Aloita. Livenäyttö aukeaa itsestään.",
+  "Your result shows here after the workout. History keeps the earlier ones and your best results.": "Tuloksesi näkyy tässä treenin jälkeen. Historia säilyttää aiemmat ja parhaat tuloksesi.",
+  "Start here: make a code and share it. Riders join with it on the phone at their erg. A TV that joins without an erg shows the leaderboard.": "Aloita tästä: luo koodi ja jaa se. Urheilijat liittyvät sillä laitteensa puhelimella. TV, joka liittyy ilman laitetta, näyttää tulostaulun.",
+  "This is your code. Share it: riders join with it on the phone at their erg. A TV that joins without an erg shows the leaderboard.": "Tämä on koodisi. Jaa se: urheilijat liittyvät sillä laitteensa puhelimella. TV, joka liittyy ilman laitetta, näyttää tulostaulun.",
+  "Choose the workout: a single piece, intervals or free. Set it by distance, time or calories.": "Valitse treeni: yksi veto, intervallit tai vapaa. Aseta se matkan, ajan tai kaloreiden mukaan.",
+  "The charity ride is the workout now: every erg goes towards the shared goal.": "Hyväntekeväisyysajo on nyt treeninä: jokainen laite vie kohti yhteistä tavoitetta.",
+  "Send to the ergs puts the workout on every monitor. Start runs the same countdown on every phone.": "Lähetä laitteisiin vie treenin jokaiseen monitoriin. Aloita käynnistää saman lähtölaskennan joka puhelimessa.",
+  "Results open here when the workout ends. You can share them or save them as a file.": "Tulokset aukeavat tähän, kun treeni päättyy. Voit jakaa ne tai tallentaa tiedostoksi.",
+  "Raising money? Here every calorie turns into food on a live stream. The setup has three steps.": "Keräätkö rahaa? Täällä jokainen kalori muuttuu ruoaksi livelähetyksessä. Asetuksissa on kolme vaihetta.",
+  "No erg nearby? Open this and try the app with a demo erg.": "Eikö laitetta ole lähellä? Avaa tämä ja kokeile sovellusta demolaitteella.",
+  "You can see this tour again here. Have a good workout!": "Tämän esittelyn voi katsoa uudelleen täältä. Hyvää treeniä!" });
+const Tour = {
+  first: !load("eg_seenv", "") && !load("eg_tour", 0), el: null, i: 0, st: [], tm: 0,
+  demo: ["erg", "#ergCard details:has([data-demo])", "No erg nearby? Open this and try the app with a demo erg.", () => !erg],
+  last: ["set", "#tourAgain", "You can see this tour again here. Have a good workout!"],
+  steps(coach) {
+    return (coach ? [
+      ["wod", "#wodCard", "Start here: make a code and share it. Riders join with it on the phone at their erg. A TV that joins without an erg shows the leaderboard.", () => !Wod.role],
+      ["wod", "#wodCard .wodbig", "This is your code. Share it: riders join with it on the phone at their erg. A TV that joins without an erg shows the leaderboard.", () => Wod.role === "coach"],
+      ["erg", "#wk,#woBox .chips,#wu", "Choose the workout: a single piece, intervals or free. Set it by distance, time or calories.", () => isCoach() && !CE.on],
+      ["erg", "#woBox", "The charity ride is the workout now: every erg goes towards the shared goal.", () => isCoach() && CE.on],
+      ["erg", "#woBtn", "Send to the ergs puts the workout on every monitor. Start runs the same countdown on every phone.", isCoach],
+      ["res", "#tabbar [data-t=res]", "Results open here when the workout ends. You can share them or save them as a file."],
+      ["str", "#tabbar [data-t=str]", "Raising money? Here every calorie turns into food on a live stream. The setup has three steps.", () => !CE.on], this.demo, this.last
+    ] : [
+      ["erg", "#ergCard .ath", "Tap + Athlete and add your name. It shows on the leaderboard.", () => !S.name],
+      ["erg", "#how,#eConn", "Connect the phone to the PM5. The moving picture shows which buttons to press on the monitor. Then tap Connect to the erg.", () => canBle() && !erg, "#how .hf"],
+      ["erg", "#ergCard", "This browser can't read the erg: that needs Chrome on Android or a computer. You can still join with a code and follow the leaderboard.", () => !canBle() && !erg],
+      ["wod", "#wodCard", "Is a coach running the workout? Type the code here and join. The workout then comes to your monitor by itself.", () => !Wod.role],
+      ["wod", "#wodCard", "You have joined with the coach's code. The workout comes to your monitor by itself, and the live screen opens when it starts.", () => Wod.role === "athlete"],
+      ["erg", "#woBtn", "Training on your own? Choose the workout on this page and press Start. The live screen opens by itself.", isCoach],
+      ["res", "#tabbar [data-t=res],#tabbar [data-t=hist]", "Your result shows here after the workout. History keeps the earlier ones and your best results."], this.demo, this.last
+    ]).filter(s => !s[3] || s[3]());
+  },
+  open(who) {                                                     // who: "rider", "coach" or nothing = ask
+    if (this.el || X.phase === "run") return; closeLive(); $("appMenu").classList.remove("on");
+    const o = this.el = document.createElement("div"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Tour")); o.innerHTML = '<div id="tourHole"></div><div id="tourBox"></div>'; document.body.appendChild(o);
+    this.tm = setInterval(() => X.phase === "run" ? this.end() : this.place(), 200);        // cards are redrawn all the time; a workout that starts wins over the tour
+    if (who) return this.go(who === "coach"); showTab("erg"); this.st = []; o.className = "ask";
+    $("tourBox").innerHTML = `<div id="tourT" aria-live="polite">${T("Welcome to ERGGrind! What will you do here?")}</div><div class="row"><button class="p" data-tour="rider">${T("I'm on an erg")}</button><button class="p" data-tour="coach">${T("I'm the coach")}</button></div><div class="row"><button data-tour="end">${T("Skip the tour")}</button></div>`; $("tourBox").querySelector("button").focus();
+  },
+  go(coach) {
+    this.coach = coach; this.st = this.steps(coach); this.i = 0; this.el.className = "";
+    $("tourBox").innerHTML = '<div id="tourT" aria-live="polite"></div><div class="tb2"><small id="tourN"></small><span><button data-tour="end"></button> <button data-tour="back"></button> <button class="p" data-tour="next"></button></span></div>'; this.show(1);
+  },
+  rect() { const s = this.st[this.i]; if (!s) return null; const r = this.around(s[1]); return s[4] && (!r || r.h + $("tourBox").offsetHeight + 34 > innerHeight) && this.around(s[4]) || r; },
+  around(q) {                                                     // the box around everything q names that is on the screen
+    const rs = [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height); if (!rs.length) return null;
+    const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top)); return { l, t, w: Math.max(...rs.map(r => r.right)) - l, h: Math.max(...rs.map(r => r.bottom)) - t };
+  },
+  show(d) {
+    for (; ; this.i += d) { const s = this.st[this.i]; if (!s) { if (d > 0) return this.end(true); this.i = 0; return this.show(1); } showTab(s[0]); if (this.rect()) break; }
+    const n = this.st.length, b = q => $("tourBox").querySelector(`[data-tour=${q}]`), z = this.i === n - 1;
+    $("tourT").textContent = T(this.st[this.i][2]); $("tourN").textContent = this.i + 1 + " / " + n; b("end").textContent = T("Skip"); b("end").style.display = z ? "none" : ""; b("back").textContent = T("Back"); b("back").style.display = this.i ? "" : "none"; b("next").textContent = T(z ? "Done" : "Next"); b("next").focus({ preventScroll: true });
+    const r = this.rect(), free = innerHeight - r.h - $("tourBox").offsetHeight - 40; if (!this.st[this.i][1].startsWith("#tabbar")) scrollBy(0, r.t - Math.max(14, free / 2)); this.place();
+  },
+  place() {
+    const r = this.rect(), h = $("tourHole"), b = $("tourBox"); if (!r) return; const H = b.offsetHeight, put = (e, o) => { for (const k in o) if (e.style[k] !== o[k] + "px") e.style[k] = o[k] + "px"; };
+    put(h, { left: r.l - 6, top: r.t - 6, width: r.w + 12, height: r.h + 12 });
+    put(b, { top: r.t + r.h + 18 + H < innerHeight ? r.t + r.h + 14 : r.t - 18 - H > 0 ? r.t - 14 - H : innerHeight - H - 8 });
+  },
+  end(done) { clearInterval(this.tm); if (this.el) this.el.remove(); this.el = null; this.first = false; store("eg_tour", 1); showTab(done && this.coach ? "wod" : "erg"); },
+  auto() {                                                        // only for someone new, and never over a workout, a question or another gym's event link
+    if (!this.first || STREAM || qp.get("demo") || qp.get("event")) return; const link = !!qp.get("wod");
+    setTimeout(() => { if (X.phase !== "run" && !erg && !my.linking && !$("dlg").classList.contains("on") && !$("live").classList.contains("on")) this.open(link ? "rider" : ""); }, 1200);
+  }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("#tourAgain,[data-tour]"); if (!b) return; const a = b.dataset.tour;
+  if (b.id === "tourAgain") Tour.open(); else if (a === "end") Tour.end(); else if (a === "rider" || a === "coach") Tour.go(a === "coach"); else { const d = a === "next" ? 1 : -1; Tour.i += d; Tour.show(d); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && Tour.el) Tour.end(); });
 function cues() {
   if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
@@ -1619,7 +1706,7 @@ function renderPrefs() {
   $("instCard").innerHTML = `<h2>${T("Install")}</h2>` + (installed() ? `<p class="note">${T("ERGGrind is installed on this phone.")}</p>` : instEv ? `<p class="note">${T("Opens full screen from the home screen, like the other Grind apps.")}</p><div class="row"><button class="p" id="instGo">${T("Install app")}</button></div>` : `<p class="note">${T("In Chrome open the ⋮ menu and choose Install app. In Safari: Share, then Add to Home Screen.")}</p>`);
   $("appsCard").innerHTML = `<h2>${T("Grind apps")}</h2>` + ["Rep", "Wod", "Met"].map(k => `<a class="app" href="${APPS[k][0]}">${$("app" + k).querySelector("svg").outerHTML}<div>${$("app" + k).querySelector("b").outerHTML}<small>${T(APPS[k][1])}</small></div></a>`).join("");
   $("newCard").innerHTML = `<h2>${T("What's new")}</h2>` + newsHTML(newOpen ? NEWS : NEWS.slice(0, 3)) + (NEWS.length > 3 ? `<div class="row"><button id="newMore">${newOpen ? T("Show fewer") : T("Show older versions") + " (" + (NEWS.length - 3) + ")"}</button></div>` : "");
-  $("helpCard").innerHTML = `<h2>${T("How it works")}</h2><ol class="note" style="padding-left:20px;margin:0"><li>${T("Put a phone at each erg, open ERGGrind and connect to the PM5.")}</li><li>${T("The coach makes a WOD Code and the athletes join with it.")}</li><li>${T("The coach picks the workout and presses Send to the ergs. Each PM5 shows the workout.")}</li><li>${T("Start runs the countdown on every phone. Each monitor's own clock starts from the first pull or pedal stroke.")}</li><li>${T("Keep the page open and the screen on during the workout.")}</li></ol><p class="note">${T("The damper is a lever on the machine, so nobody can set it remotely. The board shows each erg's drag factor.")}</p>`;
+  $("helpCard").innerHTML = `<h2>${T("How it works")}</h2><ol class="note" style="padding-left:20px;margin:0"><li>${T("Put a phone at each erg, open ERGGrind and connect to the PM5.")}</li><li>${T("The coach makes a WOD Code and the athletes join with it.")}</li><li>${T("The coach picks the workout and presses Send to the ergs. Each PM5 shows the workout.")}</li><li>${T("Start runs the countdown on every phone. Each monitor's own clock starts from the first pull or pedal stroke.")}</li><li>${T("Keep the page open and the screen on during the workout.")}</li></ol><p class="note">${T("The damper is a lever on the machine, so nobody can set it remotely. The board shows each erg's drag factor.")}</p><div class="row"><button id="tourAgain">${T("Show the tour again")}</button></div>`;
   $("bugCard").innerHTML = `<h2>${T("Problems?")}</h2><p class="note">${T("The app keeps a short log on this phone. Copy it into a message if something goes wrong.")}</p><div class="row"><button id="bugCopy">${T("Copy the log")}</button></div><p class="note">ERGGrind ${VERSION}. ${T("Not made or endorsed by Concept2.")}</p>`;
   $("pLang").onclick = e => { const b = e.target.closest("button"); if (b) { S.lang = b.dataset.v; save(); renderAll(true); } }; $("pCd").onclick = e => { const b = e.target.closest("button"); if (b) { S.cd = +b.dataset.v; save(); renderPrefs(); renderBtns(); } };
   $("pBeep").onchange = e => { S.beep = e.target.checked; save(); }; $("pVoice").onchange = e => { S.voice = e.target.checked; save(); };
@@ -1659,6 +1746,7 @@ if (EM && !qp.get("event")) evConnect();
 if (qp.get("event") && !STREAM) { const c = normCode(qp.get("event")); if (S.code) Wod.host(S.code); if (EM && EM.code === c) evConnect(); else (async () => { if (!EM || await ask(T("Leave event {0} and join {1}?", EM.code, c), true)) { if (EM) evLeave(); evStart(c); } else evConnect(); })(); try { history.replaceState(null, "", location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : "")); } catch (e) { } }
 else if (STREAM) streamStart(); else if (qp.get("wod")) Wod.join(qp.get("wod")); else if (S.code) Wod.host(S.code);
 if (qp.get("demo") && MN[qp.get("demo")]) { S.name = S.name || qp.get("name") || "Demo"; connectErg(qp.get("demo")); }
+Tour.auto();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>

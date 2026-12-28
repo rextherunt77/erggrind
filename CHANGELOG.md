@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.12.0
+- A short tour on the first visit, in the same style as in REPGrind and WODGrind. It asks whether you are on an erg or coaching and shows the steps for that. A rider who opens a coach's link goes straight to the rider's steps.
+- It can be skipped, closes by itself if the workout starts, and opens again from Setup. Phones that already use ERGGrind don't get it by themselves.
+
 ## v0.11.0
 - BikeErg: the live screen opens in the calorie view, laid out like a real PM5: Cal/hr, Cal, metres, split Cal and projected metres. RowErg and SkiErg open in pace. Units is remembered per machine.
 - The drawn monitor's screen is light grey, as on a real one.
