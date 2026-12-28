@@ -654,6 +654,7 @@ const FI = {
 "Send a result": "Lähetä tulos", "Copy result: {0}": "Kopioi tulos: {0}", "Copy notes": "Kopioi muistiinpanot", "Copy title": "Kopioi otsikko", "Save the file": "Tallenna tiedosto", "Open {0}": "Avaa {0}", "Copying did not work": "Kopiointi ei onnistunut", "Place {0} of {1}": "Sija {0}/{1}", "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes.": "WODconnect ei ota vastaan tiedostoa. Kirjaa tulos siellä tavalliseen tapaan ja liitä tulos ja muistiinpanot.", "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser.": "Tallenna tiedosto, avaa Stravan lataussivu selaimessa ja valitse tiedosto. Liitä sitten otsikko ja teksti ja tarkista laji. Jos Strava-sovellus aukeaa, kirjoita selaimeen strava.com/upload.", "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes.": "Tallenna tiedosto, avaa Garmin Connect selaimessa (ei sovelluksessa), valitse Tuo tiedot ja valitse tiedosto. Aseta sitten suorituksen tyyppi ja liitä muistiinpanot.", "If your watch recorded this workout too, skip the file, or it will be there twice.": "Jos kellosi tallensi saman treenin, jätä tiedosto väliin, muuten treeni näkyy kahdesti."
 };
 const NEWS = [
+ ["0.17.0", ["Several gyms: if the main gym's phone goes silent, the stream picture moves to another gym by itself. The link stays the same."], ["Usean salin keräys: jos pääsalin puhelin hiljenee, lähetyskuva siirtyy itse toiseen saliin. Linkki pysyy samana."]],
  ["0.16.3", ["Charity: calories are no longer counted twice if a rider has the app open in two tabs.", "If a rider's phone reloads, it returns to the coach's code by itself, and what was ridden meanwhile is counted once the monitor is connected again."], ["Hyväntekeväisyys: kaloreita ei enää lasketa kahteen kertaan, jos sovellus on auki kahdessa välilehdessä.", "Jos urheilijan puhelin lataa sivun uudelleen, se palaa itse valmentajan koodiin, ja sillä välin poljetut kalorit lasketaan, kun mittari on taas yhdistetty."]],
  ["0.16.2", ["The RowErg, SkiErg and BikeErg in the animated guides now look like the real machines, with the flywheel in the right place."], ["Animoitujen oppaiden RowErg, SkiErg ja BikeErg näyttävät nyt oikeilta laitteilta, ja vauhtipyörä on oikealla paikallaan."]],
  ["0.16.1", ["An athlete's gym or team shows in small text under the name: on the WOD tab, the leaderboard and in results."], ["Urheilijan sali tai joukkue näkyy pienellä nimen alla: WOD-välilehdellä, tulostaululla ja tuloksissa."]],
@@ -680,7 +681,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.16.3", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.17.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -1209,7 +1210,7 @@ const evIn = () => !!EM && !STREAM, evId = () => Math.random().toString(36).slic
 const evGone = id => (EM.cfg.gone || []).includes(id);
 function evMine() {                                                // this gym as the others see it
   const top = t => chSum(t).slice(0, 20).map(z => [z.n, Math.round(z.cal)]), ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s === 4);
-  evLast = Math.max(evLast + 1, Date.now()); return { n: EM.name, cal: Math.round(chWhole() * 10) / 10, eaten: CE.eaten, at: evLast, r: ls.length, w: Math.round(ls.reduce((s, l) => s + l.w, 0)), ch: Math.round(ls.reduce((s, l) => s + l.ch, 0)), ath: top(false), team: top(true) };
+  evLast = Math.max(evLast + 1, Date.now()); return { n: EM.name, c: Wod.role === "coach" ? Wod.code : "", cal: Math.round(chWhole() * 10) / 10, eaten: CE.eaten, at: evLast, r: ls.length, w: Math.round(ls.reduce((s, l) => s + l.w, 0)), ch: Math.round(ls.reduce((s, l) => s + l.ch, 0)), ath: top(false), team: top(true) };
 }
 function evAll() {                                                 // every gym that counts, this one with its numbers of this moment
   const o = { ...EM.gyms, [aid]: evMine() }; return Object.entries(o).filter(([id, g]) => !evGone(id) && (g.n || g.cal >= 1)).map(([id, g]) => ({ ...g, id, n: g.n || T("Main screen"), on: id === aid || Date.now() - (evHeard[id] || 0) < 9000 }));
@@ -1220,6 +1221,9 @@ function evRows(by) {                                              // one name i
   return [...m.values()];
 }
 function evGyms() { const m = new Map(); for (const g of evAll()) { const k = g.n.toLowerCase(), z = m.get(k) || { n: g.n, cal: 0, w: 0, ch: 0, r: 0 }; z.cal += g.cal; if (g.on) { z.w += g.w; z.ch += g.ch; z.r += g.r; } m.set(k, z); } return [...m.values()].sort((a, b) => b.cal - a.cal).slice(0, 8); }
+
+/* where the stream picture can go if this gym's phone goes silent: every gym knows the whole total. The main one first, then those that are heard */
+const evAlt = () => Object.entries(EM.gyms).filter(([, g]) => g.c && g.c !== Wod.code).sort(([a], [b]) => (b === EM.cfg.by) - (a === EM.cfg.by) || (evHeard[b] || 0) - (evHeard[a] || 0)).map(([, g]) => g.c).slice(0, 12);
 
 /* the main screen's settings; the highest rev is the newest */
 function evPush() {                                                // main: tell the goal if it changed
@@ -1239,7 +1243,7 @@ function evGym(id, g) {
   if (id === aid) { evLast = Math.max(evLast, chNum(g && g.at, 0, 1e14, 0)); return bkHear(g); }   // the others keep only newer numbers: if this phone's clock was put back, go on from what they have
   if (typeof id !== "string" || !g) return; id = id.slice(0, 20); const o = EM.gyms[id], at = chNum(g.at, 0, 1e14, 0); if (o && at <= o.at || !o && Object.keys(EM.gyms).length >= 24) return;
   const rows = a => (Array.isArray(a) ? a : []).slice(0, 20).filter(Array.isArray).map(x => [cleanName(x[0]), chNum(x[1], 0, 1e7, 0)]);
-  EM.gyms[id] = { n: cleanName(g.n), cal: chNum(g.cal, 0, 1e8, 0), eaten: chNum(g.eaten, 0, 1e7, 0), at, r: chNum(g.r, 0, 99, 0), w: chNum(g.w, 0, 1e5, 0), ch: chNum(g.ch, 0, 1e6, 0), ath: rows(g.ath), team: rows(g.team) }; if (o || Date.now() - at < 60000) evHeard[id] = Date.now();
+  EM.gyms[id] = { n: cleanName(g.n), c: /^E[A-Z0-9]{3}$/.test(g.c) ? g.c : "", cal: chNum(g.cal, 0, 1e8, 0), eaten: chNum(g.eaten, 0, 1e7, 0), at, r: chNum(g.r, 0, 99, 0), w: chNum(g.w, 0, 1e5, 0), ch: chNum(g.ch, 0, 1e6, 0), ath: rows(g.ath), team: rows(g.team) }; if (o || Date.now() - at < 60000) evHeard[id] = Date.now();
 }
 /* own numbers every 1.5 s; everything that is known every 4.5 s, so two gyms that can't reach each other hear it through a third */
 function evSend(all, to) {
@@ -1377,8 +1381,9 @@ function chTake(id, ev, tc, by, ck) {                                   // coach
   if (tc < x.l) x.b += x.l;                                        // only from phones up to 0.16.2, which send no ck: such a phone lost its memory
   x.l = tc; chSave(); chSend(); chStat();
 }
-function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard() } : { on: 0 }); }
+function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard(), ...(evIn() ? { run: EM.cfg.run, alt: evAlt() } : {}) } : { on: 0 }); }
 function chHear(m) {                                                // everyone else: the event as the coach tells it
+  if (STREAM && !Alt.hear(m)) return;
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
   else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
   { const c = chHeld; chHeld = 0; chTold = true; if (c && CV && CV.ev === CS.ev) chAdd(c); }
@@ -1480,6 +1485,25 @@ function renderChar() {
   on("chNew", "onclick", e => arm(e.target, async () => { if (evIn()) { if (await ask(T("This sets every gym in the event to zero. Go on?"), true)) { evZero(); evBump({ run: evId() }); renderChar(); myTick(true); } return; } chZero(); renderChar(); myTick(true); }));
   chStat(); chMeans();
 }
+
+/* ---- the stream picture follows the event: when its gym's phone is silent, it goes to the next gym that answers, and stays there ---- */
+const Alt = {
+  run: "", list: [], at: 0, wait: 12000, key: "eg_alt_" + STREAM,
+  hear(m) {                                                       // false: this gym is no longer in the same event
+    if (m && m.on && this.run && Wod.code !== normCode(STREAM) && m.run !== this.run) return false; this.at = Date.now(); this.wait = 12000;
+    if (m && m.on && typeof m.run === "string" && m.run) { this.run = m.run; const l = [Wod.code, ...(Array.isArray(m.alt) ? m.alt : []).filter(c => /^E[A-Z0-9]{3}$/.test(c))].slice(0, 13); if (l.join() !== this.list.join()) { this.list = l; this.keep(); } } else if (Wod.code === normCode(STREAM)) { this.run = ""; if (this.list.length) { this.list = []; this.keep(); } }
+    return true;
+  },
+  keep() { try { localStorage.setItem(this.key, JSON.stringify({ run: this.run, list: this.list, at: Date.now() })); } catch (e) { } },   // also after a reload, when the gym in the link is the silent one
+  start() {
+    const o = load(this.key, null); if (o && Array.isArray(o.list) && typeof o.run === "string" && Math.abs(Date.now() - o.at) < 12 * 3600e3) { this.run = o.run; this.list = o.list.filter(c => /^E[A-Z0-9]{3}$/.test(c)); }
+    this.at = Date.now(); setInterval(() => this.tick(), 1000);
+  },
+  tick() {
+    if (Date.now() - this.at < this.wait) return; const l = [...new Set([...this.list, normCode(STREAM)])]; if (l.length < 2) return;
+    const c = l[(l.indexOf(Wod.code || this.now) + 1) % l.length]; this.now = c; this.at = Date.now(); this.wait = 20000; dlog("stream goes to " + c); for (const k in lanes) delete lanes[k]; Wod.connect(c, "athlete");   // finding a phone can take a while
+  }
+};
 
 /* ---- the stream picture: transparent, a jar of kuulat that fills as people bike ---- */
 const Pile = {
@@ -1632,7 +1656,7 @@ const TOWM = qp.get("towers") || "";                               // &towers=on
 const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m === "on" || m !== "off" && (TEST ? s % 24 < 12 : s % 60 < 20); };
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
-  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
+  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else { Alt.start(); Wod.join(STREAM); } let last = performance.now(), first = true, slow = 0;
   const f = now => { if (now - last < 30) return requestAnimationFrame(f); const dt = Math.min(.1, (now - last) / 1000); last = now;   // 30 pictures a second like the video: the phone may be filming too
     if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }

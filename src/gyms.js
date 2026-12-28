@@ -7,7 +7,7 @@ const evIn = () => !!EM && !STREAM, evId = () => Math.random().toString(36).slic
 const evGone = id => (EM.cfg.gone || []).includes(id);
 function evMine() {                                                // this gym as the others see it
   const top = t => chSum(t).slice(0, 20).map(z => [z.n, Math.round(z.cal)]), ls = Object.values(lanes).filter(l => Date.now() - l.at < 8000 && l.s === 4);
-  evLast = Math.max(evLast + 1, Date.now()); return { n: EM.name, cal: Math.round(chWhole() * 10) / 10, eaten: CE.eaten, at: evLast, r: ls.length, w: Math.round(ls.reduce((s, l) => s + l.w, 0)), ch: Math.round(ls.reduce((s, l) => s + l.ch, 0)), ath: top(false), team: top(true) };
+  evLast = Math.max(evLast + 1, Date.now()); return { n: EM.name, c: Wod.role === "coach" ? Wod.code : "", cal: Math.round(chWhole() * 10) / 10, eaten: CE.eaten, at: evLast, r: ls.length, w: Math.round(ls.reduce((s, l) => s + l.w, 0)), ch: Math.round(ls.reduce((s, l) => s + l.ch, 0)), ath: top(false), team: top(true) };
 }
 function evAll() {                                                 // every gym that counts, this one with its numbers of this moment
   const o = { ...EM.gyms, [aid]: evMine() }; return Object.entries(o).filter(([id, g]) => !evGone(id) && (g.n || g.cal >= 1)).map(([id, g]) => ({ ...g, id, n: g.n || T("Main screen"), on: id === aid || Date.now() - (evHeard[id] || 0) < 9000 }));
@@ -18,6 +18,9 @@ function evRows(by) {                                              // one name i
   return [...m.values()];
 }
 function evGyms() { const m = new Map(); for (const g of evAll()) { const k = g.n.toLowerCase(), z = m.get(k) || { n: g.n, cal: 0, w: 0, ch: 0, r: 0 }; z.cal += g.cal; if (g.on) { z.w += g.w; z.ch += g.ch; z.r += g.r; } m.set(k, z); } return [...m.values()].sort((a, b) => b.cal - a.cal).slice(0, 8); }
+
+/* where the stream picture can go if this gym's phone goes silent: every gym knows the whole total. The main one first, then those that are heard */
+const evAlt = () => Object.entries(EM.gyms).filter(([, g]) => g.c && g.c !== Wod.code).sort(([a], [b]) => (b === EM.cfg.by) - (a === EM.cfg.by) || (evHeard[b] || 0) - (evHeard[a] || 0)).map(([, g]) => g.c).slice(0, 12);
 
 /* the main screen's settings; the highest rev is the newest */
 function evPush() {                                                // main: tell the goal if it changed
@@ -37,7 +40,7 @@ function evGym(id, g) {
   if (id === aid) { evLast = Math.max(evLast, chNum(g && g.at, 0, 1e14, 0)); return bkHear(g); }   // the others keep only newer numbers: if this phone's clock was put back, go on from what they have
   if (typeof id !== "string" || !g) return; id = id.slice(0, 20); const o = EM.gyms[id], at = chNum(g.at, 0, 1e14, 0); if (o && at <= o.at || !o && Object.keys(EM.gyms).length >= 24) return;
   const rows = a => (Array.isArray(a) ? a : []).slice(0, 20).filter(Array.isArray).map(x => [cleanName(x[0]), chNum(x[1], 0, 1e7, 0)]);
-  EM.gyms[id] = { n: cleanName(g.n), cal: chNum(g.cal, 0, 1e8, 0), eaten: chNum(g.eaten, 0, 1e7, 0), at, r: chNum(g.r, 0, 99, 0), w: chNum(g.w, 0, 1e5, 0), ch: chNum(g.ch, 0, 1e6, 0), ath: rows(g.ath), team: rows(g.team) }; if (o || Date.now() - at < 60000) evHeard[id] = Date.now();
+  EM.gyms[id] = { n: cleanName(g.n), c: /^E[A-Z0-9]{3}$/.test(g.c) ? g.c : "", cal: chNum(g.cal, 0, 1e8, 0), eaten: chNum(g.eaten, 0, 1e7, 0), at, r: chNum(g.r, 0, 99, 0), w: chNum(g.w, 0, 1e5, 0), ch: chNum(g.ch, 0, 1e6, 0), ath: rows(g.ath), team: rows(g.team) }; if (o || Date.now() - at < 60000) evHeard[id] = Date.now();
 }
 /* own numbers every 1.5 s; everything that is known every 4.5 s, so two gyms that can't reach each other hear it through a third */
 function evSend(all, to) {

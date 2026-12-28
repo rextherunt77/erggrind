@@ -54,8 +54,9 @@ function chTake(id, ev, tc, by, ck) {                                   // coach
   if (tc < x.l) x.b += x.l;                                        // only from phones up to 0.16.2, which send no ck: such a phone lost its memory
   x.l = tc; chSave(); chSend(); chStat();
 }
-function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard() } : { on: 0 }); }
+function chSend(force) { if (Wod.role !== "coach") return; if (!force && Date.now() - chAt < 400) return; chAt = Date.now(); const v = chView(); Wod.send("ch", v ? { ...v, bd: chBoard(), ...(evIn() ? { run: EM.cfg.run, alt: evAlt() } : {}) } : { on: 0 }); }
 function chHear(m) {                                                // everyone else: the event as the coach tells it
+  if (STREAM && !Alt.hear(m)) return;
   if (!m || !m.on || typeof m.ev !== "string") CV = null;
   else CV = chFull({ on: 1, tu: m.tu === "kg" ? "kg" : "kcal", ev: m.ev.slice(0, 12), title: String(m.title || "").slice(0, 60), link: String(m.link || "").slice(0, 80), food: String(m.food || "").slice(0, 30), sponsor: String(m.sponsor || "").slice(0, 60), kind: FOODS[m.kind] ? m.kind : "kuula", goalK: chNum(m.goalK, 10, 1e7, 80000), g: chNum(m.g, .1, 1e4, 21.7), k: chNum(m.k, 1, 900, 320), eaten: chNum(m.eaten, 0, 1e7, 0), tow: ["on", "off"].includes(m.tow) ? m.tow : "auto", snd: ["soft", "off"].includes(m.snd) ? m.snd : "on", cal: chNum(m.cal, 0, 1e8, 0), gy: Array.isArray(m.gy) ? m.gy.slice(0, 8).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0), w: chNum(x && x.w, 0, 1e5, 0), ch: chNum(x && x.ch, 0, 1e6, 0), r: chNum(x && x.r, 0, 99, 0) })) : null, bd: { by: m.bd && ["team", "gym"].includes(m.bd.by) ? m.bd.by : "athlete", rows: (m.bd && Array.isArray(m.bd.rows) ? m.bd.rows : []).slice(0, 20).map(x => ({ n: cleanName(x && x.n), cal: chNum(x && x.cal, 0, 1e8, 0) })) } });
   { const c = chHeld; chHeld = 0; chTold = true; if (c && CV && CV.ev === CS.ev) chAdd(c); }
@@ -70,6 +71,25 @@ function chStat() {
   const b = $("chBtns"); if (b && b.dataset.p !== X.phase) { b.dataset.p = X.phase; b.innerHTML = `<div class="row">${X.phase === "run" ? `<button class="p" id="chLive">${T("Live screen")}</button><button class="p" data-view="stream">${T("Live stream")}</button></div><div class="row"><button class="stop" id="chEnd">${T("End")}</button>` : `<button class="p big" id="chGo">${T("Start the ride")}</button>`}</div>`; }   // redrawn only when the phase changes, so no tap is lost
 }
 /*{{setup.js}}*/
+
+/* ---- the stream picture follows the event: when its gym's phone is silent, it goes to the next gym that answers, and stays there ---- */
+const Alt = {
+  run: "", list: [], at: 0, wait: 12000, key: "eg_alt_" + STREAM,
+  hear(m) {                                                       // false: this gym is no longer in the same event
+    if (m && m.on && this.run && Wod.code !== normCode(STREAM) && m.run !== this.run) return false; this.at = Date.now(); this.wait = 12000;
+    if (m && m.on && typeof m.run === "string" && m.run) { this.run = m.run; const l = [Wod.code, ...(Array.isArray(m.alt) ? m.alt : []).filter(c => /^E[A-Z0-9]{3}$/.test(c))].slice(0, 13); if (l.join() !== this.list.join()) { this.list = l; this.keep(); } } else if (Wod.code === normCode(STREAM)) { this.run = ""; if (this.list.length) { this.list = []; this.keep(); } }
+    return true;
+  },
+  keep() { try { localStorage.setItem(this.key, JSON.stringify({ run: this.run, list: this.list, at: Date.now() })); } catch (e) { } },   // also after a reload, when the gym in the link is the silent one
+  start() {
+    const o = load(this.key, null); if (o && Array.isArray(o.list) && typeof o.run === "string" && Math.abs(Date.now() - o.at) < 12 * 3600e3) { this.run = o.run; this.list = o.list.filter(c => /^E[A-Z0-9]{3}$/.test(c)); }
+    this.at = Date.now(); setInterval(() => this.tick(), 1000);
+  },
+  tick() {
+    if (Date.now() - this.at < this.wait) return; const l = [...new Set([...this.list, normCode(STREAM)])]; if (l.length < 2) return;
+    const c = l[(l.indexOf(Wod.code || this.now) + 1) % l.length]; this.now = c; this.at = Date.now(); this.wait = 20000; dlog("stream goes to " + c); for (const k in lanes) delete lanes[k]; Wod.connect(c, "athlete");   // finding a phone can take a while
+  }
+};
 
 /* ---- the stream picture: transparent, a jar of kuulat that fills as people bike ---- */
 const Pile = {
@@ -196,7 +216,7 @@ const TOWM = qp.get("towers") || "";                               // &towers=on
 const towNow = v => { const m = TOWM || v.tow, s = Date.now() / 1000; return m === "on" || m !== "off" && (TEST ? s % 24 < 12 : s % 60 < 20); };
 function streamStart() {
   document.body.classList.add("stream"); if (qp.get("bg")) document.documentElement.style.background = document.body.style.background = { green: "#00ff00", dark: "#0b0d10" }[qp.get("bg")] || "#0b0d10"; if (["fi", "en"].includes(qp.get("lang"))) S.lang = qp.get("lang");
-  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else Wod.join(STREAM); let last = performance.now(), first = true, slow = 0;
+  unlockAudio(); if (TEST) chDemo(); else if (INAPP) streamFromApp(); else { Alt.start(); Wod.join(STREAM); } let last = performance.now(), first = true, slow = 0;
   const f = now => { if (now - last < 30) return requestAnimationFrame(f); const dt = Math.min(.1, (now - last) / 1000); last = now;   // 30 pictures a second like the video: the phone may be filming too
     if (CV) { if (first) { first = false; Pile.shown = TEST ? CV.cal : CV.cal * .985; } const d = CV.cal - Pile.shown; Pile.shown = Math.abs(d) < .02 || d < 0 || CV.cal >= CV.goalK && d < CV.goalK / 1000 ? CV.cal : Pile.shown + d * Math.min(1, dt * 1.5); Pile.step(CV, dt); } if (now - slow > 100) { slow = now; streamDraw(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }

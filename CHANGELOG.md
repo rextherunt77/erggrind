@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.17.0
+- Several gyms: the stream picture opened from a link follows the event. If its gym's phone is silent for 12 seconds it goes to another gym's coach, which has the same total, and stays there. It remembers the gyms over a reload. Needs 0.17.0 on the coaches' phones.
+- `test/event`: a round where the main phone goes silent, nobody takes over and the picture is also reloaded.
+
 ## v0.16.3
 - A test event, `test/event`: 5 gyms, 20 ergs and 26 phones running the real page, with connections and data going wrong in 18 ways. It found what is fixed here.
 - Charity: a phone's total only goes up. The app open in two tabs, a late message or a broken one made the coach count that phone's whole total again.
