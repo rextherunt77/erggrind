@@ -15,7 +15,7 @@ Object.assign(FI, { "Welcome to ERGGrind! What will you do here?": "Tervetuloa E
   "The charity ride is the workout now: every erg goes towards the shared goal.": "Hyväntekeväisyysajo on nyt treeninä: jokainen laite vie kohti yhteistä tavoitetta.",
   "Send to the ergs puts the workout on every monitor. Start runs the same countdown on every phone.": "Lähetä laitteisiin vie treenin jokaiseen monitoriin. Aloita käynnistää saman lähtölaskennan joka puhelimessa.",
   "Results open here when the workout ends. You can share them or save them as a file.": "Tulokset aukeavat tähän, kun treeni päättyy. Voit jakaa ne tai tallentaa tiedostoksi.",
-  "Raising money? Here every calorie turns into food on a live stream. The setup has three steps.": "Keräätkö rahaa? Täällä jokainen kalori muuttuu ruoaksi livelähetyksessä. Asetuksissa on kolme vaihetta.",
+  "Raising money? Turn this on, and every calorie becomes food on a live stream. The ride gets its own tab.": "Keräätkö rahaa? Kytke tämä päälle, niin jokainen kalori muuttuu ruoaksi livelähetyksessä. Ajo saa oman välilehden.",
   "No erg nearby? Open this and try the app with a demo erg.": "Eikö laitetta ole lähellä? Avaa tämä ja kokeile sovellusta demolaitteella.",
   "You can see this tour again here. Have a good workout!": "Tämän esittelyn voi katsoa uudelleen täältä. Hyvää treeniä!" });
 const Tour = {
@@ -30,7 +30,7 @@ const Tour = {
       ["erg", "#woBox", "The charity ride is the workout now: every erg goes towards the shared goal.", () => isCoach() && CE.on],
       ["erg", "#woBtn", "Send to the ergs puts the workout on every monitor. Start runs the same countdown on every phone.", isCoach],
       ["res", "#tabbar [data-t=res]", "Results open here when the workout ends. You can share them or save them as a file."],
-      ["str", "#tabbar [data-t=str]", "Raising money? Here every calorie turns into food on a live stream. The setup has three steps.", () => !CE.on], this.demo, this.last
+      ["set", "#chSw", "Raising money? Turn this on, and every calorie becomes food on a live stream. The ride gets its own tab.", () => !CE.on], this.demo, this.last
     ] : [
       ["erg", "#ergCard .ath", "Tap + Athlete and add your name. It shows on the leaderboard.", () => !S.name],
       ["erg", "#how,#eConn", "Connect the phone to the PM5. The moving picture shows which buttons to press on the monitor. Then tap Connect to the erg.", () => canBle() && !erg, "#how .hf"],
