@@ -3,7 +3,6 @@ const chOpen = {}, STEPS = ["Goal", "Riders", "Stream"];
 const chCard = (h, x, id) => `<div class="card"${id ? ` id="${id}"` : ""}><h2>${T(h)}</h2>${x}</div>`;
 const chFld = (id, l, v, mode) => `<div class="fld"><span>${l}</span><input type="text" id="${id}" ${mode ? 'inputmode="decimal"' : 'style="width:55%"'} value="${esc(v)}"></div>`;
 const chChoice = (id, list, now) => `<div class="seg" id="${id}">${list.map(([k, n]) => `<button data-v="${k}" class="${now === k ? "sel" : ""}">${T(n)}</button>`).join("")}</div>`;
-const chTryBtn = () => `<div class="row"><button id="chTry">${T("Try with test data")}</button></div><p class="note">${T("Shows the stream picture with made-up riders for a minute. Nothing is saved.")}</p>`;
 const chJoined = () => evIn() && !EM.main;                          // this gym joined an event: the goal comes from the main screen
 const chHead = () => `${CE.done ? `<h2>${T("Change the setup")}</h2>` : ""}<div class="steps ${CE.done ? "tabs" : ""}">${STEPS.map((n, i) => `<button data-step="${i + 1}" class="${CE.step === i + 1 ? "sel" : !CE.done && i + 1 < CE.step ? "ok" : ""}">${CE.done ? "" : `<i>${i + 1 < CE.step ? "✓" : i + 1}</i>`}${T(n)}</button>`).join("")}</div>`;   // numbered steps the first time, plain tabs when something is changed
 const chFoot = (next, back) => `<div class="row" style="margin-top:16px">${back ? `<button data-step="${back}">${T("Back")}</button>` : `<button id="chOff">${T("Cancel")}</button>`}${next}</div>`;
@@ -12,7 +11,7 @@ function chIntro() {
   const old = chWhole();
   return chCard("Charity ride", `<p style="margin:4px 0 10px">${T("Every calorie biked turns into food, and people can follow it on a live stream.")}</p>${old >= 1 ? `<div class="row"><button class="p big" id="chGoOn">${T("Continue the last ride ({0} kcal)", nf(old, 0))}</button></div><div class="row"><button id="chSetup">${T("Set up a new ride")}</button></div>` : `<div class="row"><button class="p big" id="chSetup">${T("Set up a charity ride")}</button></div><p class="note">${T("Three steps: goal, riders, stream.")}</p>`}`)
     + chCard("Is another gym already setting it up?", `<p class="note">${T("Type the event code you got from them. They set the goal, you add your riders.")}</p><div class="row"><input type="text" id="evCode" maxlength="4" placeholder="C___" autocapitalize="characters" autocomplete="off" aria-label="${T("Event code")}" style="width:7em"><button id="evJoin">${T("Join the event")}</button></div>`)
-    + chCard("Just looking?", chTryBtn()) + `<details class="card" id="chBk"><summary class="note">${T("Did the coach's phone break? Open its backup file")}</summary><div class="row"><button id="bkLoad">${T("Open a backup file")}</button></div></details>`;
+    + chCard("Just looking?", Rehearse.html()) + `<details class="card" id="chBk"><summary class="note">${T("Did the coach's phone break? Open its backup file")}</summary><div class="row"><button id="bkLoad">${T("Open a backup file")}</button></div></details>`;
 }
 function chStep1() {
   if (chJoined()) return `<h3>${T("The main screen of the event sets the goal")}</h3><p style="font-size:20px"><b>${chGoalText(chView())} · ${esc(chView().food)}</b></p>`;
@@ -26,7 +25,7 @@ function chStep2() {
     <h3>${evIn() ? T("Code for the riders in your gym") : T("Code for the riders")}</h3><div class="wodbig ev4">${esc(Wod.code)}</div><p class="note">${T("Each rider opens the link on the phone at the erg and connects the phone to the PM5.")}</p><div class="row"><button class="p" id="wShare">${T("Share the code")}</button></div><div id="chErgs"></div>`;
 }
 function chStep3() {
-  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${chTryBtn()}
+  return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${Rehearse.html()}
     <details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
 }
 function chRide() {
@@ -36,6 +35,7 @@ function chRide() {
     + chCard("Who earned the most", `${chChoice("chTb", [...(evIn() ? [["gym", "Gyms"]] : []), ["athlete", "Athletes"], ["team", "Teams"]], CE.tb)}<div id="chTeam"></div><p class="note">${T("Set a team by tapping the athlete's name on the WOD Code tab.")}</p>`)
     + (evIn() ? chCard("Gyms in the event", `<div id="evList"></div>`) : "")
     + chCard("Setup of the ride", row("Goal", `${chGoalText(chView())} · ${esc(chView().food)}`) + row("Code for the riders", esc(Wod.code || "–")) + (evIn() ? row("Event code", EM.code) : "") + `<div class="row"><button data-step="1">${T("Change the setup")}</button></div>`, "chCard2")
+    + chCard("Rehearse the stream", Rehearse.html())
     + `<details class="card" id="chFix"><summary class="note">${T("Backup, corrections and ending")}</summary>
       <h3>${T("Backup")}</h3><p class="note">${T("Totals are saved on this phone all the time. In an event every coach's phone also keeps every gym's total. A file is for the case that this phone breaks: open it on another phone, and that phone takes its place.")}</p><div class="row"><button id="bkSave">${T("Save a backup file")}</button><button id="bkLoad">${T("Open a backup file")}</button></div>
       <h3>${T("Set what is already done")}</h3><p class="note">${T("If a phone crashed or its data is gone, type the totals here. Counting goes on from them.")}${evIn() ? " " + T("In an event, type only what your own gym has done.") : ""}</p>${chFld("chDoneV", CE.tu === "kg" ? T("Done (kg)") : T("Done (kcal)"), "", 1)}${chFld("chDoneE", T("Eaten (pieces)"), "", 1)}<div class="row"><button id="chSet">${T("Set")}</button></div>
@@ -63,7 +63,7 @@ function renderChar() {
   const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".")), on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; }, seg = (id, f) => on(id, "onclick", e => { const b = e.target.closest("button"); if (b) f(b.dataset.v); });
   c.querySelectorAll("[data-step]").forEach(b => b.onclick = () => chGoStep(+b.dataset.step));
   c.querySelectorAll("details").forEach(d => { d.open = !!chOpen[d.id]; d.ontoggle = () => { chOpen[d.id] = d.open; }; });
-  on("chTry", "onclick", () => streamView("test")); on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
+  on("bkSave", "onclick", bkSave); on("bkLoad", "onclick", bkPick);
   on("chSetup", "onclick", async () => { if (chWhole() >= 1 && !await ask(T("The last ride's {0} kcal are set to zero. Go on?", nf(chWhole(), 0)), true)) return; if (evIn()) evLeave(); chZero(); chOldKuula(); chTurn(true, 1); scrollTo(0, 0); });
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (!CE.step && !await ask(T("Turn the charity ride off? The totals stay, and you can continue later."), true)) return; chTurn(false); });

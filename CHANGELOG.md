@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.18.0
+- Charity: "Rehearse the stream" replaces "Try with test data". A whole ride in four minutes with made-up riders who get on and off: slow at first, then fast to the goal, the full jar for 20 seconds, and again from the start. The picture says all the time that it is a rehearsal.
+- "Share the rehearsal link" gives a link for PRISM Live or OBS that carries the goal, food, texts, towers and sound of the setup. It needs no coach's phone, so it does not try the connection between phones.
+
 ## v0.17.0
 - Several gyms: the stream picture opened from a link follows the event. If its gym's phone is silent for 12 seconds it goes to another gym's coach, which has the same total, and stays there. It remembers the gyms over a reload. Needs 0.17.0 on the coaches' phones.
 - `test/event`: a round where the main phone goes silent, nobody takes over and the picture is also reloaded.
