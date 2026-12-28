@@ -1,9 +1,9 @@
 # Changelog
 
-## v0.19.0
+## v0.20.0
 - Charity: the donation link shows as a QR code on the stream picture, and the sponsor can have a logo. Both are optional and are set in the Stream step, where the code can be tried before the event. The donation link and the sponsor's name moved there from the Goal step.
 - The QR code is made in the app and holds the link as it was typed. A donation link can now have 200 characters (before 80). Anything that is not a web address, such as a MobilePay number, still shows as text.
-- The logo is made small on the coach's phone and is asked for once by each screen that needs it. In an event every coach's phone keeps a copy, so it is still there when the stream moves to another gym. It is in the backup file too. Every coach's phone needs 0.19.0.
+- The logo is made small on the coach's phone and is asked for once by each screen that needs it. In an event every coach's phone keeps a copy, so it is still there when the stream moves to another gym. It is in the backup file too. Every coach's phone needs 0.20.0.
 
 ## v0.18.0
 - Setup has a switch "Use the charity ride". While it is off, the Charity tab and everything about the ride is hidden. It is off unless a ride is already on. The ride can also be turned off on the WOD tab and at the bottom of the Charity tab. Totals stay, and the ride can be continued.
