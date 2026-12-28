@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.16.1
+- The gym or team saved for an athlete shows in small text under the name: on the athlete buttons, the leaderboard and in results. It is saved with new results; older ones don't have it. The full-screen live views are unchanged.
+
 ## v0.16.0
 - The live screen and the stream picture have the same bar on top with Back. The phone's Back button closes them too, and returns to the tab they were opened from.
 - Charity ride: Live screen and Live stream side by side on the WOD and Charity tabs, End below them. Each view has a button to the other.

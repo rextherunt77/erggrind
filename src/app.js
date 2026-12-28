@@ -1,4 +1,4 @@
-const VERSION = "0.16.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.16.1", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -12,7 +12,7 @@ const aid = (() => { let a = qp.get("stream") ? null : load("eg_aid", null); if 
 if (!Array.isArray(S.names)) S.names = []; if (!S.teams || typeof S.teams !== "object") S.teams = {};   // teams: athlete name -> team
  if (S.name && !S.names.includes(S.name)) S.names.push(S.name);
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
-const teamOf = n => S.teams[n] || "";
+const teamOf = n => S.teams[n] || "", under = t => t ? `<small class="gym">${esc(t)}</small>` : "";   // under: a gym or team in small text below the name
 function setTeam(n, t) { t = cleanName(t); if (t) S.teams[n] = t; else delete S.teams[n]; }
 function setName(n, old) {                                        // old: rename this one, else add or choose
   n = cleanName(n); if (!n) return; myTick(true); const i = S.names.indexOf(old); if (i >= 0) S.names[i] = n; else S.names.push(n);
@@ -170,7 +170,7 @@ let saved = 0;
 function saveSession() {
   if (X.w.ch) return;                                              // the charity total is kept with the event
   if (!X.go || saved === X.sid && X.phase !== "done") return; const ls = Object.values(lanes).filter(l => l.t > 0); if (!ls.length) return;
-  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (l.tri) { r.tri = l.tri; r.m = X.w.ord[0]; } if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
+  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.tm) r.tm = l.tm; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (l.tri) { r.tri = l.tri; r.m = X.w.ord[0]; } if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
   const h = load("eg_hist", []).filter(x => x.sid !== e.sid); h.push(e); while (h.length > 60) h.shift();
   while (!store("eg_hist", h) && h.length > 1) h.shift();
   if (saved !== X.sid && S.tab === "erg") { closeLive(); showTab("res"); } saved = X.sid; renderRes(); renderHist();
@@ -181,7 +181,7 @@ const day = t => new Date(t).toLocaleString(S.lang === "fi" ? "fi-FI" : [], { da
 function table(e) {
   if (isTri(e.w)) return triTable(e);
   const w = e.w, two = !timed(w);
-  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
+  let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span>${under(l.tm)}</td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
   const iv = e.lanes.filter(l => l.ivs && l.ivs.length > 1);
   if (iv.length) { const N = Math.max(...iv.map(l => l.ivs.length)); h += `<h2 style="margin-top:14px">${T("Rounds")}</h2><div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th>${Array.from({ length: N }, (_, i) => `<th>${i + 1}</th>`).join("")}</tr></thead><tbody>${iv.map(l => `<tr><td></td><td>${esc(l.n)}</td>${Array.from({ length: N }, (_, i) => `<td>${l.ivs[i] ? (w.u === "s" ? l.ivs[i][1] + " m" : ft(l.ivs[i][0], 1)) : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   return h;
@@ -335,7 +335,7 @@ function board(w, big) {
     else v = `<span style="font-size:.75em;color:${l.s === 3 ? "var(--ok)" : l.s >= 8 ? "var(--warn)" : "var(--mut)"}">${l.s === 3 ? "✓ " : ""}${st}</span>`;
     const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.tri && l.tri.k < 3) sb.push(T("{0} of 3 ergs", l.tri.k)); else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
     if (l.early) sb.push(`<span class="warn">${T("early start")}</span>`); if (old) sb.push(`<span class="warn">${T("no signal")}</span>`);
-    return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small></span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
+    return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small>${big ? "" : under(l.tm)}</span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
   }).join("") + "</div>";
 }
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
@@ -351,7 +351,7 @@ function renderErg() {
     const tri = triForm(), need = !tri || triMiss(tri).length;
     h += ergList() + (need && canBle() ? `<div class="row"><button id="eConn" class="${tri ? "p" : ""}" ${my.linking ? "disabled" : ""}>${T("Connect another erg")}</button></div>` : "") + (need && pool.some(g => g.tr.go) ? `<div class="row">${TRI_M.filter(m => !triErg(m)).map(m => `<button data-demo="${m}">Demo ${MN[m]}</button>`).join("")}</div>` : "") + (tri ? triSex() : "") + (l && !tri ? `<div style="margin-top:10px">${tiles(l)}</div>` : "");
   }
-  h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}">${esc(n)}${n === S.name ? " ✎" : ""}</button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
+  h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}"><span>${esc(n)}${n === S.name ? " ✎" : ""}${under(teamOf(n))}</span></button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
   if (my.err) h += `<p class="note bad">${esc(my.err)}</p>`;
   if (erg && my.bad && !isTri(X.w)) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
   paint($("ergCard"), h); How.mount();

@@ -43,7 +43,7 @@ function chRide() {
 }
 function chErgs() {                                                // step 2: who is connected
   const e = $("chErgs"); if (!e) return; const ls = Object.values(lanes).sort((a, b) => a.ci - b.ci), st = ST();
-  paint(e, ls.length ? `<p style="margin:10px 0 4px"><b>${T("{0} ergs connected", ls.length)}</b></p>` + ls.map(l => `<div class="ev"><span class="dot ${l.s === 3 || l.s === 4 ? "on" : "wait"}"></span><span><b>${esc(l.n)}</b><small>${MN[l.m]}${st[l.s] ? " · " + st[l.s] : l.s === 4 ? " · " + T("riding") : ""}</small></span></div>`).join("") : `<p class="note">${T("No ergs yet. They show here when they connect, also after the start.")}</p>`);
+  paint(e, ls.length ? `<p style="margin:10px 0 4px"><b>${T("{0} ergs connected", ls.length)}</b></p>` + ls.map(l => `<div class="ev"><span class="dot ${l.s === 3 || l.s === 4 ? "on" : "wait"}"></span><span><b>${esc(l.n)}</b><small>${l.tm ? esc(l.tm) + " · " : ""}${MN[l.m]}${st[l.s] ? " · " + st[l.s] : l.s === 4 ? " · " + T("riding") : ""}</small></span></div>`).join("") : `<p class="note">${T("No ergs yet. They show here when they connect, also after the start.")}</p>`);
 }
 function chZero() { up({ ev: evId(), by: {}, who: {}, base: 0, floor: 0, eaten: 0 }); }
 function up(o) { Object.assign(CE, o); chSave(); evPush(); chSend(true); chStat(); chMeans(); if (CE.on && !$("woBox").contains(document.activeElement)) renderSetup(); drawLive(); }

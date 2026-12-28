@@ -1,4 +1,5 @@
 const NEWS = [
+ ["0.16.1", ["An athlete's gym or team shows in small text under the name: on the WOD tab, the leaderboard and in results."], ["Urheilijan sali tai joukkue näkyy pienellä nimen alla: WOD-välilehdellä, tulostaululla ja tuloksissa."]],
  ["0.16.0", ["The live screen has a Back button on top, and the phone's own Back button closes it instead of the app.", "Charity: Live stream is next to Live screen, and opens inside the app."], ["Livenäytön yläreunassa on Takaisin-painike, ja puhelimen oma takaisin-painike sulkee näytön eikä sovellusta.", "Hyväntekeväisyys: Livelähetys on Livenäytön vieressä ja aukeaa sovelluksen sisällä."]],
  ["0.15.2", ["Charity guide: the falling vihreä kuula now shows. It was there in 0.15.1, but had already landed before you got to the step."], ["Keräyksen opas: putoava vihreä kuula näkyy nyt. Se oli jo versiossa 0.15.1, mutta ehti pudota ennen kuin vaihe aukesi."]],
  ["0.15.1", ["The animated guides: the numbers count up, the bar moves along, and a vihreä kuula drops into the cup."], ["Animoidut oppaat: luvut juoksevat ylöspäin, palkki kulkee mukana ja vihreä kuula putoaa kuppiin."]],
