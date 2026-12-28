@@ -14,14 +14,15 @@ function tcx(e, l, text) {
     const pts = [point(q.a + q.off, q.d0, first), ...p.map(r => point(r[0] + q.off, d = Math.max(d, Math.min(q.d1, r[1])), r)), point(q.b + q.off, q.d1, end)];
     return `<Lap StartTime="${at(q.a + q.off)}"><TotalTimeSeconds>${+(q.b - q.a).toFixed(1)}</TotalTimeSeconds><DistanceMeters>${q.d1 - q.d0}</DistanceMeters><Calories>${kcal}</Calories>${laps.length === 1 && l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${pts.join("\n")}\n</Track></Lap>`;
   }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${at(0)}</Id>${body}<Notes>${x(text)}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" && e.w.k !== "tri" ? "Biking" : "Other"}"><Id>${at(0)}</Id>${body}<Notes>${x(text)}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
 }
 if (typeof module === "object" && module.exports) module.exports = { tcx };
 
 let sdTab = typeof load === "function" ? load("eg_send", "wod") : "wod"; const sdWho = {};
 const sdLane = (e, key) => e.lanes.find(l => l.id === (sdWho[key] || aid)) || e.lanes[0];
-const sdTitle = (e, l) => `${MN[l.m]} ${title(e.w)}: ${resVal(e.w, l)}`;
+const sdTitle = (e, l) => `${isTri(e.w) ? "" : MN[l.m] + " "}${title(e.w)}: ${resVal(e.w, l)}`;
 function sdText(e, l) {
+  if (isTri(e.w) && l.tri) return [...triText(e, l), ...e.lanes.length > 1 ? [T("Place {0} of {1}", placeOf(e.w, e.lanes, l), e.lanes.length)] : [], "ERGGrind, " + day(e.at)].join("\n");
   const w = e.w, o = [sdTitle(e, l)], z = [];
   if (!timed(w)) z.push(ft(l.t, 1)); z.push(l.d + " m", l.cal + " cal"); o.push(z.join(" · "));
   const a = [T("Pace") + " " + pace(l)]; if (l.w) a.push(l.w + " W"); if (l.r) a.push(l.r + " " + rateU(l.m)); if (l.h) a.push(T("HR") + " " + l.h); o.push(a.join(" · "));

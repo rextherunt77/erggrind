@@ -11,7 +11,7 @@ async function bkLoad(text) {
   const ce = Object.assign({}, EV0, Object.fromEntries(Object.keys(EV0).map(k => [k, typeof o.ce[k] === typeof EV0[k] ? o.ce[k] : EV0[k]]))), kcal = ce.base + Object.values(ce.by).reduce((s, x) => s + x.b + x.l, 0);
   if (!await ask(T("Saved {0}: {1} kcal. This phone takes the place of the one that saved it, and what is counted here now is replaced. Close ERGGrind on the old phone first.", new Date(o.at).toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB"), nf(kcal, 0)), true)) return;
   const e = o.em; let em = null; if (ok(e) && /^C[A-Z0-9]{3}$/.test(e.code) && ok(e.cfg) && ok(e.gyms)) em = { code: e.code, main: !!e.main, name: cleanName(e.name), cfg: { rev: 0, by: "", run: String(e.cfg.run || "").slice(0, 12) }, gyms: {} };
-  Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; if (erg) erg.drop();
+  Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; pool.forEach(g => g.drop());
   if (em) { EM = em; evCfg({ ...e.cfg, rev: Math.max(1, +e.cfg.rev || 0) }); for (const id in e.gyms) if (id !== o.aid) evGym(id, e.gyms[id]); ce.back = 1; em = { ...EM, main: e.main && EM.cfg.by === o.aid }; }
   if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; save(); bkBusy = true;
   try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }

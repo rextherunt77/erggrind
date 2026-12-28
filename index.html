@@ -242,6 +242,19 @@ body.test #stTow{top:5.5em}#stTest{z-index:1}@media (orientation:portrait){body.
 #tourBox{position:fixed;left:12px;right:12px;max-width:560px;margin:auto;background:#1b2027;border:1px solid var(--acc);border-radius:14px;padding:14px;font-size:15px;line-height:1.45}#tour.ask #tourBox{top:50%;transform:translateY(-50%)}#tour.ask #tourT{font-size:18px;font-weight:700}
 #tourBox .tb2{display:flex;justify-content:space-between;align-items:center;margin-top:10px}#tourBox small{color:var(--mut)}#tourBox .tb2 button{padding:11px 16px}
 @media (prefers-reduced-motion:reduce){#tourHole{transition:none}}
+/* several ergs on one phone, and the live screen of Mikko's Triangle */
+.ergs{display:grid;gap:6px;margin-top:10px}.er{display:flex;align-items:center;gap:8px;background:#111418;border-radius:12px;padding:7px 8px 7px 12px;min-height:50px}.er .note{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.er button{padding:9px 11px;font-size:13px}.er.no{opacity:.75}.er .use{color:var(--ok);font-size:13px;font-weight:600}
+#wo{min-width:0;flex:0 1 auto}#triSx{align-items:center}#triSx span{flex:1}.triL{color:var(--acc)}.triR{margin-top:8px}
+#lvMe .tri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:1.2cqh;text-align:center;font-variant-numeric:tabular-nums;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));--c:#28323e}
+#lvMe .tri .up{background:var(--c);border-radius:18px;padding:1.6cqh 10px;color:#fff;transition:background-color .3s}#lvMe .tri[style*="--c"] .up{color:var(--ink)}
+.tri .big{font-size:min(15cqw,8cqh);font-weight:800;line-height:1.1}.tri .tm{font-size:min(36cqw,19cqh);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.tri .cal{font-size:min(7cqw,4cqh);font-weight:700}.tri .cal b{font-size:min(14cqw,8cqh);line-height:1.1}.tri .cal small{font-size:.7em}.tri .nx{font-size:min(6.5cqw,3.6cqh);font-weight:700}
+#lvMe .tri .nums{grid-template-columns:repeat(3,1fr);margin:0}.tri .bw{color:var(--warn);font-weight:600;font-size:16px}
+.tri .av{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tri .av div{background:#0d1014;border-radius:12px;padding:1cqh 4px;border-top:4px solid var(--k)}.tri .av>.on{box-shadow:0 0 0 2px var(--k)}
+.tri .av span{font-size:15px;font-weight:700}.tri .av b{display:block;font-size:min(9cqw,5cqh);font-weight:800;line-height:1.15}.tri .av small{color:var(--mut);font-size:12px}
+.tri .rd{display:flex;gap:5px}.tri .rd i{flex:1;height:8px;border-radius:4px;background:#333b46}.tri .rd .dn{background:#e9edf2}.tri .rd .on{background:var(--acc)}
+@container (min-width:760px){.tri .big{font-size:min(7cqw,9cqh)}.tri .tm{font-size:min(15cqw,24cqh)}#lvMe .tri .hd{display:flex}}
 </style></head>
 <body>
 <header><h1><img src="icons/erggrind-icon.svg" width="26" height="26" alt="" style="margin-right:7px"><span class="wm">ERG<b>GRIND</b></span>&nbsp;<small id="ver" style="color:var(--mut);font-weight:500;letter-spacing:0"></small></h1><div class="pill"><button id="runPill" style="display:none"></button><button id="wodBadge"></button>
@@ -416,7 +429,8 @@ const PM5 = (() => {
       this.dev.addEventListener("gattserverdisconnected", () => { this.rx = null; this.onclose(); });
       this.name = this.dev.name || "PM5";
     }
-    async open() {
+    open() { const p = Ble.q.then(() => this.link(), () => this.link()); Ble.q = Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, 20000))]); return p; }   // one at a time: phones do badly with several links being made at once
+    async link() {
       const lim = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
       const g = await lim(this.dev.gatt.connect(), 15000);
       const ctl = await g.getPrimaryService(uuid("0020")), row = await g.getPrimaryService(uuid("0030"));
@@ -430,12 +444,14 @@ const PM5 = (() => {
     close() { try { this.dev && this.dev.gatt.disconnect(); } catch (e) { } }
   }
 
+  Ble.q = Promise.resolve();
+
   /* ---- one erg: keeps workout totals over intervals, programs workouts, tells when the piece ends ----
      onchange(), onend({official, done, t, d, cal, watts, rate, hr, iv}): called at the end and again with the monitor's own summary */
   class Erg {
     constructor(tr) {
       this.tr = tr; this.on = false; this.lost = false; this.m = null; this.q = Promise.resolve(); this.busy = false;
-      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = () => { }; this.c0 = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
+      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = this.onraw = () => { }; this.c0 = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
       tr.onmux = v => { try { this.data(parse(v)); } catch (e) { this.log("data " + e); } };
       tr.onctl = v => this.ctl(v); tr.onclose = () => this.closed();
     }
@@ -445,7 +461,7 @@ const PM5 = (() => {
     async connect() { this.log("ble connecting"); await this.tr.open(); this.on = true; this.lost = false; this.log("ble connected"); this.onchange(); }
     async closed() {
       if (!this.on || this.quit) return; this.on = false; this.lost = true; this.log("ble lost"); this.onchange();
-      for (let i = 0; i < 40 && !this.quit; i++) { try { await this.connect(); return; } catch (e) { this.log("reconnect " + (e.message || e)); await new Promise(r => setTimeout(r, Math.min(1000 + i * 500, 5000))); } }
+      for (let i = 0; (i < 40 || this.keep && this.keep()) && !this.quit; i++) { try { await this.connect(); return; } catch (e) { this.log("reconnect " + (e.message || e)); await new Promise(r => setTimeout(r, Math.min(1000 + i * 500, 5000))); } }
       this.lost = false; this.onchange();
     }
     drop() { this.quit = true; this.on = this.lost = false; this.tr.close(); this.onchange(); }
@@ -466,7 +482,7 @@ const PM5 = (() => {
         else if (!this.ended && !this.busy && o.ws === 11 && this.t > 0) this.end(false);
         this.wake = this.wake.filter(f => !f());
       } else if (o.id === 0x32) { this.speed = o.speed; this.pace500 = o.pace500; this.rate = o.rate; this.hr = o.hr; if (o.hr && this.riding) { this.hrs[0] += o.hr; this.hrs[1]++; } this.rest = o.rest; if (o.avgW) this.avgW = o.avgW; if (o.mt != null) this.m = machine(o.mt); }
-      else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); }
+      else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); this.onraw(o.cal); }
       else if (o.id === 0x36) { this.watts = o.watts; this.calh = o.calh || Math.round(o.watts * 3.4416 + 300); this.wAt = Date.now(); }
       if (o.id === 0x37 && o.st > 0 && this.type !== 8 && !this.ended) this.sp = { d: this.d, c: this.cal };   // a split ended: the monitor's split numbers start again
       if (o.id === 0x37 && this.type === 8 && o.st > 0) { const i = this.ivs.findIndex(x => x.no === o.no); const x = { no: o.no, t: o.st, d: o.sd }; if (i >= 0) this.ivs[i] = x; else this.ivs.push(x); }
@@ -520,7 +536,7 @@ if (typeof module !== "undefined") module.exports = PM5;
 class SimErg {
   constructor(kind = "bike", watts = 180, speedup = 1) {
     this.kind = kind; this.w0 = watts; this.prof = typeof window === "object" && window.SIM_PROFILE || null; this.x = speedup; this.name = "Demo " + kind; this.onmux = this.onctl = this.onclose = () => { };
-    this.p = { type: 1, list: [] }; this.cur = {}; this.tog = 0; this.idle();
+    this.p = { type: 1, list: [] }; this.cur = {}; this.tog = 0; this.push = 1; this.idle();
   }
   async pick() { } 
   async open() { this.live = true; clearInterval(this.iv); this.last = Date.now(); this.iv = setInterval(() => this.tick(), 50); }
@@ -550,10 +566,10 @@ class SimErg {
     const g = this.p.list[this.i] || {}, iv = this.p.type === 8;
     if (this.ws === 0 && this.run) this.t = this.d = 0, this.linger = 0, this.ws = iv ? (g.u === "s" ? 4 : 5) : 1;
     if (PM5.RIDING(this.ws)) {
-      const W = this.w0 * (1 + .12 * Math.sin((this.T + this.t) / 9) + .05 * Math.sin((this.T + this.t) * 1.7)); this.w = W;
-      let h = dt; const target = Math.cbrt(W / 2.8) * (this.kind === "bike" ? 2 : 1); this.v += (target - this.v) * Math.min(1, dt / 1.5);
+      const W = this.w0 * (1 + .12 * Math.sin((this.T + this.t) / 9) + .05 * Math.sin((this.T + this.t) * 1.7)); this.w = W * this.push;
+      let h = dt; const target = !this.push ? 0 : Math.cbrt(W / 2.8) * (this.kind === "bike" ? 2 : 1); this.v += (target - this.v) * Math.min(1, dt / 1.5);
       const P = this.prof; if (P) { const at = (this.T + this.t) % P[P.length - 1][0]; let q = P[0]; for (const r of P) { if (r[0] > at) break; q = r; } this.v = q[1] || .1; this.w = q[2]; this.pr = q[3]; this.ph = q[4]; }   // a recorded workout: [seconds, m/s, watts, rate, heart rate]
-      const cps = (W * 4 * .8604 + 300) / 3600;
+      const cps = !this.push ? 0 : (W * 4 * .8604 + 300) / 3600;
       if (g.u === "m" && this.d + this.v * h >= g.v) h = (g.v - this.d) / this.v; if (g.u === "s" && this.t + h >= g.v) h = g.v - this.t; if (g.u === "c" && this.c + cps * h >= g.v) h = (g.v - this.c) / cps;
       this.t += h; this.d += this.v * h; this.c += cps * h; this.cSum += cps * h; this.wSum += this.w * h;
       if (g.u && (g.u === "m" ? this.d : g.u === "s" ? this.t : this.c) >= g.v - 1e-6) {
@@ -608,6 +624,7 @@ const FI = {
 "Send a result": "Lähetä tulos", "Copy result: {0}": "Kopioi tulos: {0}", "Copy notes": "Kopioi muistiinpanot", "Copy title": "Kopioi otsikko", "Save the file": "Tallenna tiedosto", "Open {0}": "Avaa {0}", "Copying did not work": "Kopiointi ei onnistunut", "Place {0} of {1}": "Sija {0}/{1}", "WODconnect can't take a file. Log your result there as usual, and paste the result and the notes.": "WODconnect ei ota vastaan tiedostoa. Kirjaa tulos siellä tavalliseen tapaan ja liitä tulos ja muistiinpanot.", "Save the file, open Strava's upload page in the browser and pick the file. Then paste the title and the text, and check the sport. If the Strava app opens instead, type strava.com/upload in the browser.": "Tallenna tiedosto, avaa Stravan lataussivu selaimessa ja valitse tiedosto. Liitä sitten otsikko ja teksti ja tarkista laji. Jos Strava-sovellus aukeaa, kirjoita selaimeen strava.com/upload.", "Save the file, open Garmin Connect in the browser (not the app), choose Import Data and pick the file. Then set the activity type and paste the notes.": "Tallenna tiedosto, avaa Garmin Connect selaimessa (ei sovelluksessa), valitse Tuo tiedot ja valitse tiedosto. Aseta sitten suorituksen tyyppi ja liitä muistiinpanot.", "If your watch recorded this workout too, skip the file, or it will be there twice.": "Jos kellosi tallensi saman treenin, jätä tiedosto väliin, muuten treeni näkyy kahdesti."
 };
 const NEWS = [
+ ["0.14.0", ["One phone can now connect to several ergs. Tap Connect another erg.", "New ready-made workout: Mikko's Triangle. A minute on each of the three ergs and a minute of rest, 10 rounds. The phone calls the changes and shows calories per round, your averages and your level."], ["Yksi puhelin voi nyt yhdistää useaan laitteeseen. Napauta Yhdistä toinen laite.", "Uusi valmis treeni: Mikko's Triangle. Minuutti kullakin kolmesta laitteesta ja minuutti lepoa, 10 kierrosta. Puhelin kuuluttaa vaihdot ja näyttää kierrosten kalorit, keskiarvot ja tasosi."]],
  ["0.13.0", ["Send a result to WODconnect, Strava or Garmin: under Results and in History. Copy the text, or save the workout file and upload it."], ["Lähetä tulos WODconnectiin, Stravaan tai Garminiin: Tulokset-näkymässä ja historiassa. Kopioi teksti tai tallenna treenitiedosto ja lataa se palveluun."]],
  ["0.12.1", ["The ready-made workout you tap, such as 5 × 500 m, now shows as selected."], ["Napauttamasi valmis treeni, kuten 5 × 500 m, näkyy nyt valittuna."]],
  ["0.12.0", ["A short tour for new users, with its own steps for riders and for coaches. See it any time: Setup, Show the tour again."], ["Lyhyt esittely uusille käyttäjille, omat vaiheet urheilijoille ja valmentajille. Katso se milloin vain: Asetukset, Näytä esittely uudelleen."]],
@@ -625,7 +642,7 @@ const NEWS = [
  ["0.2.0", ["Athletes: keep several names on one phone and tap who is on the erg. The coach can change a name too.", "Navigation, updates and installing work like in the other Grind apps."], ["Urheilijat: pidä useita nimiä samassa puhelimessa ja napauta, kuka on laitteella. Myös valmentaja voi vaihtaa nimen.", "Navigointi, päivitykset ja asennus toimivat kuten muissa Grind-sovelluksissa."]],
  ["0.1.0", ["First version: live PM5 data, workouts sent by the coach, WOD Code rooms, results and history."], ["Ensimmäinen versio: PM5:n livedata, valmentajan lähettämät treenit, WOD-koodit, tulokset ja historia."]]
 ];
-const VERSION = "0.13.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.14.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -654,6 +671,7 @@ const T = (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), S.l
    k one|iv|free, u m|s|c, v amount, n rounds, r rest s, sc score of a timed piece m|c, x2 BikeErg rides double metres, clk ranking clock pm|go */
 function cleanW(o) {                                              // also run on what other phones send
   const n = (x, a, b, d) => { x = Math.round(+x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; }; o = o || {};
+  if (o.k === "tri") { const n_ = n(o.n, 1, 12, 10), M3 = ["row", "ski", "bike"], ord = Array.isArray(o.ord) && o.ord.length === 3 && M3.every(m => o.ord.includes(m)) ? o.ord.slice() : M3; return { k: "tri", u: "s", v: n_ * 240 - 60, n: n_, r: 60, sc: "c", x2: false, clk: "pm", ord }; }
   const w = { k: ["one", "iv", "free"].includes(o.k) ? o.k : "one", u: ["m", "s", "c"].includes(o.u) ? o.u : "m", sc: o.sc === "c" ? "c" : "m", x2: !!o.x2, clk: o.clk === "go" ? "go" : "pm" }, L = PM5.LIM[w.u];
   if (o.ch) return { ...w, k: "free", ch: 1, v: W0.v, n: 5, r: 60, x2: false }; w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
   w.n = n(o.n, 2, 50, 5); w.r = n(o.r, 0, 595, 60); return w;
@@ -665,6 +683,7 @@ const ft = (s, dec) => { s = Math.max(0, s); const k = dec ? 10 : 1; s = Math.fl
 const amount = (u, v) => u === "s" ? ft(v) : v + (u === "m" ? " m" : " cal");
 function title(w) {
   if (w.ch) { const v = chView(); return T("Charity ride") + (v ? " · " + chGoalText(v) : ""); }
+  if (isTri(w)) return "Mikko's Triangle" + (w.n === 10 ? "" : " · " + (w.n === 1 ? T("1 round") : T("{0} rounds", w.n)));
   const a = amount(w.u, w.v), t = w.k === "free" ? T("Free") : w.k === "one" ? a : `${w.n} × ${a}${w.r ? " / " + ft(w.r) + " " + T("rest") : ""}`;
   return t + (w.k !== "free" && w.u === "s" ? " · " + T(w.sc === "c" ? "max cal" : "max metres") : "") + (w.x2 && w.u !== "c" && w.k !== "free" ? " · BikeErg ×2" : "");
 }
@@ -687,15 +706,15 @@ const placeOf = (w, ls, l) => 1 + ls.filter(o => better(w, o, l) < 0).length;
 
 /* ================= session: what the coach decides, the same on every phone =================
    phase idle -> set (on the ergs) -> run (go = coach's clock at GO) -> done */
-let X = { sid: 0, phase: "idle", w: cleanW(S.w), go: 0 };
+S.w = cleanW(S.w); let X = { sid: 0, phase: "idle", w: cleanW(S.w), go: 0 };
 let off = 0;                                                      // coach's clock minus this phone's clock
 const cnow = () => Date.now() + off, isCoach = () => Wod.role !== "athlete";
 const lanes = {}, traces = {};                                    // by phone id
 function setX(n) {
   const p = X; X = n;
-  if (n.sid !== p.sid) { for (const k in lanes) { const l = lanes[k]; if (Date.now() - l.at > 6000) delete lanes[k]; else Object.assign(l, { t: 0, d: 0, cal: 0, ti: 0, early: 0, s: Math.min(l.s, 2) }); } for (const k in traces) delete traces[k]; my.fin = null; my.early = 0; my.sid = 0; cued.clear(); saved = 0; }
+  if (n.sid !== p.sid) { for (const k in lanes) { const l = lanes[k]; if (Date.now() - l.at > 6000) delete lanes[k]; else Object.assign(l, { tri: null, t: 0, d: 0, cal: 0, ti: 0, early: 0, s: Math.min(l.s, 2) }); } for (const k in traces) delete traces[k]; my.fin = null; my.early = 0; my.sid = 0; cued.clear(); saved = 0; }
   if (n.phase !== "idle" && n.phase !== "done" && (n.sid !== p.sid || my.sid !== n.sid)) programMine();
-  if (n.phase === "run" && p.phase !== "run") { openLive(); if (erg && erg.tr.go) erg.tr.go(Math.max(0, n.go - cnow()) + 200 + Math.random() * 900); }
+  if (n.phase === "run" && p.phase !== "run") { openLive(); if (erg && erg.tr.go && !isTri(n.w)) erg.tr.go(Math.max(0, n.go - cnow()) + 200 + Math.random() * 900); }
   if (n.phase === "done" && p.phase === "run") { stopMine(); setTimeout(saveSession, 1200); setTimeout(saveSession, 4000); }
   if (isCoach()) { store("eg_x", Object.assign({ at: Date.now() }, X)); Wod.publish(); }
   myTick(true); renderAll();
@@ -705,9 +724,10 @@ const busy = () => X.phase === "run" && Object.values(lanes).some(l => l.s === 4
 async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: nextW(), go: 0 }); }
 const nextW = () => cleanW(CE.on ? { ch: 1 } : S.w);                  // with the charity goal on, that is the workout
 async function startWorkout() {
+  if (pool.length && isTri(nextW())) { const no = triMiss(nextW()); if (no.length && !await ask(T("Not connected: {0}. Those minutes count as 0. Start anyway?", no.map(m => MN[m]).join(", ")), true)) return; }
   const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW());
   if (!same) { await sendWorkout(); if (X.phase !== "set") return; }
-  const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9);
+  const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9 || isTri(X.w) && l.s < 3 && l.id !== aid);
   if (same && not.length && !await ask(T("Not ready: {0}. Start anyway?", not.map(l => l.n).join(", ")), true)) return;
   setX(Object.assign({}, X, { phase: "run", go: Date.now() + S.cd * 1000 }));
 }
@@ -722,15 +742,19 @@ async function connectErg(demo) {
   if (!S.name) { const n = await askText(T("Athlete's name on the leaderboard?")); if (n) setName(n); }
   const tr = demo ? new SimErg(demo, 150 + Math.random() * 90, +qp.get("simx") || 1) : new PM5.Ble();
   try { await tr.pick(); } catch (e) { dlog("pick " + e); if (e.name !== "NotFoundError") { my.err = T("Bluetooth did not open: {0}", e.message || e); } renderErg(); return; }
-  if (erg) erg.drop(); const g = erg = new PM5.Erg(tr); g.log = dlog; g.onchange = () => myTick(); g.oncal = chAdd; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
+  const twin = tr.dev && pool.find(g => g.tr.dev === tr.dev); if (twin) dropErg(twin);   // the same monitor picked again
+  const g = new PM5.Erg(tr), first = !erg; pool.push(g); if (first) erg = g; g.log = m => dlog((g.m ? g.m + " " : "") + m); g.onchange = () => { if (g === erg) myTick(); }; g.oncal = c => { if (g === erg) chAdd(c); }; g.onraw = c => triRaw(g, c); g.keep = () => X.phase === "run"; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
   my.linking = true; renderErg();
-  try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); erg = null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
-  await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } my.sid = 0;
-  if (X.phase === "set" || X.phase === "run") programMine();
+  try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); pool.splice(pool.indexOf(g), 1); if (erg === g) erg = pool[0] || null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
+  await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } if (isTri(X.w)) triArm(); else if (first) my.sid = 0;
+  if (first && (X.phase === "set" || X.phase === "run")) programMine();
   myTick(true); renderAll();
 }
-function dropErg() { if (erg) erg.drop(); erg = null; my.fin = null; my.sid = 0; myTick(true); Wod.bye(); delete lanes[aid]; renderAll(); }
+function dropErg(g) {
+  if (!g) return; g.drop(); pool.splice(pool.indexOf(g), 1); if (g !== erg) { myTick(true); renderAll(); return; }
+  erg = null; if (pool.length) { useErg(pool[0]); return; } my.fin = null; my.sid = 0; myTick(true); Wod.bye(); delete lanes[aid]; renderAll(); }
 async function programMine() {
+  if (isTri(X.w)) return triArm();
   if (!erg || !erg.on || my.sid === X.sid) return; const g = erg, x = X, p = plan(x.w, g.m), type = p.k === "free" ? 1 : p.k === "iv" ? 8 : PM5.KIND[p.u];
   if (x.phase === "run" && g.riding && g.type === type) { my.sid = x.sid; dlog("joined a piece in progress"); return; }   // page reloaded mid-workout
   my.sid = x.sid; my.setting = true; my.bad = ""; my.fin = null; myTick(true);
@@ -739,12 +763,12 @@ async function programMine() {
   if (X.sid === x.sid) my.setting = false; myTick(true); renderAll();
 }
 function stopMine() {                                             // the coach ended it
-  if (!erg || my.fin || my.sid !== X.sid) return;
+  if (isTri(X.w)) return triStop(); if (!erg || my.fin || my.sid !== X.sid) return;
   if (erg.t > 0) { const e = erg; ended({ official: true, done: X.w.k === "free", at: Date.now(), t: e.t, d: e.d, cal: e.cal, watts: e.avgW, rate: e.rate, hr: e.hrs[1] ? Math.round(e.hrs[0] / e.hrs[1]) : 0, iv: e.ivs.slice() }); e.ended = true; }
   if (erg.ws !== 0) erg.terminate().catch(e => dlog("terminate " + e));
 }
 function ended(r) {
-  if (my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
+  if (isTri(X.w) || my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
   if (my.fin) { if (r.official && my.fin.done === r.done) { my.fin = Object.assign(r, { ti: my.fin.ti, n: my.fin.n }); myTick(true); } return; }
   my.fin = Object.assign(r, { n: S.name, ti: Math.max(0, (r.at + off - X.go) / 1000), done: r.done || X.w.k === "free" });
   if (X.w.ch && X.phase === "run") { const x = X.sid; dlog("charity: piece over, ready again"); setTimeout(() => { if (X.sid === x && X.phase === "run" && my.fin && erg && erg.on) { my.fin = null; my.sid = 0; programMine(); } }, 6000); return; }   // a rider got off: the erg waits for the next one
@@ -752,6 +776,7 @@ function ended(r) {
 }
 const calH = (c, t) => t > 0 ? Math.round(c * 3600 / t) : 0;          // average calories an hour
 function mine() {
+  if (isTri(X.w) && X.phase !== "idle") return triLane();
   if (!erg) return null; const g = erg, f = my.fin, on = PM5.RIDING(g.ws) || g.resting, pace = g.m === "bike" || !g.pace500 ? (g.speed > .1 ? per(g.m) / g.speed : 0) : g.pace500;
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
@@ -772,7 +797,7 @@ function onLane(o, peer) {
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
   chTake(id, o.ev, o.tc, o.by);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), tri: same ? triClean(o.tri, n) : null, early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -789,7 +814,7 @@ let saved = 0;
 function saveSession() {
   if (X.w.ch) return;                                              // the charity total is kept with the event
   if (!X.go || saved === X.sid && X.phase !== "done") return; const ls = Object.values(lanes).filter(l => l.t > 0); if (!ls.length) return;
-  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
+  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (l.tri) { r.tri = l.tri; r.m = X.w.ord[0]; } if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
   const h = load("eg_hist", []).filter(x => x.sid !== e.sid); h.push(e); while (h.length > 60) h.shift();
   while (!store("eg_hist", h) && h.length > 1) h.shift();
   if (saved !== X.sid && S.tab === "erg") { closeLive(); showTab("res"); } saved = X.sid; renderRes(); renderHist();
@@ -798,6 +823,7 @@ const resVal = (w, l) => timed(w) ? (byCal(w) ? calOf(w, l) + " cal" : l.d + " m
 const pace = l => l.d > 0 && l.t > 0 ? ft(per(l.m) * l.t / l.d, 1) + "/" + per(l.m) : "–";
 const day = t => new Date(t).toLocaleString(S.lang === "fi" ? "fi-FI" : [], { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 function table(e) {
+  if (isTri(e.w)) return triTable(e);
   const w = e.w, two = !timed(w);
   let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
   const iv = e.lanes.filter(l => l.ivs && l.ivs.length > 1);
@@ -840,14 +866,14 @@ function renderHist() {
   const h = load("eg_hist", []).slice().reverse();
   $("histCard").innerHTML = `<h2>${T("History")}</h2>` + (h.map(e => { const k = "h" + e.sid, a = e.lanes[0]; EV[k] = e; return `<button class="hi" data-h="${k}"><span><b>${esc(title(e.w))}</b><small>${day(e.at)} · ${T("athletes: {0}", e.lanes.length)}</small></span><span>${esc(a.n)} <b>${resVal(e.w, a)}</b></span></button>${open_ === k ? `<div class="hb">${report(e, k)}<div class="row"><button data-del="${k}">${T("Delete this workout")}</button></div></div>` : ""}`; }).join("") || `<p class="note">${T("Finished workouts are saved here on this phone.")}</p>`);
   // best result of each person, per workout and machine
-  const g = {}; h.forEach(e => { if (e.w.k === "free") return; e.lanes.forEach(l => { if (l.s !== 6) return; const w = Object.assign({}, e.w, { clk: "pm", v: target(e.w, l.m), x2: false }), k = title(w) + "|" + l.m, v = timed(w) ? -score(w, l) : l.t, b = (g[k] = g[k] || { w, m: l.m, by: {}, at: e.at }).by; if (!b[l.n] || v < b[l.n].v) b[l.n] = { v, l, at: e.at }; }); });
+  const g = {}; h.forEach(e => { if (e.w.k === "free") return; e.lanes.forEach(l => { if (l.s !== 6) return; const w = Object.assign({}, e.w, { clk: "pm", v: target(e.w, l.m), x2: false }), k = title(w) + "|" + (isTri(w) ? "" : l.m), v = timed(w) ? -score(w, l) : l.t, b = (g[k] = g[k] || { w, m: l.m, by: {}, at: e.at }).by; if (!b[l.n] || v < b[l.n].v) b[l.n] = { v, l, at: e.at }; }); });
   const ks = Object.keys(g).sort((a, b) => g[b].at - g[a].at);
-  $("bestCard").innerHTML = `<h2>${T("Leaderboard of all workouts")}</h2>` + (ks.map(k => { const x = g[k]; return `<p style="margin:12px 0 4px"><b>${esc(title(x.w))}</b> <span class="note">${MN[x.m]}</span></p><table><tbody>${Object.values(x.by).sort((a, b) => a.v - b.v).slice(0, 10).map((r, i) => `<tr><td style="width:2em">${i + 1}</td><td><b>${esc(r.l.n)}</b> <span class="note">${new Date(r.at).toLocaleDateString(S.lang === "fi" ? "fi-FI" : [])}</span></td><td><b>${resVal(x.w, r.l)}</b></td></tr>`).join("")}</tbody></table>`; }).join("") || `<p class="note">${T("Everyone's best result for each workout and machine, from the history on this phone.")}</p>`);
+  $("bestCard").innerHTML = `<h2>${T("Leaderboard of all workouts")}</h2>` + (ks.map(k => { const x = g[k]; return `<p style="margin:12px 0 4px"><b>${esc(title(x.w))}</b> <span class="note">${mnOf(x.w, x.m)}</span></p><table><tbody>${Object.values(x.by).sort((a, b) => a.v - b.v).slice(0, 10).map((r, i) => `<tr><td style="width:2em">${i + 1}</td><td><b>${esc(r.l.n)}</b> <span class="note">${new Date(r.at).toLocaleDateString(S.lang === "fi" ? "fi-FI" : [])}</span></td><td><b>${resVal(x.w, r.l)}</b></td></tr>`).join("")}</tbody></table>`; }).join("") || `<p class="note">${T("Everyone's best result for each workout and machine, from the history on this phone.")}</p>`);
 }
 function saveFile(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
-function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
+function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n" + (isTri(e.w) ? triCsv(e) : ""); }
 /* ================= send one athlete's result to WODconnect, Strava or Garmin =================
    None of them takes a result straight from a page without a server or an approval, so: text to paste, and a workout file to upload. */
 /* TCX file: one lap for the whole piece, or one per interval. The trace runs on the monitor's work time, so the rests are put back between the intervals. */
@@ -864,14 +890,15 @@ function tcx(e, l, text) {
     const pts = [point(q.a + q.off, q.d0, first), ...p.map(r => point(r[0] + q.off, d = Math.max(d, Math.min(q.d1, r[1])), r)), point(q.b + q.off, q.d1, end)];
     return `<Lap StartTime="${at(q.a + q.off)}"><TotalTimeSeconds>${+(q.b - q.a).toFixed(1)}</TotalTimeSeconds><DistanceMeters>${q.d1 - q.d0}</DistanceMeters><Calories>${kcal}</Calories>${laps.length === 1 && l.h ? `<AverageHeartRateBpm><Value>${l.h}</Value></AverageHeartRateBpm>` : ""}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>\n${pts.join("\n")}\n</Track></Lap>`;
   }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" ? "Biking" : "Other"}"><Id>${at(0)}</Id>${body}<Notes>${x(text)}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="${l.m === "bike" && e.w.k !== "tri" ? "Biking" : "Other"}"><Id>${at(0)}</Id>${body}<Notes>${x(text)}</Notes></Activity></Activities></TrainingCenterDatabase>\n`;
 }
 if (typeof module === "object" && module.exports) module.exports = { tcx };
 
 let sdTab = typeof load === "function" ? load("eg_send", "wod") : "wod"; const sdWho = {};
 const sdLane = (e, key) => e.lanes.find(l => l.id === (sdWho[key] || aid)) || e.lanes[0];
-const sdTitle = (e, l) => `${MN[l.m]} ${title(e.w)}: ${resVal(e.w, l)}`;
+const sdTitle = (e, l) => `${isTri(e.w) ? "" : MN[l.m] + " "}${title(e.w)}: ${resVal(e.w, l)}`;
 function sdText(e, l) {
+  if (isTri(e.w) && l.tri) return [...triText(e, l), ...e.lanes.length > 1 ? [T("Place {0} of {1}", placeOf(e.w, e.lanes, l), e.lanes.length)] : [], "ERGGrind, " + day(e.at)].join("\n");
   const w = e.w, o = [sdTitle(e, l)], z = [];
   if (!timed(w)) z.push(ft(l.t, 1)); z.push(l.d + " m", l.cal + " cal"); o.push(z.join(" · "));
   const a = [T("Pace") + " " + pace(l)]; if (l.w) a.push(l.w + " W"); if (l.r) a.push(l.r + " " + rateU(l.m)); if (l.h) a.push(T("HR") + " " + l.h); o.push(a.join(" · "));
@@ -898,6 +925,145 @@ if (typeof document === "object") {
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-sd]"); if (!b) return; sdTab = b.dataset.sd; store("eg_send", sdTab); renderRes(); renderHist(); });
   document.addEventListener("change", ev => { const s = ev.target.closest("[data-sw]"); if (!s) return; sdWho[s.dataset.sw] = s.value; renderRes(); renderHist(); });
 }
+/* ================= Mikko's Triangle, and several ergs on one phone =================
+   A round is a minute on each erg and a minute of rest. The shared clock alone says where the athlete is, so a reload or a lost connection changes nothing.
+   Each monitor runs one long timed piece, as in the official rules. The app follows every monitor's own calorie count and gives what it adds to the right round;
+   after a Bluetooth break the monitor's count has gone on, so the missed calories come back with the next message. */
+/* Mikko's Triangle: the clock, the rounds and the levels. No DOM in this file. */
+const TRI_S = 60, TRI_M = ["row", "ski", "bike"];
+const triLen = w => w.n * 4 * TRI_S - TRI_S;                       // ends after the last station: the last rest is not waited for
+function triPos(w, el) {                                          // el: seconds from GO. i 0-2 station, 3 rest; m: the erg to be on, in a rest the one that comes next
+  const D = triLen(w), e = Math.max(0, Math.min(el, D)), k = Math.min(w.n * 4 - 2, Math.floor(e / TRI_S)), i = k % 4, done = el >= D;
+  return { done, r: Math.floor(k / 4), i, rest: i === 3, left: (k + 1) * TRI_S - e, m: w.ord[i % 3], next: k >= w.n * 4 - 2 ? "" : i === 2 ? "rest" : w.ord[i === 3 ? 0 : i + 1] };
+}
+function triGive(w, m, a, b, c) {                                 // c calories came between a and b on erg m: [[round, calories]]
+  const i = w.ord.indexOf(m), at = r => (r * 4 + i) * TRI_S, o = []; if (i < 0 || !(c > 0)) return o;
+  for (let r = 0; r < w.n; r++) { const s = Math.min(b, at(r) + TRI_S) - Math.max(a, at(r)); if (s > 0) o.push([r, s]); }
+  if (!o.length) { let r = Math.max(0, Math.min(w.n - 1, Math.floor((b / TRI_S - i) / 4))); if (r < w.n - 1 && at(r + 1) - b <= 15) r++; return [[r, c]]; }   // just after the minute it still belongs there, just before the next one to that
+  const sum = o.reduce((x, y) => x + y[1], 0); let run = 0, given = 0;
+  return o.map(([r, s]) => { run += s; const n = Math.round(c * run / sum) - given; given += n; return [r, n]; }).filter(x => x[1]);
+}
+const triSum = a => a.reduce((x, y) => x + y, 0);
+const TIERS = { m: [[20, "V8"], [18, "V6"], [15, "V4"], [12, "V2"]], w: [[17, "V8"], [15, "V6"], [12, "V4"], [9, "V2"]] };
+const triTier = (sx, avg) => { const t = (TIERS[sx] || []).find(x => avg >= x[0] - 1e-9); return t ? t[1] : ""; };
+if (typeof module === "object" && module.exports) module.exports = { triLen, triPos, triGive, triTier };
+Object.assign(FI, { "Ready-made workout": "Valmis treeni", "{0} rounds": "{0} kierrosta", "1 round": "1 kierros", "A minute on each erg for calories, then a minute of rest. Every athlete needs all three ergs, connected to one phone.": "Minuutti kullakin laitteella kaloreita, sitten minuutti lepoa. Jokainen urheilija tarvitsee kaikki kolme laitetta, yhdistettynä yhteen puhelimeen.",
+  "Order": "Järjestys", "(official)": "(virallinen)", "Row": "Soutu", "Ski": "Hiihto", "Bike": "Pyörä", "Next": "Seuraavaksi", "Rest!": "Lepo!", "not connected": "ei yhdistetty", "Connect another erg": "Yhdistä toinen laite", "Use this": "Käytä tätä", "in use": "käytössä", "{0} of 3 ergs": "{0}/3 laitetta",
+  "Not connected: {0}. Those minutes count as 0. Start anyway?": "Ei yhdistetty: {0}. Ne minuutit lasketaan nollaksi. Aloitetaanko silti?", "Levels": "Tasot", "Men": "Miehet", "Women": "Naiset", "Level": "Taso", "Total": "Yhteensä", "average": "keskiarvo", "this minute": "tällä minuutilla", "lowest": "matalin",
+  "Bluetooth lost. Keep going: the monitor counts, and the calories come back when it reconnects.": "Bluetooth katkesi. Jatka vain: monitori laskee, ja kalorit palaavat, kun yhteys palaa.", "This erg is not connected: its calories are not counted.": "Tätä laitetta ei ole yhdistetty: sen kaloreita ei lasketa.",
+  "The lowest of the three averages sets the level: {0}. The official bike is an Echo Bike, so with a BikeErg the level is a guide.": "Matalin kolmesta keskiarvosta määrää tason: {0}. Virallinen pyörä on Echo Bike, joten BikeErgillä taso on suuntaa antava.",
+  "Bring the phone to each erg in turn, press Connect on its PM5 and pick it here. Then keep the phone close to all three.": "Vie puhelin vuorollaan kunkin laitteen viereen, paina sen PM5:stä Yhdistä ja valitse se täällä. Pidä puhelin sitten lähellä kaikkia kolmea.",
+  "Try with three demo ergs": "Kokeile kolmella demolaitteella", "Machine": "Laite", "Workout goes on. Connect the ergs again: their calories are not lost.": "Treeni jatkuu. Yhdistä laitteet uudelleen: kalorit eivät katoa.", "Connect one more erg?": "Yhdistetäänkö vielä yksi laite?" });
+const isTri = w => w.k === "tri", triName = m => T({ row: "Row", ski: "Ski", bike: "Bike" }[m]);
+const triForm = () => { const w = isCoach() && X.phase !== "run" ? CE.on ? null : S.w : X.w; return w && isTri(w) ? w : null; };   // the triangle this phone gets ready for
+const mnOf = (w, m) => isTri(w) ? w.ord.map(triName).join(", ") : MN[m];
+
+/* ---- the ergs of this phone; `erg` is the one in use ---- */
+const pool = [];
+const triErg = m => pool.find(g => g.m === m && g.on) || pool.find(g => g.m === m);
+const triMiss = w => w.ord.filter(m => !triErg(m));
+function useErg(g) { if (!g || g === erg || erg && erg.riding && X.phase === "run") return; erg = g; my.sid = 0; my.fin = null; my.bad = ""; if ((X.phase === "set" || X.phase === "run") && !isTri(X.w)) programMine(); myTick(true); renderAll(); }
+
+/* ---- calories by round, kept on the phone ---- */
+let TR = { sid: 0 }, trAt = 0;
+const triEl = () => (cnow() - X.go) / 1000;
+const triKeep = now => { if (now || Date.now() - trAt > 2000) { trAt = Date.now(); store("eg_tri", TR); } };
+function triState() {
+  if (TR.sid !== X.sid) { const o = load("eg_tri", null); TR = o && o.sid === X.sid && o.c && o.b ? o : { sid: X.sid, c: Object.fromEntries(TRI_M.map(m => [m, Array(X.w.n).fill(0)])), b: {}, d: 0 }; }
+  return TR;
+}
+function triRaw(g, c) {                                           // the monitor's calorie count, from every message that carries it
+  if (!isTri(X.w) || X.phase !== "run" && X.phase !== "done" || !g.m || g !== triErg(g.m)) return;
+  const s = triState(), el = triEl(), z = s.b[g.m]; if (s.end != null && el > s.end + 4) return;
+  s.b[g.m] = { c, d: g.d, at: el }; if (!z || el <= 0) return;
+  const q = triPos(X.w, el); if (g === erg && !q.rest && !q.done && q.m === g.m && Date.now() - g.wAt < 4000 && g.speed > .1) { const v = s.av || (s.av = [0, 0, 0, 0]); v[0] += g.watts; v[1]++; if (g.hr) { v[2] += g.hr; v[3]++; } }
+  const gap = Math.max(0, el - z.at), add = c < z.c ? c : c - z.c, dd = g.d < z.d ? g.d : g.d - z.d;
+  if (dd > 0 && dd < 20 + gap * 25) s.d += dd;
+  const ok = add > 0 && add <= 4 + (gap + 2) * g.maxRate; if (ok) for (const [r, n] of triGive(X.w, g.m, Math.max(0, z.at), el, add)) s.c[g.m][r] += n; else if (add > 0) dlog(`tri: ${add} cal in ${gap.toFixed(1)} s on ${g.m} left out`);
+  if (gap > 5) dlog(`tri: ${g.m} back after ${gap.toFixed(0)} s, +${add} cal`); triKeep(ok);
+}
+/* ---- setting up the monitors: one timed piece on each, put back if someone leaves it by accident ---- */
+let trBusy = false;
+async function triArm() {
+  if (trBusy || !isTri(X.w) || X.phase !== "set" && X.phase !== "run") return; trBusy = true;
+  try {
+    for (const m of X.w.ord) {
+      const g = triErg(m), x = X; if (!g || !g.on || g.lost) continue; const run = x.phase === "run", el = run ? triEl() : 0, idle = g.ws >= 10 || g.ws === 0 && g.type !== 5;
+      if (!idle) g.idleAt = 0; else if (!g.idleAt) g.idleAt = Date.now();
+      if (g.tsid === x.sid && !g.tbad && !(run && idle && el < triLen(x.w) - 20 && Date.now() - g.idleAt > 5000) || g.tsid === x.sid && Date.now() - g.tat < 10000) continue;
+      if (run && el > 0 && g.riding && g.type === 5) { g.tsid = x.sid; g.tbad = ""; dlog("tri: " + m + " joined a piece in progress"); continue; }
+      g.tsid = x.sid; g.tat = Date.now(); g.idleAt = 0; g.tset = true; g.tbad = ""; myTick(true);
+      try { await g.program({ k: "one", u: "s", v: Math.max(60, Math.ceil(x.w.n * 4 * TRI_S - Math.max(0, el))) }); } catch (e) { dlog("tri program " + m + " " + e); g.tbad = String(e.message || e); }
+      g.tset = false; myTick(true); renderErg(); if (X.sid !== x.sid) break;
+    }
+  } finally { trBusy = false; }
+}
+function triStop() {                                              // the last calories arrive a moment after the end
+  const s = triState(), x = X.sid; s.end = Math.max(0, Math.min(triEl(), triLen(X.w))); triKeep(true); pool.forEach(simPush);
+  setTimeout(() => { if (X.sid === x) pool.forEach(g => { if (g.on && g.ws !== 0) g.terminate().catch(e => dlog("terminate " + e)); }); }, 4200);
+}
+function simPush(g) { const t = g.tr; if (!t.go) return; const tri = isTri(X.w), p = tri && X.phase === "run" && triPos(X.w, triEl()), on = !tri || !!p && triEl() >= 0 && !p.done && !p.rest && p.m === g.m && triErg(g.m) === g; if (tri && on && t.ws === 0) t.run = true; t.push = on ? 1 : 0; }   // demo ergs: the made-up athlete changes machine too
+setInterval(() => {
+  pool.forEach(simPush); if (!isTri(X.w)) return; if (X.phase === "run") { const g = triErg(triPos(X.w, triEl()).m); if (g && g !== erg) { erg = g; myTick(true); } }
+}, 200);
+setInterval(triArm, 1000);
+function triLane() {
+  const w = X.w, live = X.phase === "run" || X.phase === "done"; if (!erg && !(live && TR.sid === X.sid && Object.keys(TR.b).length)) return null;
+  const s = triState(), el = s.end != null ? s.end : triEl(), t = live ? Math.max(0, Math.min(el, triLen(w))) : 0, p = triPos(w, t), g = triErg(p.m), have3 = w.ord.map(triErg), n = have3.filter(Boolean).length;
+  const ready = have3.some(g => g && g.lost) ? 9 : have3.some(g => g && g.tbad) ? 8 : have3.some(g => g && g.tset) ? 2 : n < 3 ? 1 : X.phase === "set" || X.phase === "run" ? have3.every(g => g.tsid === X.sid) ? 3 : 2 : 1;
+  const st = X.phase === "done" ? (t >= triLen(w) ? 6 : 7) : X.phase !== "run" || el < 0 ? ready : p.done && t >= triLen(w) ? 6 : p.rest ? 5 : !g || g.lost || !g.on ? 9 : 4;
+  if (X.phase === "run" && el < -.3 && have3.some(g => g && g.riding && g.cal > 0)) my.early = 1;
+  const on = st === 4 && Date.now() - g.wAt < 4000 && g.speed > .1, c = w.ord.map(m => s.c[m]), fin = st === 6 || st === 7, v = s.av || [0, 0, 0, 0];
+  return { tm: teamOf(S.name), aid, n: S.name || T("Athlete"), m: p.m, s: st, sid: X.sid, t, d: Math.round(s.d), cal: live ? triSum(c.map(triSum)) : 0, w: fin ? Math.round(v[0] / (v[1] || 1)) : on ? g.watts : 0, ch: on ? g.calh : 0, p: on ? (g.m === "bike" || !g.pace500 ? per(g.m) / g.speed : g.pace500) : 0, r: on ? g.rate : 0, h: fin ? Math.round(v[2] / (v[3] || 1)) : g && g.on ? g.hr : 0, df: g ? g.df : 0, pw: pwOf(S.name), iv: 0, rest: st === 5 ? p.left : 0, ti: 0, early: my.early, ivs: 0, tri: { c, k: n, sx: S.sx && S.sx[S.name] || "" } };
+}
+const triClean = (o, n) => o && Array.isArray(o.c) ? { c: [0, 1, 2].map(i => (Array.isArray(o.c[i]) ? o.c[i] : []).slice(0, 20).map(x => n(x, 999))), k: n(o.k, 3), sx: o.sx === "m" || o.sx === "w" ? o.sx : "" } : null;
+/* ---- averages and level. Stations that were not finished don't count towards the average ---- */
+function triAvg(w, l) { return w.ord.map((m, i) => { const n = Math.max(0, Math.min(w.n, Math.floor((l.t - (i + 1) * TRI_S) / (4 * TRI_S) + 1e-6) + 1)), a = l.tri.c[i].slice(0, n); return { m, i, n, sum: triSum(l.tri.c[i]), avg: n ? (n === w.n ? triSum(l.tri.c[i]) : triSum(a)) / n : null }; }); }
+const triLow = a => a.some(x => x.avg == null) ? null : a.reduce((x, y) => y.avg < x.avg ? y : x);
+const d1 = v => v == null ? "–" : nf(Math.floor(v * 10 + 1e-6) / 10, 1);   // cut, not rounded: 14.96 is not yet 15
+const triLevel = (l, low) => !low ? "–" : l.tri.sx ? triTier(l.tri.sx, low.avg) || "–" : `${triTier("m", low.avg) || "–"} (${T("Men")}) · ${triTier("w", low.avg) || "–"} (${T("Women")})`;
+const triTiers = sx => (sx ? [sx] : ["m", "w"]).map(k => T(k === "m" ? "Men" : "Women") + " " + TIERS[k].slice().reverse().map(x => x[1] + " " + x[0]).join(", ")).join(" · ");
+function triTable(e) {
+  const w = e.w, th = a => `<thead><tr>${a.map(x => `<th>${x}</th>`).join("")}</tr></thead>`, ls = e.lanes.filter(l => l.tri), full = w.n === 10;
+  let h = `<div class="tw"><table>${th(["", T("Name"), T("Total"), ...w.ord.map(triName), ...full ? [T("Level")] : []])}<tbody>` + ls.map(l => { const a = triAvg(w, l), low = triLow(a); return `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b>${l.early ? ` <span class="warn">${T("early start")}</span>` : ""}${l.s === 6 ? "" : ` <span class="note">${T("stopped at {0}", ft(l.t))}</span>`}</td><td><b>${l.cal} cal</b></td>${a.map(x => `<td>${x === low ? `<b class="triL">${d1(x.avg)}</b>` : d1(x.avg)}</td>`).join("")}${full ? `<td>${l.s === 6 ? `<b>${triLevel(l, low)}</b>` : "–"}</td>` : ""}</tr>`; }).join("") + `</tbody></table></div><p class="note">${T("Row")}, ${T("Ski")}, ${T("Bike")}: cal, ${T("average")}. ${full ? T("The lowest of the three averages sets the level: {0}. The official bike is an Echo Bike, so with a BikeErg the level is a guide.", triTiers(ls.length === 1 && ls[0].tri.sx)) : ""}</p>`;
+  h += `<h2 style="margin-top:14px">${T("Rounds")}</h2>` + ls.map(l => `<div class="tw triR"><table>${th(["", esc(l.n), ...Array.from({ length: w.n }, (_, i) => i + 1), T("Total")])}<tbody>${w.ord.map((m, i) => `<tr><td></td><td>${triName(m)}</td>${Array.from({ length: w.n }, (_, r) => `<td>${(r * 4 + i) * TRI_S < l.t ? l.tri.c[i][r] || 0 : ""}</td>`).join("")}<td><b>${triSum(l.tri.c[i])}</b></td></tr>`).join("")}</tbody></table></div>`).join("");
+  return h;
+}
+function triText(e, l) {
+  const w = e.w, a = triAvg(w, l), low = triLow(a), o = [sdTitle(e, l), a.map(x => `${triName(x.m)} ${x.sum} cal (${T("average")} ${d1(x.avg)})`).join(" · ")];
+  if (w.n === 10 && l.s === 6 && low) o.push(`${T("Level")} ${triLevel(l, low)}`); w.ord.forEach((m, i) => o.push(triName(m) + ": " + l.tri.c[i].join(", "))); return o;
+}
+const triCsv = e => "\n\nname,machine," + Array.from({ length: e.w.n }, (_, i) => "round_" + (i + 1)).join(",") + ",total\n" + e.lanes.filter(l => l.tri).flatMap(l => e.w.ord.map((m, i) => [csvS(l.n), MN[m], ...l.tri.c[i], triSum(l.tri.c[i])].join(","))).join("\n") + "\n";
+/* ---- screens ---- */
+const TRI_O = ["row,ski,bike", "bike,row,ski", "row,bike,ski", "ski,row,bike", "ski,bike,row", "bike,ski,row"], TRI_C = { row: "#3fb6ff", ski: "#3ccf7a", bike: "#ffb020", rest: "#a9b8ca" };
+const triSetup = w => `<p class="note">${T("A minute on each erg for calories, then a minute of rest. Every athlete needs all three ergs, connected to one phone.")}</p><div class="fld"><span>${T("Order")}</span><select id="wo">${TRI_O.map(o => `<option value="${o}"${w.ord.join() === o ? " selected" : ""}>${o.split(",").map(triName).join(" – ")}${o === TRI_O[1] ? " " + T("(official)") : ""}</option>`).join("")}</select></div><div class="fld"><span>${T("Rounds")}</span><input type="text" id="wn" inputmode="numeric" value="${w.n}"></div>`;
+function ergList() {                                              // the ergs on this phone, and in the triangle the ones still missing
+  const tri = triForm(), w = tri, live = X.phase === "run", ls = tri ? [...w.ord.map(m => [m, triErg(m)]), ...pool.filter(g => triErg(g.m) !== g).map(g => [g.m, g])] : pool.map(g => [g.m, g]);
+  return `<div class="ergs">${ls.map(([m, g]) => { if (!g) return `<div class="er no"><span class="dot"></span><b>${MN[m]}</b><span class="note">${T("not connected")}</span></div>`; const st = g.lost ? T("Bluetooth lost, reconnecting…") : !g.on && g.m ? T("Bluetooth lost") : !g.on || !g.m ? T("connecting…") : g.tset ? T("setting up…") : tri && g.tbad ? T("set-up failed") : esc(g.tr.name) + (g.df ? " · " + T("drag") + " " + g.df : "");
+    return `<div class="er"><span class="dot ${g.on ? "on" : "wait"}"></span><b>${MN[g.m] || "PM5"}</b><span class="note">${st}</span>${!tri && pool.length > 1 ? g === erg ? `<span class="use">${T("in use")}</span>` : `<button data-use="${pool.indexOf(g)}"${live && erg && erg.riding ? " disabled" : ""}>${T("Use this")}</button>` : ""}<button data-drop="${pool.indexOf(g)}">${T("Disconnect")}</button></div>`; }).join("")}</div>`;
+}
+const triSex = () => { const v = S.sx && S.sx[S.name] || ""; return `<div class="seg" id="triSx"><span class="note">${T("Levels")}</span>${[["m", "Men"], ["w", "Women"]].map(([k, n]) => `<button data-sx="${k}" class="${v === k ? "sel" : ""}">${T(n)}</button>`).join("")}</div>`; };
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-sx],[data-use],[data-drop],[data-demo3]"); if (!b) return;
+  if (b.dataset.sx) { S.sx = Object.assign({}, S.sx, { [S.name]: b.dataset.sx }); save(); myTick(true); renderErg(); }
+  else if (b.dataset.use) useErg(pool[+b.dataset.use]); else if (b.dataset.drop) dropErg(pool[+b.dataset.drop]);
+  else (async () => { for (const m of TRI_M) if (!triErg(m)) await connectErg(m); })();
+});
+function triView(w, l) {
+  const el = $("lvMe"), run = X.phase === "run", p = triPos(w, l.t), fin = l.s === 6 || l.s === 7, wait = !fin && !(l.t > 0), a = triAvg(w, l), low = triLow(a), g = triErg(p.m), c = fin || wait ? "" : TRI_C[p.rest ? "rest" : p.m];
+  const rnd = `${T("round")} ${p.r + 1}/${w.n}`, now = p.rest ? 0 : l.tri.c[p.i][p.r] || 0, n = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`, nx = p.next === "rest" ? T("Rest") : p.next && triName(p.next);
+  const bad = run && !fin && !wait && !p.rest ? !g ? T("This erg is not connected: its calories are not counted.") : l.s === 9 ? T("Bluetooth lost. Keep going: the monitor counts, and the calories come back when it reconnects.") : "" : "";
+  const top = fin ? `<div class="big">${l.s === 6 ? T("Finished") : T("stopped")}</div><div class="cal"><b>${l.cal}</b> cal</div>${l.s === 6 && low && w.n === 10 ? `<div class="nx">${T("Level")} ${triLevel(l, low)}</div>` : ""}` : wait ? `<div class="big">${triName(w.ord[0])}</div><div class="nx">${ST()[l.s] || ""}${l.tri.k < 3 ? " · " + T("{0} of 3 ergs", l.tri.k) : ""}</div>`
+    : `<div class="big">${p.rest ? T("Rest") : triName(p.m)}</div><div class="tm">${ft(Math.ceil(p.left))}</div>${p.rest ? "" : `<div class="cal"><b>${now}</b> cal <small>${T("this minute")}</small></div>`}<div class="nx">${nx ? T("Next") + ": " + nx : "&nbsp;"}</div>`;
+  const st = m => { const g = triErg(m); return `<span class="dot ${!g ? "" : g.on ? "on" : "wait"}"></span>`; };
+  paint(el, `<div class="tri" style="${c ? "--c:" + c : ""}"><div class="hd"><span>${esc(title(w))}${fin || wait || w.n === 1 ? "" : " · " + rnd}</span><b>${run && !wait ? ft(l.t) : ""}</b></div><div class="up">${top}</div>${bad ? `<div class="bw">${bad}</div>` : `<div class="nums">${fin ? n(num(l.w), T("average") + " W") + n(num(l.h), T("heart rate")) + n(num(l.d), "m") : n(num(l.w), "watts") + n(num(l.ch), T("cal/hour")) + n(num(l.r), rateU(l.m))}</div>`}<div class="av">${a.map(x => `<div class="${!fin && !wait && !p.rest && x.m === p.m ? "on" : ""}" style="--k:${TRI_C[x.m]}"><span>${st(x.m)} ${triName(x.m)}</span><b>${d1(x.avg)}</b><small>${T("average")}${x === low ? " · " + T("lowest") : ""}</small></div>`).join("")}</div><div class="rd">${Array.from({ length: w.n }, (_, i) => `<i class="${!wait && (fin && l.s === 6 || i < p.r) ? "dn" : !wait && !fin && i === p.r ? "on" : ""}"></i>`).join("")}</div></div>`);
+}
+function triCues() {
+  const w = X.w, el = triEl(); if (el < 1) return; const j = Math.round(el / TRI_S), b = j * TRI_S, D = triLen(w), left = b - el, p = triPos(w, b + .01); if (el > D + 2) return;
+  const q = triPos(w, el); if (q.left <= 10 && q.left > 8.5 && q.next) once("n" + q.r + "." + q.i, () => say(T("Next") + ": " + (q.next === "rest" ? T("Rest") : triName(q.next))));
+  if (j < 1 || b > D) return; for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(j + "/" + n, () => beep("short"));
+  if (left <= 0 && left > -1.5) once(j + "/0", () => { if (b >= D) { beep("finish"); say(T("Finished")); } else { beep("long"); say(p.rest ? T("Rest!") : triName(p.m) + "!"); } });
+}
 async function share(text, el) { try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text); el.textContent = T("Copied"); } catch (e) { } }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -908,7 +1074,7 @@ document.addEventListener("click", async ev => {
     const e = EV[b.parentNode.dataset.x], a = b.dataset.a; if (!e) return;
     if (a === "csv") saveFile(fname(e) + ".csv", csv(e), "text/csv");
     sendDo(a, e, b.parentNode.dataset.x, b);
-    if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
+    if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${isTri(e.w) ? triAvg(e.w, l).map(x => triName(x.m) + " " + d1(x.avg)).join(", ") : MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
   }
 });
 
@@ -1090,7 +1256,7 @@ async function bkLoad(text) {
   const ce = Object.assign({}, EV0, Object.fromEntries(Object.keys(EV0).map(k => [k, typeof o.ce[k] === typeof EV0[k] ? o.ce[k] : EV0[k]]))), kcal = ce.base + Object.values(ce.by).reduce((s, x) => s + x.b + x.l, 0);
   if (!await ask(T("Saved {0}: {1} kcal. This phone takes the place of the one that saved it, and what is counted here now is replaced. Close ERGGrind on the old phone first.", new Date(o.at).toLocaleString(S.lang === "fi" ? "fi-FI" : "en-GB"), nf(kcal, 0)), true)) return;
   const e = o.em; let em = null; if (ok(e) && /^C[A-Z0-9]{3}$/.test(e.code) && ok(e.cfg) && ok(e.gyms)) em = { code: e.code, main: !!e.main, name: cleanName(e.name), cfg: { rev: 0, by: "", run: String(e.cfg.run || "").slice(0, 12) }, gyms: {} };
-  Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; if (erg) erg.drop();
+  Wod.leaveNet(); clearInterval(evTimer); if (evNet) evNet.leave(); evNet = null; pool.forEach(g => g.drop());
   if (em) { EM = em; evCfg({ ...e.cfg, rev: Math.max(1, +e.cfg.rev || 0) }); for (const id in e.gyms) if (id !== o.aid) evGym(id, e.gyms[id]); ce.back = 1; em = { ...EM, main: e.main && EM.cfg.by === o.aid }; }
   if (/^E[A-Z0-9]{3}$/.test(o.code)) S.code = o.code; if (!S.name) S.name = cleanName(o.name); S.tab = "str"; save(); bkBusy = true;
   try { localStorage.setItem("eg_event", JSON.stringify(ce)); localStorage.setItem("eg_multi", JSON.stringify(em)); localStorage.setItem("eg_aid", JSON.stringify(o.aid)); localStorage.removeItem("eg_mycal"); } catch (x) { bkBusy = false; return ask(T("Could not save on this phone.")); }
@@ -1437,7 +1603,7 @@ function board(w, big) {
     const old = l.id !== aid && Date.now() - l.at > 5000, st = ST()[l.s]; let v = "", ok = "";
     if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = byCal(w) ? Math.floor(calOf(w, l)) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
     else v = `<span style="font-size:.75em;color:${l.s === 3 ? "var(--ok)" : l.s >= 8 ? "var(--warn)" : "var(--mut)"}">${l.s === 3 ? "✓ " : ""}${st}</span>`;
-    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
+    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.tri && l.tri.k < 3) sb.push(T("{0} of 3 ergs", l.tri.k)); else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
     if (l.early) sb.push(`<span class="warn">${T("early start")}</span>`); if (old) sb.push(`<span class="warn">${T("no signal")}</span>`);
     return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small></span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
   }).join("") + "</div>";
@@ -1446,14 +1612,18 @@ const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
 function tiles(l) { return `<div class="tiles t4">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.ch ? Math.round(l.ch) : "–", "cal/h")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(ft(l.t), T("time"))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
 const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderErg() {
-  const l = erg ? mine() : null, on = erg && erg.on; let h = `<h2>${T("Your erg")}</h2>`;
+  const l = erg ? mine() : null; let h = `<h2>${T("Your erg")}</h2>`;
   if (!erg) {
     h += canBle() ? S.paired && !my.err ? `<details style="margin-bottom:10px"><summary class="note">${T("How to connect")}</summary>${How.html()}</details>` : How.html() : `<p class="note bad">${T("This browser can't read the erg. Use Chrome on an Android phone or a computer. You can still coach, join with a WOD Code and watch the leaderboard here.")}</p>`;
     h += `<div class="row">${canBle() ? `<button class="p big" id="eConn" ${my.linking ? "disabled" : ""}>${T("Connect to the erg")}</button>` : ""}</div><details style="margin-top:10px"><summary class="note">${T("No erg here? Try a demo erg")}</summary><div class="row">${["bike", "row", "ski"].map(m => `<button data-demo="${m}">${MN[m]}</button>`).join("")}</div></details>`;
-  } else h += `<div class="st" style="width:100%"><span class="dot ${on ? "on" : "wait"}"></span><b>${MN[l.m]}</b><span class="note">${my.linking ? T("connecting…") : erg.lost ? T("Bluetooth lost, reconnecting…") : esc(erg.tr.name) + (l.df ? " · " + T("drag") + " " + l.df : "")}</span><button id="eDrop" style="margin-left:auto;padding:7px 12px">${T("Disconnect")}</button></div><div style="margin-top:10px">${tiles(l)}</div>`;
+    if (triForm()) h = h.replace("</h2>", "</h2>" + (X.phase === "run" ? `<p class="note bad">${T("Workout goes on. Connect the ergs again: their calories are not lost.")}</p>` : `<p class="note">${T("Bring the phone to each erg in turn, press Connect on its PM5 and pick it here. Then keep the phone close to all three.")}</p>`) + ergList()).replace('data-demo="bike">', 'data-demo3="1">' + T("Try with three demo ergs") + '</button><button data-demo="bike">') + triSex();
+  } else {
+    const tri = triForm(), need = !tri || triMiss(tri).length;
+    h += ergList() + (need && canBle() ? `<div class="row"><button id="eConn" class="${tri ? "p" : ""}" ${my.linking ? "disabled" : ""}>${T("Connect another erg")}</button></div>` : "") + (need && pool.some(g => g.tr.go) ? `<div class="row">${TRI_M.filter(m => !triErg(m)).map(m => `<button data-demo="${m}">Demo ${MN[m]}</button>`).join("")}</div>` : "") + (tri ? triSex() : "") + (l && !tri ? `<div style="margin-top:10px">${tiles(l)}</div>` : "");
+  }
   h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}">${esc(n)}${n === S.name ? " ✎" : ""}</button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
   if (my.err) h += `<p class="note bad">${esc(my.err)}</p>`;
-  if (erg && my.bad) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
+  if (erg && my.bad && !isTri(X.w)) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
   paint($("ergCard"), h); How.mount();
 }
 function renderRoom() {
@@ -1463,13 +1633,14 @@ function renderRoom() {
 const secs = t => { t = String(t).trim().replace(",", "."); if (/^\d+(\.\d+)?$/.test(t)) return +t * 60; const p = t.split(":").map(Number); return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };   // "20" = 20 minutes, "1:30", "1:00:00"
 function renderSetup() {                                          // the coach's workout form
   $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; if (CE.on) return renderChForm(); const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
-  const pre = w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
-  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div>` + (w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
+  const pre = w.k === "tri" ? [] : w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
+  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div><div class="chips pre"><span class="note">${T("Ready-made workout")}</span><button id="wTri" class="${sel("k", "tri")}">Mikko's Triangle</button></div>` + (w.k === "tri" ? triSetup(w) : w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
     <div class="chips">${pre.map(p => `<button data-p="${p.join()}" class="${p[0] === w.u && p[1] === w.v && (p.length < 3 || p[2] === w.n && p[3] === w.r) ? "sel" : ""}">${p.length > 2 ? p[2] + " × " : ""}${amount(p[0], p[1])}</button>`).join("")}</div>
     <div class="seg" id="wu">${[["m", T("Distance")], ["s", T("Time")], ["c", T("Calories")]].map(([k, n]) => `<button data-v="${k}" class="${sel("u", k)}">${n}</button>`).join("")}</div>
     <div class="fld"><span>${w.u === "m" ? T("Metres") : w.u === "s" ? T("Time (min:s)") : T("Calories")}</span><input type="text" id="wv" inputmode="${w.u === "s" ? "text" : "numeric"}" value="${w.u === "s" ? ft(w.v) : w.v}"></div>` + (w.k === "iv" ? `<div class="fld"><span>${T("Rounds")}</span><input type="text" id="wn" inputmode="numeric" value="${w.n}"></div><div class="fld"><span>${T("Rest (min:s)")}</span><input type="text" id="wr" value="${ft(w.r)}"></div>` : "") + (w.u === "s" ? `<div class="seg" id="ws"><button data-v="m" class="${sel("sc", "m")}">${T("Rank by metres")}</button><button data-v="c" class="${sel("sc", "c")}">${T("Rank by calories")}</button></div>` : `<div class="seg" id="wc"><button data-v="pm" class="${sel("clk", "pm")}">${T("Time on the monitor")}</button><button data-v="go" class="${sel("clk", "go")}">${T("Time from GO")}</button></div>`) + (w.u === "c" ? "" : `<label class="sw"><span>${T("BikeErg counts double metres")}<br><span class="note">${T("For mixed machines: 1000 m on the rower or ski is 2000 m on the bike.")}</span></span><input type="checkbox" id="wx" ${w.x2 ? "checked" : ""}></label>`));
-  const up = o => { Object.assign(S.w, o); S.w = cleanW(S.w); save(); renderSetup(); };
-  const seg = (id, k) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest("button"); if (!b) return; const o = { [k]: b.dataset.v }; if (k === "u") o.v = { m: 1000, s: 300, c: 50 }[b.dataset.v]; up(o); }; };
+  const up = o => { Object.assign(S.w, o); S.w = cleanW(S.w); save(); renderSetup(); renderErg(); };
+  const seg = (id, k) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest("button"); if (!b) return; const o = { [k]: b.dataset.v }; if (k === "k" && w.k === "tri") Object.assign(o, { u: "m", v: 2000, n: 5, sc: "m" }); if (k === "u") o.v = { m: 1000, s: 300, c: 50 }[b.dataset.v]; up(o); }; };
+  $("wTri").onclick = () => { up({ k: "tri", n: 10, ord: S.w.ord || S.triO }); renderErg(); }; { const o = $("wo"); if (o) o.onchange = () => { S.triO = o.value.split(","); up({ ord: S.triO }); renderErg(); }; }
   seg("wk", "k"); seg("wu", "u"); seg("ws", "sc"); seg("wc", "clk");
   $("woBox").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { const [u, v, n, r] = b.dataset.p.split(","); up(Object.assign({ u, v: +v }, n ? { n: +n, r: +r } : {})); });
   const f = (id, k, p) => { const e = $(id); if (e) e.onchange = () => { const v = p(e.value); up(isFinite(v) ? { [k]: v } : {}); }; };
@@ -1559,9 +1730,10 @@ function raceLanes(w) {
 let lvAll = false;
 function drawViews(w, l, clk) {
   $("live").classList.toggle("all", !!l && lvAll); $("lvMe").style.display = l ? "" : "none"; $("lvAll").textContent = lvAll ? T("My numbers") : T("Everyone");
-  const pm = !!l && !lvAll && pmLook(), was = $("live").classList.contains("pm"); $("live").classList.toggle("pm", pm);
+  const tri = !!l && isTri(w) && !!l.tri, pm = !!l && !lvAll && !tri && pmLook(), was = $("live").classList.contains("pm"); $("live").classList.toggle("pm", pm);
   if (pm !== was) { $("lvMe").innerHTML = ""; $("lvMe").style.backgroundColor = ""; }
-  if (pm) pmView(w, l); else if (l) colourView(w, l, clk); if (!l || lvAll || pm || innerWidth >= 760) raceLanes(w);
+  if (tri !== !!$("lvMe")._tri) { $("lvMe")._tri = tri; $("lvMe")._h = null; $("lvMe").innerHTML = ""; $("lvMe").style.backgroundColor = ""; }
+  if (tri) triView(w, l); else if (pm) pmView(w, l); else if (l) colourView(w, l, clk); if (!l || lvAll || pm || innerWidth >= 760) raceLanes(w);
 }
 $("lvAll").onclick = () => { lvAll = !lvAll; drawLive(); };
 function renderEff() {
@@ -1707,7 +1879,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && Tour.el) Tour.end(); });
 function cues() {
-  if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
+  if (X.phase !== "run") return; if (isTri(X.w)) triCues(); const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
   if (left <= 0 && left > -1.5) once(0, () => { beep("long"); say(T("Go!")); });
 }
@@ -1738,7 +1910,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };
@@ -1760,7 +1932,7 @@ function renderPrefs() {
   $("bugCard").innerHTML = `<h2>${T("Problems?")}</h2><p class="note">${T("The app keeps a short log on this phone. Copy it into a message if something goes wrong.")}</p><div class="row"><button id="bugCopy">${T("Copy the log")}</button></div><p class="note">ERGGrind ${VERSION}. ${T("Not made or endorsed by Concept2.")}</p>`;
   $("pLang").onclick = e => { const b = e.target.closest("button"); if (b) { S.lang = b.dataset.v; save(); renderAll(true); } }; $("pCd").onclick = e => { const b = e.target.closest("button"); if (b) { S.cd = +b.dataset.v; save(); renderPrefs(); renderBtns(); } };
   $("pBeep").onchange = e => { S.beep = e.target.checked; save(); }; $("pVoice").onchange = e => { S.voice = e.target.checked; save(); };
-  $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `erg ${erg ? `${erg.tr.name} ${erg.m} ws ${erg.ws} type ${erg.type}` : "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
+  $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `ergs ${pool.map(g => `${g.tr.name} ${g.m} ws ${g.ws} type ${g.type}${g.on ? "" : " off"}`).join("; ") || "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
 }
 function renderAll() {
   document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
@@ -1790,7 +1962,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 chInit(); if (STREAM) S.voice = S.beep = false;
 dlog("ERGGrind v" + VERSION);
 $("ver").textContent = "v" + VERSION;
-{ const o = load("eg_x", null); if (o && S.code && Date.now() - o.at < 3 * 3600e3) { X = { sid: o.sid, phase: o.phase, w: cleanW(o.w), go: o.go }; if (X.phase === "run" && X.go < Date.now()) [3, 2, 1, 0].forEach(n => cued.add(n)); } }
+{ const o = load("eg_x", null); if (o && (S.code || o.phase === "run" && o.w && o.w.k === "tri" && Date.now() - o.go < 2700e3) && Date.now() - o.at < 3 * 3600e3) { X = { sid: o.sid, phase: o.phase, w: cleanW(o.w), go: o.go }; if (X.phase === "run" && X.go < Date.now()) [3, 2, 1, 0].forEach(n => cued.add(n)); } }
 renderAll(); showTab(["erg", "res", "hist", "wod", "str", "set"].includes(S.tab) ? S.tab : "erg");
 if (EM && !qp.get("event")) evConnect();
 if (qp.get("event") && !STREAM) { const c = normCode(qp.get("event")); if (S.code) Wod.host(S.code); if (EM && EM.code === c) evConnect(); else (async () => { if (!EM || await ask(T("Leave event {0} and join {1}?", EM.code, c), true)) { if (EM) evLeave(); evStart(c); } else evConnect(); })(); try { history.replaceState(null, "", location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : "")); } catch (e) { } }

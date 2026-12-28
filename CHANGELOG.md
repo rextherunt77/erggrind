@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.0
+- One phone can connect to several PM5s. Outside Mikko's Triangle one of them is in use at a time, and "Use this" changes it. One phone per erg works as before.
+- Mikko's Triangle: a minute on each erg and a minute of rest, 10 rounds. The order and the rounds can be changed (row, ski, bike to begin with; the official order is bike, row, ski). It ends after the last station, at 39:00.
+- Each monitor runs one long timed piece. The phone follows each monitor's own calorie count, so calories made while Bluetooth is lost, or while the page is reloaded, are added when the monitor is back.
+- Results: calories by round, the average on each erg and the level from the lowest average (V2 to V8, for men or women). In the text to send and in the CSV too.
+- A lost monitor is searched for as long as the workout runs, and connections are made one at a time.
+
 ## v0.13.0
 - Results and History: "Send a result" for one athlete, with a tab for WODconnect, Strava and Garmin: the result, a title and notes to copy, the workout file to save, and a link to the service.
 - The workout file (TCX) has one lap per interval with the rests between them, and always ends at the monitor's final time and distance.

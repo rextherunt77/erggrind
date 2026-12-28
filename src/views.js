@@ -59,9 +59,10 @@ function raceLanes(w) {
 let lvAll = false;
 function drawViews(w, l, clk) {
   $("live").classList.toggle("all", !!l && lvAll); $("lvMe").style.display = l ? "" : "none"; $("lvAll").textContent = lvAll ? T("My numbers") : T("Everyone");
-  const pm = !!l && !lvAll && pmLook(), was = $("live").classList.contains("pm"); $("live").classList.toggle("pm", pm);
+  const tri = !!l && isTri(w) && !!l.tri, pm = !!l && !lvAll && !tri && pmLook(), was = $("live").classList.contains("pm"); $("live").classList.toggle("pm", pm);
   if (pm !== was) { $("lvMe").innerHTML = ""; $("lvMe").style.backgroundColor = ""; }
-  if (pm) pmView(w, l); else if (l) colourView(w, l, clk); if (!l || lvAll || pm || innerWidth >= 760) raceLanes(w);
+  if (tri !== !!$("lvMe")._tri) { $("lvMe")._tri = tri; $("lvMe")._h = null; $("lvMe").innerHTML = ""; $("lvMe").style.backgroundColor = ""; }
+  if (tri) triView(w, l); else if (pm) pmView(w, l); else if (l) colourView(w, l, clk); if (!l || lvAll || pm || innerWidth >= 760) raceLanes(w);
 }
 $("lvAll").onclick = () => { lvAll = !lvAll; drawLive(); };
 function renderEff() {
