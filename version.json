@@ -1,1 +1,1 @@
-{"version": "0.11.0", "notes": ["BikeErg: the live screen opens in calories, laid out like the real PM5, with Cal/hr, calories, metres, split and projected metres. RowErg and SkiErg open in pace. Units switches, and each machine remembers its own.", "The screen is light grey like the real one."]}
+{"version": "0.12.0", "notes": ["A short tour for new users, with its own steps for riders and for coaches. See it any time: Setup, Show the tour again."]}

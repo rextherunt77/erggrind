@@ -1,4 +1,4 @@
-const VERSION = "0.11.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.12.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -388,6 +388,7 @@ function drawLive() {
 }
 /*{{views.js}}*/
 /*{{pm5look.js}}*/
+/*{{tour.js}}*/
 function cues() {
   if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
@@ -438,7 +439,7 @@ function renderPrefs() {
   $("instCard").innerHTML = `<h2>${T("Install")}</h2>` + (installed() ? `<p class="note">${T("ERGGrind is installed on this phone.")}</p>` : instEv ? `<p class="note">${T("Opens full screen from the home screen, like the other Grind apps.")}</p><div class="row"><button class="p" id="instGo">${T("Install app")}</button></div>` : `<p class="note">${T("In Chrome open the ⋮ menu and choose Install app. In Safari: Share, then Add to Home Screen.")}</p>`);
   $("appsCard").innerHTML = `<h2>${T("Grind apps")}</h2>` + ["Rep", "Wod", "Met"].map(k => `<a class="app" href="${APPS[k][0]}">${$("app" + k).querySelector("svg").outerHTML}<div>${$("app" + k).querySelector("b").outerHTML}<small>${T(APPS[k][1])}</small></div></a>`).join("");
   $("newCard").innerHTML = `<h2>${T("What's new")}</h2>` + newsHTML(newOpen ? NEWS : NEWS.slice(0, 3)) + (NEWS.length > 3 ? `<div class="row"><button id="newMore">${newOpen ? T("Show fewer") : T("Show older versions") + " (" + (NEWS.length - 3) + ")"}</button></div>` : "");
-  $("helpCard").innerHTML = `<h2>${T("How it works")}</h2><ol class="note" style="padding-left:20px;margin:0"><li>${T("Put a phone at each erg, open ERGGrind and connect to the PM5.")}</li><li>${T("The coach makes a WOD Code and the athletes join with it.")}</li><li>${T("The coach picks the workout and presses Send to the ergs. Each PM5 shows the workout.")}</li><li>${T("Start runs the countdown on every phone. Each monitor's own clock starts from the first pull or pedal stroke.")}</li><li>${T("Keep the page open and the screen on during the workout.")}</li></ol><p class="note">${T("The damper is a lever on the machine, so nobody can set it remotely. The board shows each erg's drag factor.")}</p>`;
+  $("helpCard").innerHTML = `<h2>${T("How it works")}</h2><ol class="note" style="padding-left:20px;margin:0"><li>${T("Put a phone at each erg, open ERGGrind and connect to the PM5.")}</li><li>${T("The coach makes a WOD Code and the athletes join with it.")}</li><li>${T("The coach picks the workout and presses Send to the ergs. Each PM5 shows the workout.")}</li><li>${T("Start runs the countdown on every phone. Each monitor's own clock starts from the first pull or pedal stroke.")}</li><li>${T("Keep the page open and the screen on during the workout.")}</li></ol><p class="note">${T("The damper is a lever on the machine, so nobody can set it remotely. The board shows each erg's drag factor.")}</p><div class="row"><button id="tourAgain">${T("Show the tour again")}</button></div>`;
   $("bugCard").innerHTML = `<h2>${T("Problems?")}</h2><p class="note">${T("The app keeps a short log on this phone. Copy it into a message if something goes wrong.")}</p><div class="row"><button id="bugCopy">${T("Copy the log")}</button></div><p class="note">ERGGrind ${VERSION}. ${T("Not made or endorsed by Concept2.")}</p>`;
   $("pLang").onclick = e => { const b = e.target.closest("button"); if (b) { S.lang = b.dataset.v; save(); renderAll(true); } }; $("pCd").onclick = e => { const b = e.target.closest("button"); if (b) { S.cd = +b.dataset.v; save(); renderPrefs(); renderBtns(); } };
   $("pBeep").onchange = e => { S.beep = e.target.checked; save(); }; $("pVoice").onchange = e => { S.voice = e.target.checked; save(); };
@@ -478,3 +479,4 @@ if (EM && !qp.get("event")) evConnect();
 if (qp.get("event") && !STREAM) { const c = normCode(qp.get("event")); if (S.code) Wod.host(S.code); if (EM && EM.code === c) evConnect(); else (async () => { if (!EM || await ask(T("Leave event {0} and join {1}?", EM.code, c), true)) { if (EM) evLeave(); evStart(c); } else evConnect(); })(); try { history.replaceState(null, "", location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : "")); } catch (e) { } }
 else if (STREAM) streamStart(); else if (qp.get("wod")) Wod.join(qp.get("wod")); else if (S.code) Wod.host(S.code);
 if (qp.get("demo") && MN[qp.get("demo")]) { S.name = S.name || qp.get("name") || "Demo"; connectErg(qp.get("demo")); }
+Tour.auto();

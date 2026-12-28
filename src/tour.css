@@ -1,0 +1,5 @@
+/* the first-visit tour, same look as in WODGrind */
+#tour{position:fixed;inset:0;z-index:60}#tour.ask{background:rgba(0,0,0,.72)}#tour.ask #tourHole{display:none}#tourHole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:2px solid var(--acc);transition:all .25s;pointer-events:none}
+#tourBox{position:fixed;left:12px;right:12px;max-width:560px;margin:auto;background:#1b2027;border:1px solid var(--acc);border-radius:14px;padding:14px;font-size:15px;line-height:1.45}#tour.ask #tourBox{top:50%;transform:translateY(-50%)}#tour.ask #tourT{font-size:18px;font-weight:700}
+#tourBox .tb2{display:flex;justify-content:space-between;align-items:center;margin-top:10px}#tourBox small{color:var(--mut)}#tourBox .tb2 button{padding:11px 16px}
+@media (prefers-reduced-motion:reduce){#tourHole{transition:none}}
