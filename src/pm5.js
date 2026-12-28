@@ -70,7 +70,8 @@ const PM5 = (() => {
       this.dev.addEventListener("gattserverdisconnected", () => { this.rx = null; this.onclose(); });
       this.name = this.dev.name || "PM5";
     }
-    async open() {
+    open() { const p = Ble.q.then(() => this.link(), () => this.link()); Ble.q = Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, 20000))]); return p; }   // one at a time: phones do badly with several links being made at once
+    async link() {
       const lim = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
       const g = await lim(this.dev.gatt.connect(), 15000);
       const ctl = await g.getPrimaryService(uuid("0020")), row = await g.getPrimaryService(uuid("0030"));
@@ -84,12 +85,14 @@ const PM5 = (() => {
     close() { try { this.dev && this.dev.gatt.disconnect(); } catch (e) { } }
   }
 
+  Ble.q = Promise.resolve();
+
   /* ---- one erg: keeps workout totals over intervals, programs workouts, tells when the piece ends ----
      onchange(), onend({official, done, t, d, cal, watts, rate, hr, iv}): called at the end and again with the monitor's own summary */
   class Erg {
     constructor(tr) {
       this.tr = tr; this.on = false; this.lost = false; this.m = null; this.q = Promise.resolve(); this.busy = false;
-      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = () => { }; this.c0 = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
+      this.onchange = this.onend = () => { }; this.log = () => { }; this.oncal = this.onraw = () => { }; this.c0 = null; this.maxRate = 2; this.wake = []; this.reset(); this.ws = 0; this.type = -1; this.dur = 0; this.df = 0;
       tr.onmux = v => { try { this.data(parse(v)); } catch (e) { this.log("data " + e); } };
       tr.onctl = v => this.ctl(v); tr.onclose = () => this.closed();
     }
@@ -99,7 +102,7 @@ const PM5 = (() => {
     async connect() { this.log("ble connecting"); await this.tr.open(); this.on = true; this.lost = false; this.log("ble connected"); this.onchange(); }
     async closed() {
       if (!this.on || this.quit) return; this.on = false; this.lost = true; this.log("ble lost"); this.onchange();
-      for (let i = 0; i < 40 && !this.quit; i++) { try { await this.connect(); return; } catch (e) { this.log("reconnect " + (e.message || e)); await new Promise(r => setTimeout(r, Math.min(1000 + i * 500, 5000))); } }
+      for (let i = 0; (i < 40 || this.keep && this.keep()) && !this.quit; i++) { try { await this.connect(); return; } catch (e) { this.log("reconnect " + (e.message || e)); await new Promise(r => setTimeout(r, Math.min(1000 + i * 500, 5000))); } }
       this.lost = false; this.onchange();
     }
     drop() { this.quit = true; this.on = this.lost = false; this.tr.close(); this.onchange(); }
@@ -120,7 +123,7 @@ const PM5 = (() => {
         else if (!this.ended && !this.busy && o.ws === 11 && this.t > 0) this.end(false);
         this.wake = this.wake.filter(f => !f());
       } else if (o.id === 0x32) { this.speed = o.speed; this.pace500 = o.pace500; this.rate = o.rate; this.hr = o.hr; if (o.hr && this.riding) { this.hrs[0] += o.hr; this.hrs[1]++; } this.rest = o.rest; if (o.avgW) this.avgW = o.avgW; if (o.mt != null) this.m = machine(o.mt); }
-      else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); }
+      else if (o.id === 0x33) { this.count(o.cal); this.iv = o.iv; if (this.ws) add("c", o.cal, 0); this.onraw(o.cal); }
       else if (o.id === 0x36) { this.watts = o.watts; this.calh = o.calh || Math.round(o.watts * 3.4416 + 300); this.wAt = Date.now(); }
       if (o.id === 0x37 && o.st > 0 && this.type !== 8 && !this.ended) this.sp = { d: this.d, c: this.cal };   // a split ended: the monitor's split numbers start again
       if (o.id === 0x37 && this.type === 8 && o.st > 0) { const i = this.ivs.findIndex(x => x.no === o.no); const x = { no: o.no, t: o.st, d: o.sd }; if (i >= 0) this.ivs[i] = x; else this.ivs.push(x); }

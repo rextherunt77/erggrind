@@ -1,4 +1,4 @@
-const VERSION = "0.13.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.14.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -27,6 +27,7 @@ const T = (s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), S.l
    k one|iv|free, u m|s|c, v amount, n rounds, r rest s, sc score of a timed piece m|c, x2 BikeErg rides double metres, clk ranking clock pm|go */
 function cleanW(o) {                                              // also run on what other phones send
   const n = (x, a, b, d) => { x = Math.round(+x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : d; }; o = o || {};
+  if (o.k === "tri") { const n_ = n(o.n, 1, 12, 10), M3 = ["row", "ski", "bike"], ord = Array.isArray(o.ord) && o.ord.length === 3 && M3.every(m => o.ord.includes(m)) ? o.ord.slice() : M3; return { k: "tri", u: "s", v: n_ * 240 - 60, n: n_, r: 60, sc: "c", x2: false, clk: "pm", ord }; }
   const w = { k: ["one", "iv", "free"].includes(o.k) ? o.k : "one", u: ["m", "s", "c"].includes(o.u) ? o.u : "m", sc: o.sc === "c" ? "c" : "m", x2: !!o.x2, clk: o.clk === "go" ? "go" : "pm" }, L = PM5.LIM[w.u];
   if (o.ch) return { ...w, k: "free", ch: 1, v: W0.v, n: 5, r: 60, x2: false }; w.v = n(o.v, L[0], w.k === "iv" ? { m: 50000, s: 3599, c: 999 }[w.u] : L[1], W0.v); if (w.x2 && w.u === "m") w.v = Math.min(w.v, 25000 * (w.k === "iv" ? 1 : 2)); if (w.x2 && w.u === "m" && w.k === "one") w.v = Math.min(w.v, 50000);
   w.n = n(o.n, 2, 50, 5); w.r = n(o.r, 0, 595, 60); return w;
@@ -38,6 +39,7 @@ const ft = (s, dec) => { s = Math.max(0, s); const k = dec ? 10 : 1; s = Math.fl
 const amount = (u, v) => u === "s" ? ft(v) : v + (u === "m" ? " m" : " cal");
 function title(w) {
   if (w.ch) { const v = chView(); return T("Charity ride") + (v ? " · " + chGoalText(v) : ""); }
+  if (isTri(w)) return "Mikko's Triangle" + (w.n === 10 ? "" : " · " + (w.n === 1 ? T("1 round") : T("{0} rounds", w.n)));
   const a = amount(w.u, w.v), t = w.k === "free" ? T("Free") : w.k === "one" ? a : `${w.n} × ${a}${w.r ? " / " + ft(w.r) + " " + T("rest") : ""}`;
   return t + (w.k !== "free" && w.u === "s" ? " · " + T(w.sc === "c" ? "max cal" : "max metres") : "") + (w.x2 && w.u !== "c" && w.k !== "free" ? " · BikeErg ×2" : "");
 }
@@ -60,15 +62,15 @@ const placeOf = (w, ls, l) => 1 + ls.filter(o => better(w, o, l) < 0).length;
 
 /* ================= session: what the coach decides, the same on every phone =================
    phase idle -> set (on the ergs) -> run (go = coach's clock at GO) -> done */
-let X = { sid: 0, phase: "idle", w: cleanW(S.w), go: 0 };
+S.w = cleanW(S.w); let X = { sid: 0, phase: "idle", w: cleanW(S.w), go: 0 };
 let off = 0;                                                      // coach's clock minus this phone's clock
 const cnow = () => Date.now() + off, isCoach = () => Wod.role !== "athlete";
 const lanes = {}, traces = {};                                    // by phone id
 function setX(n) {
   const p = X; X = n;
-  if (n.sid !== p.sid) { for (const k in lanes) { const l = lanes[k]; if (Date.now() - l.at > 6000) delete lanes[k]; else Object.assign(l, { t: 0, d: 0, cal: 0, ti: 0, early: 0, s: Math.min(l.s, 2) }); } for (const k in traces) delete traces[k]; my.fin = null; my.early = 0; my.sid = 0; cued.clear(); saved = 0; }
+  if (n.sid !== p.sid) { for (const k in lanes) { const l = lanes[k]; if (Date.now() - l.at > 6000) delete lanes[k]; else Object.assign(l, { tri: null, t: 0, d: 0, cal: 0, ti: 0, early: 0, s: Math.min(l.s, 2) }); } for (const k in traces) delete traces[k]; my.fin = null; my.early = 0; my.sid = 0; cued.clear(); saved = 0; }
   if (n.phase !== "idle" && n.phase !== "done" && (n.sid !== p.sid || my.sid !== n.sid)) programMine();
-  if (n.phase === "run" && p.phase !== "run") { openLive(); if (erg && erg.tr.go) erg.tr.go(Math.max(0, n.go - cnow()) + 200 + Math.random() * 900); }
+  if (n.phase === "run" && p.phase !== "run") { openLive(); if (erg && erg.tr.go && !isTri(n.w)) erg.tr.go(Math.max(0, n.go - cnow()) + 200 + Math.random() * 900); }
   if (n.phase === "done" && p.phase === "run") { stopMine(); setTimeout(saveSession, 1200); setTimeout(saveSession, 4000); }
   if (isCoach()) { store("eg_x", Object.assign({ at: Date.now() }, X)); Wod.publish(); }
   myTick(true); renderAll();
@@ -78,9 +80,10 @@ const busy = () => X.phase === "run" && Object.values(lanes).some(l => l.s === 4
 async function sendWorkout() { if (busy() && !await ask(T("Someone is still going. Replace the workout?"), true)) return; X.phase === "run" && saveSession(); setX({ sid: newSid(), phase: "set", w: nextW(), go: 0 }); }
 const nextW = () => cleanW(CE.on ? { ch: 1 } : S.w);                  // with the charity goal on, that is the workout
 async function startWorkout() {
+  if (pool.length && isTri(nextW())) { const no = triMiss(nextW()); if (no.length && !await ask(T("Not connected: {0}. Those minutes count as 0. Start anyway?", no.map(m => MN[m]).join(", ")), true)) return; }
   const same = X.phase === "set" && JSON.stringify(X.w) === JSON.stringify(nextW());
   if (!same) { await sendWorkout(); if (X.phase !== "set") return; }
-  const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9);
+  const not = Object.values(lanes).filter(l => l.s === 8 || l.s === 9 || isTri(X.w) && l.s < 3 && l.id !== aid);
   if (same && not.length && !await ask(T("Not ready: {0}. Start anyway?", not.map(l => l.n).join(", ")), true)) return;
   setX(Object.assign({}, X, { phase: "run", go: Date.now() + S.cd * 1000 }));
 }
@@ -95,15 +98,19 @@ async function connectErg(demo) {
   if (!S.name) { const n = await askText(T("Athlete's name on the leaderboard?")); if (n) setName(n); }
   const tr = demo ? new SimErg(demo, 150 + Math.random() * 90, +qp.get("simx") || 1) : new PM5.Ble();
   try { await tr.pick(); } catch (e) { dlog("pick " + e); if (e.name !== "NotFoundError") { my.err = T("Bluetooth did not open: {0}", e.message || e); } renderErg(); return; }
-  if (erg) erg.drop(); const g = erg = new PM5.Erg(tr); g.log = dlog; g.onchange = () => myTick(); g.oncal = chAdd; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
+  const twin = tr.dev && pool.find(g => g.tr.dev === tr.dev); if (twin) dropErg(twin);   // the same monitor picked again
+  const g = new PM5.Erg(tr), first = !erg; pool.push(g); if (first) erg = g; g.log = m => dlog((g.m ? g.m + " " : "") + m); g.onchange = () => { if (g === erg) myTick(); }; g.oncal = c => { if (g === erg) chAdd(c); }; g.onraw = c => triRaw(g, c); g.keep = () => X.phase === "run"; if (demo) g.maxRate = 2 * (+qp.get("simx") || 1); g.onend = r => { if (erg === g) ended(r); };
   my.linking = true; renderErg();
-  try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); erg = null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
-  await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } my.sid = 0;
-  if (X.phase === "set" || X.phase === "run") programMine();
+  try { await g.connect(); awake(); } catch (e) { dlog("connect " + e); pool.splice(pool.indexOf(g), 1); if (erg === g) erg = pool[0] || null; my.err = T("Could not connect. Keep the phone near the monitor, open Connect on the PM5 and try again. The PM5 takes one connection at a time, so close ErgData and other tabs. If it still hangs, remove the PM5 from the phone's Bluetooth settings and try again."); g.drop(); my.linking = false; renderErg(); return; }
+  await g.until(() => g.m, 4000); my.linking = false; if (!demo) { S.paired = 1; if (g.m) S.mach = g.m; save(); } if (isTri(X.w)) triArm(); else if (first) my.sid = 0;
+  if (first && (X.phase === "set" || X.phase === "run")) programMine();
   myTick(true); renderAll();
 }
-function dropErg() { if (erg) erg.drop(); erg = null; my.fin = null; my.sid = 0; myTick(true); Wod.bye(); delete lanes[aid]; renderAll(); }
+function dropErg(g) {
+  if (!g) return; g.drop(); pool.splice(pool.indexOf(g), 1); if (g !== erg) { myTick(true); renderAll(); return; }
+  erg = null; if (pool.length) { useErg(pool[0]); return; } my.fin = null; my.sid = 0; myTick(true); Wod.bye(); delete lanes[aid]; renderAll(); }
 async function programMine() {
+  if (isTri(X.w)) return triArm();
   if (!erg || !erg.on || my.sid === X.sid) return; const g = erg, x = X, p = plan(x.w, g.m), type = p.k === "free" ? 1 : p.k === "iv" ? 8 : PM5.KIND[p.u];
   if (x.phase === "run" && g.riding && g.type === type) { my.sid = x.sid; dlog("joined a piece in progress"); return; }   // page reloaded mid-workout
   my.sid = x.sid; my.setting = true; my.bad = ""; my.fin = null; myTick(true);
@@ -112,12 +119,12 @@ async function programMine() {
   if (X.sid === x.sid) my.setting = false; myTick(true); renderAll();
 }
 function stopMine() {                                             // the coach ended it
-  if (!erg || my.fin || my.sid !== X.sid) return;
+  if (isTri(X.w)) return triStop(); if (!erg || my.fin || my.sid !== X.sid) return;
   if (erg.t > 0) { const e = erg; ended({ official: true, done: X.w.k === "free", at: Date.now(), t: e.t, d: e.d, cal: e.cal, watts: e.avgW, rate: e.rate, hr: e.hrs[1] ? Math.round(e.hrs[0] / e.hrs[1]) : 0, iv: e.ivs.slice() }); e.ended = true; }
   if (erg.ws !== 0) erg.terminate().catch(e => dlog("terminate " + e));
 }
 function ended(r) {
-  if (my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
+  if (isTri(X.w) || my.sid !== X.sid || X.phase !== "run" && X.phase !== "done") return;
   if (my.fin) { if (r.official && my.fin.done === r.done) { my.fin = Object.assign(r, { ti: my.fin.ti, n: my.fin.n }); myTick(true); } return; }
   my.fin = Object.assign(r, { n: S.name, ti: Math.max(0, (r.at + off - X.go) / 1000), done: r.done || X.w.k === "free" });
   if (X.w.ch && X.phase === "run") { const x = X.sid; dlog("charity: piece over, ready again"); setTimeout(() => { if (X.sid === x && X.phase === "run" && my.fin && erg && erg.on) { my.fin = null; my.sid = 0; programMine(); } }, 6000); return; }   // a rider got off: the erg waits for the next one
@@ -125,6 +132,7 @@ function ended(r) {
 }
 const calH = (c, t) => t > 0 ? Math.round(c * 3600 / t) : 0;          // average calories an hour
 function mine() {
+  if (isTri(X.w) && X.phase !== "idle") return triLane();
   if (!erg) return null; const g = erg, f = my.fin, on = PM5.RIDING(g.ws) || g.resting, pace = g.m === "bike" || !g.pace500 ? (g.speed > .1 ? per(g.m) / g.speed : 0) : g.pace500;
   if (X.phase === "run" && g.riding && cnow() < X.go - 300) my.early = 1;
   const s = g.lost || !g.on ? 9 : f ? (f.done ? 6 : 7) : my.bad ? 8 : my.setting ? 2 : g.resting ? 5 : g.riding ? 4 : my.sid === X.sid && X.phase !== "idle" && X.phase !== "done" ? 3 : 1;
@@ -145,7 +153,7 @@ function onLane(o, peer) {
   if (!lanes[id] && Object.keys(lanes).length >= 40) return;
   const l = lanes[id] || (lanes[id] = { id, ci: freeColor() });
   chTake(id, o.ev, o.tc, o.by);
-  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
+  const same = o.sid === X.sid; Object.assign(l, { peer, at: Date.now(), n: String(o.n || "?").slice(0, 20), m: MN[o.m] ? o.m : "bike", s: same ? n(o.s, 9) : Math.min(n(o.s, 9), 1), t: same ? n(o.t, 1e6) : 0, d: same ? n(o.d, 1e7) : 0, cal: same ? n(o.cal, 1e6) : 0, w: n(o.w, 5000), ch: n(o.ch, 2e4), p: n(o.p, 6000), r: n(o.r, 300), h: n(o.h, 250), df: n(o.df, 255), pw: n(o.pw, 1500), iv: n(o.iv, 60), rest: n(o.rest, 6000), ti: n(o.ti, 1e6), nc: n(o.nc, 1e6), tm: cleanName(o.tm), tri: same ? triClean(o.tri, n) : null, early: o.early ? 1 : 0, ivs: Array.isArray(o.ivs) ? o.ivs.slice(0, 50).map(x => [n(x && x[0], 1e6), n(x && x[1], 1e7)]) : l.ivs });
   if (same && X.phase === "run" && (l.s === 4 || l.s >= 6 && l.s <= 7) && l.t > 0) { const tr = traces[id] || (traces[id] = []), z = tr[tr.length - 1]; if (!z || l.t - z[0] >= 1) tr.push([+l.t.toFixed(1), Math.round(l.d), Math.round(l.w), +l.p.toFixed(1), l.r, l.h, l.cal]); }
   draw();
 }
@@ -162,7 +170,7 @@ let saved = 0;
 function saveSession() {
   if (X.w.ch) return;                                              // the charity total is kept with the event
   if (!X.go || saved === X.sid && X.phase !== "done") return; const ls = Object.values(lanes).filter(l => l.t > 0); if (!ls.length) return;
-  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
+  const e = { sid: X.sid, at: X.go, w: X.w, lanes: rank(X.w, ls.map(l => { const tr = traces[l.id] || [], st = Math.max(1, Math.ceil(tr.length / 240)), r = { id: l.id, ci: l.ci, n: l.n, m: l.m, s: l.s === 6 ? 6 : 7, t: +l.t.toFixed(1), ti: +l.ti.toFixed(1), d: Math.round(l.d), cal: Math.round(l.cal), w: Math.round(l.w), r: l.r, h: l.h, early: l.early, tr: tr.filter((_, i) => i % st === 0 || i === tr.length - 1) }; if (l.ivs && l.ivs.length) r.ivs = l.ivs; if (l.tri) { r.tri = l.tri; r.m = X.w.ord[0]; } if (timed(X.w) && l.s !== 7) r.s = 6; return r; })) };
   const h = load("eg_hist", []).filter(x => x.sid !== e.sid); h.push(e); while (h.length > 60) h.shift();
   while (!store("eg_hist", h) && h.length > 1) h.shift();
   if (saved !== X.sid && S.tab === "erg") { closeLive(); showTab("res"); } saved = X.sid; renderRes(); renderHist();
@@ -171,6 +179,7 @@ const resVal = (w, l) => timed(w) ? (byCal(w) ? calOf(w, l) + " cal" : l.d + " m
 const pace = l => l.d > 0 && l.t > 0 ? ft(per(l.m) * l.t / l.d, 1) + "/" + per(l.m) : "–";
 const day = t => new Date(t).toLocaleString(S.lang === "fi" ? "fi-FI" : [], { day: "numeric", month: "numeric", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 function table(e) {
+  if (isTri(e.w)) return triTable(e);
   const w = e.w, two = !timed(w);
   let h = `<div class="tw"><table><thead><tr><th></th><th>${T("Name")}</th><th>${T("Result")}</th><th>cal/h</th><th>${T("Pace")}</th><th>W</th><th>${T("Rate")}</th><th>cal</th><th>HR</th></tr></thead><tbody>` + e.lanes.map(l => `<tr><td>${placeOf(w, e.lanes, l)}</td><td><i style="background:${col(l.ci)}"></i><b>${esc(l.n)}</b> <span class="note">${MN[l.m]}${l.early ? ` · <span class="warn">${T("early start")}</span>` : ""}</span></td><td><b>${resVal(w, l)}</b>${two && l.s === 6 && l.ti ? `<br><span class="note">${w.clk === "go" ? T("monitor") + " " + ft(l.t, 1) : T("from GO") + " " + ft(l.ti, 1)}</span>` : ""}</td><td>${calH(l.cal, l.t) || "–"}</td><td>${pace(l)}</td><td>${l.w || "–"}</td><td>${l.r || "–"}</td><td>${l.cal}</td><td>${l.h || "–"}</td></tr>`).join("") + "</tbody></table></div>";
   const iv = e.lanes.filter(l => l.ivs && l.ivs.length > 1);
@@ -213,15 +222,16 @@ function renderHist() {
   const h = load("eg_hist", []).slice().reverse();
   $("histCard").innerHTML = `<h2>${T("History")}</h2>` + (h.map(e => { const k = "h" + e.sid, a = e.lanes[0]; EV[k] = e; return `<button class="hi" data-h="${k}"><span><b>${esc(title(e.w))}</b><small>${day(e.at)} · ${T("athletes: {0}", e.lanes.length)}</small></span><span>${esc(a.n)} <b>${resVal(e.w, a)}</b></span></button>${open_ === k ? `<div class="hb">${report(e, k)}<div class="row"><button data-del="${k}">${T("Delete this workout")}</button></div></div>` : ""}`; }).join("") || `<p class="note">${T("Finished workouts are saved here on this phone.")}</p>`);
   // best result of each person, per workout and machine
-  const g = {}; h.forEach(e => { if (e.w.k === "free") return; e.lanes.forEach(l => { if (l.s !== 6) return; const w = Object.assign({}, e.w, { clk: "pm", v: target(e.w, l.m), x2: false }), k = title(w) + "|" + l.m, v = timed(w) ? -score(w, l) : l.t, b = (g[k] = g[k] || { w, m: l.m, by: {}, at: e.at }).by; if (!b[l.n] || v < b[l.n].v) b[l.n] = { v, l, at: e.at }; }); });
+  const g = {}; h.forEach(e => { if (e.w.k === "free") return; e.lanes.forEach(l => { if (l.s !== 6) return; const w = Object.assign({}, e.w, { clk: "pm", v: target(e.w, l.m), x2: false }), k = title(w) + "|" + (isTri(w) ? "" : l.m), v = timed(w) ? -score(w, l) : l.t, b = (g[k] = g[k] || { w, m: l.m, by: {}, at: e.at }).by; if (!b[l.n] || v < b[l.n].v) b[l.n] = { v, l, at: e.at }; }); });
   const ks = Object.keys(g).sort((a, b) => g[b].at - g[a].at);
-  $("bestCard").innerHTML = `<h2>${T("Leaderboard of all workouts")}</h2>` + (ks.map(k => { const x = g[k]; return `<p style="margin:12px 0 4px"><b>${esc(title(x.w))}</b> <span class="note">${MN[x.m]}</span></p><table><tbody>${Object.values(x.by).sort((a, b) => a.v - b.v).slice(0, 10).map((r, i) => `<tr><td style="width:2em">${i + 1}</td><td><b>${esc(r.l.n)}</b> <span class="note">${new Date(r.at).toLocaleDateString(S.lang === "fi" ? "fi-FI" : [])}</span></td><td><b>${resVal(x.w, r.l)}</b></td></tr>`).join("")}</tbody></table>`; }).join("") || `<p class="note">${T("Everyone's best result for each workout and machine, from the history on this phone.")}</p>`);
+  $("bestCard").innerHTML = `<h2>${T("Leaderboard of all workouts")}</h2>` + (ks.map(k => { const x = g[k]; return `<p style="margin:12px 0 4px"><b>${esc(title(x.w))}</b> <span class="note">${mnOf(x.w, x.m)}</span></p><table><tbody>${Object.values(x.by).sort((a, b) => a.v - b.v).slice(0, 10).map((r, i) => `<tr><td style="width:2em">${i + 1}</td><td><b>${esc(r.l.n)}</b> <span class="note">${new Date(r.at).toLocaleDateString(S.lang === "fi" ? "fi-FI" : [])}</span></td><td><b>${resVal(x.w, r.l)}</b></td></tr>`).join("")}</tbody></table>`; }).join("") || `<p class="note">${T("Everyone's best result for each workout and machine, from the history on this phone.")}</p>`);
 }
 function saveFile(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const fname = e => "erggrind_" + new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
 const csvS = s => '"' + String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"';
-function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n"; }
+function csv(e) { return "rank,name,machine,result,monitor_time_s,time_from_go_s,distance_m,calories,cal_per_hour,avg_watts,rate,avg_hr,finished\n" + e.lanes.map((l, i) => [i + 1, csvS(l.n), MN[l.m], csvS(resVal(e.w, l)), l.t, l.ti, l.d, l.cal, calH(l.cal, l.t), l.w, l.r, l.h, l.s === 6 ? "yes" : "no"].join(",")).join("\n") + "\n\nname,time_s,distance_m,watts,pace_s,rate,hr,calories\n" + e.lanes.flatMap(l => (l.tr || []).map(r => [csvS(l.n), ...r].join(","))).join("\n") + "\n" + (isTri(e.w) ? triCsv(e) : ""); }
 /*{{send.js}}*/
+/*{{tri.js}}*/
 async function share(text, el) { try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text); el.textContent = T("Copied"); } catch (e) { } }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -232,7 +242,7 @@ document.addEventListener("click", async ev => {
     const e = EV[b.parentNode.dataset.x], a = b.dataset.a; if (!e) return;
     if (a === "csv") saveFile(fname(e) + ".csv", csv(e), "text/csv");
     sendDo(a, e, b.parentNode.dataset.x, b);
-    if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
+    if (a === "share") share(`ERGGrind ${title(e.w)}, ${day(e.at)}\n` + e.lanes.map(l => `${placeOf(e.w, e.lanes, l)}. ${l.n} (${isTri(e.w) ? triAvg(e.w, l).map(x => triName(x.m) + " " + d1(x.avg)).join(", ") : MN[l.m]}) ${resVal(e.w, l)}`).join("\n"), b);
   }
 });
 
@@ -322,7 +332,7 @@ function board(w, big) {
     const old = l.id !== aid && Date.now() - l.at > 5000, st = ST()[l.s]; let v = "", ok = "";
     if (ran && l.t > 0 || l.s === 6) { if (timed(w)) v = byCal(w) ? Math.floor(calOf(w, l)) + " cal" : Math.floor(l.d) + " m"; else if (l.s === 6) { v = ft(ftime(w, l), 1); ok = "ok"; } else v = w.u === "m" ? Math.max(0, Math.ceil(total(w, l.m) - l.d)) + " m" : Math.max(0, Math.ceil(total(w, l.m) - l.cal)) + " cal"; }
     else v = `<span style="font-size:.75em;color:${l.s === 3 ? "var(--ok)" : l.s >= 8 ? "var(--warn)" : "var(--mut)"}">${l.s === 3 ? "✓ " : ""}${st}</span>`;
-    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
+    const sb = []; if (ran && l.t > 0) { if (l.p) sb.push(ft(l.p, 1) + "/" + per(l.m)); if (l.w) sb.push(Math.round(l.w) + " W"); if (l.ch) sb.push(Math.round(l.ch) + " cal/h"); if (l.r) sb.push(Math.round(l.r) + " " + rateU(l.m)); if (l.h) sb.push("♥ " + Math.round(l.h)); if (w.k === "iv" && l.s === 5) sb.push(T("rest") + " " + ft(l.rest)); else if (l.s !== 4 && st) sb.push(st); if (timed(w) && !w.ch && i && score(w, lead) > score(w, l)) sb.push("−" + Math.round(score(w, lead) - score(w, l)) + (byCal(w) ? " cal" : " m")); } else if (l.tri && l.tri.k < 3) sb.push(T("{0} of 3 ergs", l.tri.k)); else if (l.df && l.s < 4) sb.push(T("drag") + " " + l.df);
     if (l.early) sb.push(`<span class="warn">${T("early start")}</span>`); if (old) sb.push(`<span class="warn">${T("no signal")}</span>`);
     return `<div class="br ${l.id === aid ? "me" : ""} ${old ? "old" : ""}"><span class="rk">${ran && l.t > 0 ? placeOf(w, ls, l) : ""}</span><span class="nm"><i style="background:${col(l.ci)}"></i>${esc(l.n)}<small>${MN[l.m]}</small></span><span class="mv ${ok}">${v}</span>${sb.length ? `<span class="sb">${sb.map(x => `<span>${x}</span>`).join("")}</span>` : ""}${ran && w.k !== "free" ? `<div class="pg"><div style="width:${(prog(w, l) * 100).toFixed(1)}%;background:${col(l.ci)}"></div></div>` : ""}</div>`;
   }).join("") + "</div>";
@@ -331,14 +341,18 @@ const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
 function tiles(l) { return `<div class="tiles t4">${tile(l.p ? ft(l.p, 1) : "–", T("pace") + " /" + per(l.m))}${tile(l.w ? Math.round(l.w) : "–", "watts")}${tile(l.ch ? Math.round(l.ch) : "–", "cal/h")}${tile(l.r ? Math.round(l.r) : "–", rateU(l.m))}${tile(ft(l.t), T("time"))}${tile(Math.floor(l.d), "m")}${tile(Math.floor(l.cal), "cal")}${tile(l.h || "–", "♥ bpm")}</div>`; }
 const paint = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderErg() {
-  const l = erg ? mine() : null, on = erg && erg.on; let h = `<h2>${T("Your erg")}</h2>`;
+  const l = erg ? mine() : null; let h = `<h2>${T("Your erg")}</h2>`;
   if (!erg) {
     h += canBle() ? S.paired && !my.err ? `<details style="margin-bottom:10px"><summary class="note">${T("How to connect")}</summary>${How.html()}</details>` : How.html() : `<p class="note bad">${T("This browser can't read the erg. Use Chrome on an Android phone or a computer. You can still coach, join with a WOD Code and watch the leaderboard here.")}</p>`;
     h += `<div class="row">${canBle() ? `<button class="p big" id="eConn" ${my.linking ? "disabled" : ""}>${T("Connect to the erg")}</button>` : ""}</div><details style="margin-top:10px"><summary class="note">${T("No erg here? Try a demo erg")}</summary><div class="row">${["bike", "row", "ski"].map(m => `<button data-demo="${m}">${MN[m]}</button>`).join("")}</div></details>`;
-  } else h += `<div class="st" style="width:100%"><span class="dot ${on ? "on" : "wait"}"></span><b>${MN[l.m]}</b><span class="note">${my.linking ? T("connecting…") : erg.lost ? T("Bluetooth lost, reconnecting…") : esc(erg.tr.name) + (l.df ? " · " + T("drag") + " " + l.df : "")}</span><button id="eDrop" style="margin-left:auto;padding:7px 12px">${T("Disconnect")}</button></div><div style="margin-top:10px">${tiles(l)}</div>`;
+    if (triForm()) h = h.replace("</h2>", "</h2>" + (X.phase === "run" ? `<p class="note bad">${T("Workout goes on. Connect the ergs again: their calories are not lost.")}</p>` : `<p class="note">${T("Bring the phone to each erg in turn, press Connect on its PM5 and pick it here. Then keep the phone close to all three.")}</p>`) + ergList()).replace('data-demo="bike">', 'data-demo3="1">' + T("Try with three demo ergs") + '</button><button data-demo="bike">') + triSex();
+  } else {
+    const tri = triForm(), need = !tri || triMiss(tri).length;
+    h += ergList() + (need && canBle() ? `<div class="row"><button id="eConn" class="${tri ? "p" : ""}" ${my.linking ? "disabled" : ""}>${T("Connect another erg")}</button></div>` : "") + (need && pool.some(g => g.tr.go) ? `<div class="row">${TRI_M.filter(m => !triErg(m)).map(m => `<button data-demo="${m}">Demo ${MN[m]}</button>`).join("")}</div>` : "") + (tri ? triSex() : "") + (l && !tri ? `<div style="margin-top:10px">${tiles(l)}</div>` : "");
+  }
   h = h.replace("</h2>", `</h2><div class="chips ath">${S.names.map((n, i) => `<button data-ath="${i}" class="${n === S.name ? "sel" : ""}">${esc(n)}${n === S.name ? " ✎" : ""}</button>`).join("")}<button data-ath="+">${T("+ Athlete")}</button>${S.names.length > 1 ? `<button data-ath="-" aria-label="${T("Remove")}">✕</button>` : ""}</div>`);
   if (my.err) h += `<p class="note bad">${esc(my.err)}</p>`;
-  if (erg && my.bad) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
+  if (erg && my.bad && !isTri(X.w)) h += `<p class="note bad">${T("The workout did not go to the monitor ({0}).", esc(my.bad))}</p><div class="row"><button id="eRetry">${T("Try again")}</button></div>`;
   paint($("ergCard"), h); How.mount();
 }
 function renderRoom() {
@@ -348,13 +362,14 @@ function renderRoom() {
 const secs = t => { t = String(t).trim().replace(",", "."); if (/^\d+(\.\d+)?$/.test(t)) return +t * 60; const p = t.split(":").map(Number); return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };   // "20" = 20 minutes, "1:30", "1:00:00"
 function renderSetup() {                                          // the coach's workout form
   $("woCard").style.display = isCoach() ? "" : "none"; if (!isCoach()) return; if (CE.on) return renderChForm(); const w = S.w = cleanW(S.w), sel = (k, v) => w[k] === v ? "sel" : "";
-  const pre = w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
-  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div>` + (w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
+  const pre = w.k === "tri" ? [] : w.k === "iv" ? [["m", 500, 5, 60], ["m", 250, 8, 60], ["s", 60, 8, 60], ["s", 20, 8, 10], ["c", 15, 5, 60]] : [["m", 500], ["m", 1000], ["m", 2000], ["m", 5000], ["s", 60], ["s", 1200], ["c", 50], ["c", 100]];
+  $("woBox").innerHTML = `<h2>${T("Workout")}</h2><div class="seg" id="wk">${[["one", T("Single")], ["iv", T("Intervals")], ["free", T("Free")]].map(([k, n]) => `<button data-v="${k}" class="${sel("k", k)}">${n}</button>`).join("")}</div><div class="chips pre"><span class="note">${T("Ready-made workout")}</span><button id="wTri" class="${sel("k", "tri")}">Mikko's Triangle</button></div>` + (w.k === "tri" ? triSetup(w) : w.k === "free" ? `<p class="note">${T("No goal: everyone goes until you press End.")}</p>` : `
     <div class="chips">${pre.map(p => `<button data-p="${p.join()}" class="${p[0] === w.u && p[1] === w.v && (p.length < 3 || p[2] === w.n && p[3] === w.r) ? "sel" : ""}">${p.length > 2 ? p[2] + " × " : ""}${amount(p[0], p[1])}</button>`).join("")}</div>
     <div class="seg" id="wu">${[["m", T("Distance")], ["s", T("Time")], ["c", T("Calories")]].map(([k, n]) => `<button data-v="${k}" class="${sel("u", k)}">${n}</button>`).join("")}</div>
     <div class="fld"><span>${w.u === "m" ? T("Metres") : w.u === "s" ? T("Time (min:s)") : T("Calories")}</span><input type="text" id="wv" inputmode="${w.u === "s" ? "text" : "numeric"}" value="${w.u === "s" ? ft(w.v) : w.v}"></div>` + (w.k === "iv" ? `<div class="fld"><span>${T("Rounds")}</span><input type="text" id="wn" inputmode="numeric" value="${w.n}"></div><div class="fld"><span>${T("Rest (min:s)")}</span><input type="text" id="wr" value="${ft(w.r)}"></div>` : "") + (w.u === "s" ? `<div class="seg" id="ws"><button data-v="m" class="${sel("sc", "m")}">${T("Rank by metres")}</button><button data-v="c" class="${sel("sc", "c")}">${T("Rank by calories")}</button></div>` : `<div class="seg" id="wc"><button data-v="pm" class="${sel("clk", "pm")}">${T("Time on the monitor")}</button><button data-v="go" class="${sel("clk", "go")}">${T("Time from GO")}</button></div>`) + (w.u === "c" ? "" : `<label class="sw"><span>${T("BikeErg counts double metres")}<br><span class="note">${T("For mixed machines: 1000 m on the rower or ski is 2000 m on the bike.")}</span></span><input type="checkbox" id="wx" ${w.x2 ? "checked" : ""}></label>`));
-  const up = o => { Object.assign(S.w, o); S.w = cleanW(S.w); save(); renderSetup(); };
-  const seg = (id, k) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest("button"); if (!b) return; const o = { [k]: b.dataset.v }; if (k === "u") o.v = { m: 1000, s: 300, c: 50 }[b.dataset.v]; up(o); }; };
+  const up = o => { Object.assign(S.w, o); S.w = cleanW(S.w); save(); renderSetup(); renderErg(); };
+  const seg = (id, k) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest("button"); if (!b) return; const o = { [k]: b.dataset.v }; if (k === "k" && w.k === "tri") Object.assign(o, { u: "m", v: 2000, n: 5, sc: "m" }); if (k === "u") o.v = { m: 1000, s: 300, c: 50 }[b.dataset.v]; up(o); }; };
+  $("wTri").onclick = () => { up({ k: "tri", n: 10, ord: S.w.ord || S.triO }); renderErg(); }; { const o = $("wo"); if (o) o.onchange = () => { S.triO = o.value.split(","); up({ ord: S.triO }); renderErg(); }; }
   seg("wk", "k"); seg("wu", "u"); seg("ws", "sc"); seg("wc", "clk");
   $("woBox").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { const [u, v, n, r] = b.dataset.p.split(","); up(Object.assign({ u, v: +v }, n ? { n: +n, r: +r } : {})); });
   const f = (id, k, p) => { const e = $(id); if (e) e.onchange = () => { const v = p(e.value); up(isFinite(v) ? { [k]: v } : {}); }; };
@@ -387,7 +402,7 @@ function drawLive() {
 /*{{pm5look.js}}*/
 /*{{tour.js}}*/
 function cues() {
-  if (X.phase !== "run") return; const left = (X.go - cnow()) / 1000;
+  if (X.phase !== "run") return; if (isTri(X.w)) triCues(); const left = (X.go - cnow()) / 1000;
   for (const n of [3, 2, 1]) if (left <= n && left > n - .6) once(n, () => { beep("short"); say(String(n)); });
   if (left <= 0 && left > -1.5) once(0, () => { beep("long"); say(T("Go!")); });
 }
@@ -418,7 +433,7 @@ async function nameLane(id) {
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#appMenu,#bApps")) $("appMenu").classList.remove("on");
   const b = ev.target.closest("button"); if (!b) return; if (b.dataset.ath) return athTap(b.dataset.ath); if (b.dataset.nm) return nameLane(b.dataset.nm); if (b.dataset.demo) return connectErg(b.dataset.demo);
-  const f = { eConn: () => connectErg(), eDrop: dropErg, eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
+  const f = { eConn: () => connectErg(), eRetry: () => { my.sid = 0; my.bad = ""; programMine(); }, bSend: sendWorkout, bGo: () => { unlockAudio(); startWorkout(); }, bLive: openLive, wLive: openLive, lvClose: closeLive, bEnd: () => arm(b, endWorkout), lvEnd: () => arm(b, endWorkout), wHost: () => { Wod.host(); }, wJoin: () => { const c = $("wCode").value, n = cleanName($("wName").value); if (n && n !== S.name) setName(n); Wod.join(c); }, wLeave: () => Wod.leave(), wodBadge: () => showTab("wod"), runPill: openLive, bSet: () => showTab("set"), chGo: () => { unlockAudio(); if (CE.step) { up({ step: 0, done: true }); renderChar(); } startWorkout(); }, chEnd: () => arm(b, endWorkout), chLive: openLive, chEdit: () => { showTab("str"); chGoStep(1); }, bApps: () => $("appMenu").classList.toggle("on"), newMore: () => { newOpen = !newOpen; renderPrefs(); }, instGo: install, boardLive: openLive,
     wShare: () => { const u = location.origin + location.pathname + "?wod=" + Wod.code + (LOCAL ? "&net=local" : ""); share(T("Join my ERGGrind workout with the code {0}", Wod.code) + "\n" + u, b); } }[b.id]; if (f) f();
 });
 $("tabbar").onclick = ev => { const b = ev.target.closest("button"); if (b) showTab(b.dataset.t); };
@@ -440,7 +455,7 @@ function renderPrefs() {
   $("bugCard").innerHTML = `<h2>${T("Problems?")}</h2><p class="note">${T("The app keeps a short log on this phone. Copy it into a message if something goes wrong.")}</p><div class="row"><button id="bugCopy">${T("Copy the log")}</button></div><p class="note">ERGGrind ${VERSION}. ${T("Not made or endorsed by Concept2.")}</p>`;
   $("pLang").onclick = e => { const b = e.target.closest("button"); if (b) { S.lang = b.dataset.v; save(); renderAll(true); } }; $("pCd").onclick = e => { const b = e.target.closest("button"); if (b) { S.cd = +b.dataset.v; save(); renderPrefs(); renderBtns(); } };
   $("pBeep").onchange = e => { S.beep = e.target.checked; save(); }; $("pVoice").onchange = e => { S.voice = e.target.checked; save(); };
-  $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `erg ${erg ? `${erg.tr.name} ${erg.m} ws ${erg.ws} type ${erg.type}` : "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
+  $("bugCopy").onclick = e => share(GrindDiag.report(`ERGGrind ${VERSION}`, [`room ${Wod.role || "-"} ${Wod.code} peers ${Wod.peers.size} relays ${Wod.relays()}`, `ergs ${pool.map(g => `${g.tr.name} ${g.m} ws ${g.ws} type ${g.type}${g.on ? "" : " off"}`).join("; ") || "-"}`, `phase ${X.phase} ${title(X.w)}`], 0), e.target);
 }
 function renderAll() {
   document.documentElement.lang = S.lang; for (const [t, n] of [["erg", "WOD"], ["res", "Results"], ["hist", "History"], ["wod", "WOD Code"], ["str", "Charity"], ["set", "Setup"]]) $("tb_" + t).textContent = T(n); $("lvClose").textContent = T("Close"); if (!$("lvEnd").classList.contains("armed")) $("lvEnd").textContent = T("End"); $("boardLive").textContent = T("Live screen");
@@ -470,7 +485,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 chInit(); if (STREAM) S.voice = S.beep = false;
 dlog("ERGGrind v" + VERSION);
 $("ver").textContent = "v" + VERSION;
-{ const o = load("eg_x", null); if (o && S.code && Date.now() - o.at < 3 * 3600e3) { X = { sid: o.sid, phase: o.phase, w: cleanW(o.w), go: o.go }; if (X.phase === "run" && X.go < Date.now()) [3, 2, 1, 0].forEach(n => cued.add(n)); } }
+{ const o = load("eg_x", null); if (o && (S.code || o.phase === "run" && o.w && o.w.k === "tri" && Date.now() - o.go < 2700e3) && Date.now() - o.at < 3 * 3600e3) { X = { sid: o.sid, phase: o.phase, w: cleanW(o.w), go: o.go }; if (X.phase === "run" && X.go < Date.now()) [3, 2, 1, 0].forEach(n => cued.add(n)); } }
 renderAll(); showTab(["erg", "res", "hist", "wod", "str", "set"].includes(S.tab) ? S.tab : "erg");
 if (EM && !qp.get("event")) evConnect();
 if (qp.get("event") && !STREAM) { const c = normCode(qp.get("event")); if (S.code) Wod.host(S.code); if (EM && EM.code === c) evConnect(); else (async () => { if (!EM || await ask(T("Leave event {0} and join {1}?", EM.code, c), true)) { if (EM) evLeave(); evStart(c); } else evConnect(); })(); try { history.replaceState(null, "", location.pathname + (qp.get("relay") ? "?relay=" + encodeURIComponent(qp.get("relay")) : LOCAL ? "?net=local" : "")); } catch (e) { } }

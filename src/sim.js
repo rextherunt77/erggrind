@@ -3,7 +3,7 @@
 class SimErg {
   constructor(kind = "bike", watts = 180, speedup = 1) {
     this.kind = kind; this.w0 = watts; this.prof = typeof window === "object" && window.SIM_PROFILE || null; this.x = speedup; this.name = "Demo " + kind; this.onmux = this.onctl = this.onclose = () => { };
-    this.p = { type: 1, list: [] }; this.cur = {}; this.tog = 0; this.idle();
+    this.p = { type: 1, list: [] }; this.cur = {}; this.tog = 0; this.push = 1; this.idle();
   }
   async pick() { } 
   async open() { this.live = true; clearInterval(this.iv); this.last = Date.now(); this.iv = setInterval(() => this.tick(), 50); }
@@ -33,10 +33,10 @@ class SimErg {
     const g = this.p.list[this.i] || {}, iv = this.p.type === 8;
     if (this.ws === 0 && this.run) this.t = this.d = 0, this.linger = 0, this.ws = iv ? (g.u === "s" ? 4 : 5) : 1;
     if (PM5.RIDING(this.ws)) {
-      const W = this.w0 * (1 + .12 * Math.sin((this.T + this.t) / 9) + .05 * Math.sin((this.T + this.t) * 1.7)); this.w = W;
-      let h = dt; const target = Math.cbrt(W / 2.8) * (this.kind === "bike" ? 2 : 1); this.v += (target - this.v) * Math.min(1, dt / 1.5);
+      const W = this.w0 * (1 + .12 * Math.sin((this.T + this.t) / 9) + .05 * Math.sin((this.T + this.t) * 1.7)); this.w = W * this.push;
+      let h = dt; const target = !this.push ? 0 : Math.cbrt(W / 2.8) * (this.kind === "bike" ? 2 : 1); this.v += (target - this.v) * Math.min(1, dt / 1.5);
       const P = this.prof; if (P) { const at = (this.T + this.t) % P[P.length - 1][0]; let q = P[0]; for (const r of P) { if (r[0] > at) break; q = r; } this.v = q[1] || .1; this.w = q[2]; this.pr = q[3]; this.ph = q[4]; }   // a recorded workout: [seconds, m/s, watts, rate, heart rate]
-      const cps = (W * 4 * .8604 + 300) / 3600;
+      const cps = !this.push ? 0 : (W * 4 * .8604 + 300) / 3600;
       if (g.u === "m" && this.d + this.v * h >= g.v) h = (g.v - this.d) / this.v; if (g.u === "s" && this.t + h >= g.v) h = g.v - this.t; if (g.u === "c" && this.c + cps * h >= g.v) h = (g.v - this.c) / cps;
       this.t += h; this.d += this.v * h; this.c += cps * h; this.cSum += cps * h; this.wSum += this.w * h;
       if (g.u && (g.u === "m" ? this.d : g.u === "s" ? this.t : this.c) >= g.v - 1e-6) {
