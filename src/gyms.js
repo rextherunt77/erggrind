@@ -2,7 +2,7 @@
    Every phone in the event keeps the newest numbers of every gym and passes them on, so any of them can add up the total, also when
    one is away. The main one only decides the goal. A gym that was offline sends its running total when it is back: nothing is added twice. */
 let EM = null, evNet = null;                                        // EM: { code, main, name, cfg: { rev, by, run, gone, goal… }, gyms: { id: { n, cal, eaten, at … } } }
-const EVK = ["tu", "goalK", "goalKg", "kind", "g", "k", "title", "sponsor", "link", "food"], evHeard = {}; let evPeers = 0, evTick = 0, evJoined = 0, evTimer = 0, evLast = 0;
+const EVK = ["tu", "goalK", "goalKg", "kind", "g", "k", "title", "sponsor", "link", "logo", "food"], evHeard = {}; let evPeers = 0, evTick = 0, evJoined = 0, evTimer = 0, evLast = 0;
 const evIn = () => !!EM && !STREAM, evId = () => Math.random().toString(36).slice(2, 10), evSave = () => store("eg_multi", EM);
 const evGone = id => (EM.cfg.gone || []).includes(id);
 function evMine() {                                                // this gym as the others see it
@@ -31,7 +31,7 @@ function evBump(o) { Object.assign(EM.cfg, o, { rev: (EM.cfg.rev || 0) + 1, by: 
 function evZero() { Object.assign(CE, { ev: evId(), by: {}, who: {}, base: 0, floor: 0, back: 0, eaten: 0 }); EM.gyms = {}; chSave(); }
 function evCfg(c) {
   if (!c || typeof c !== "object" || typeof c.run !== "string" || !c.run || typeof c.by !== "string") return; const rev = chNum(c.rev, 0, 1e9, 0), me = EM.cfg; if (!(rev > (me.rev || 0) || rev === me.rev && c.by > me.by)) return;
-  const s = (x, n) => String(x || "").slice(0, n), n = { rev, by: s(c.by, 20), run: s(c.run, 12), gone: (Array.isArray(c.gone) ? c.gone : []).slice(0, 40).map(x => s(x, 20)), tu: c.tu === "kg" ? "kg" : "kcal", goalK: chNum(c.goalK, 10, 1e7, 80000), goalKg: chNum(c.goalKg, .01, 1e4, 25), kind: FOODS[c.kind] ? c.kind : "kuula", g: chNum(c.g, .1, 1e4, 21.7), k: chNum(c.k, 1, 900, 320), title: s(c.title, 60), sponsor: s(c.sponsor, 60), link: s(c.link, 80), food: s(c.food, 30) };
+  const s = (x, n) => String(x || "").slice(0, n), n = { rev, by: s(c.by, 20), run: s(c.run, 12), gone: (Array.isArray(c.gone) ? c.gone : []).slice(0, 40).map(x => s(x, 20)), tu: c.tu === "kg" ? "kg" : "kcal", goalK: chNum(c.goalK, 10, 1e7, 80000), goalKg: chNum(c.goalKg, .01, 1e4, 25), kind: FOODS[c.kind] ? c.kind : "kuula", g: chNum(c.g, .1, 1e4, 21.7), k: chNum(c.k, 1, 900, 320), title: s(c.title, 60), sponsor: s(c.sponsor, 60), link: s(c.link, LINKMAX), logo: Logo.id(c.logo), food: s(c.food, 30) };
   if (me.run && n.run !== me.run) evZero();                         // the main screen started everything from zero
   EM.cfg = n; EM.main = n.by === aid; for (const k of EVK) CE[k] = n[k]; evSave(); chSave(); chSend(true); myTick(true); renderSetup();
   if (!$("charCard").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderChar();
@@ -46,14 +46,14 @@ function evGym(id, g) {
 function evSend(all, to) {
   if (!evNet || !EM || CE.back && Date.now() - evJoined < 8000) return; const m = { app: "erggrind", run: EM.cfg.run || "", gyms: { [aid]: evMine() } }; if (all) { m.cfg = EM.cfg; m.gyms = { ...EM.gyms, ...m.gyms }; } evNet.send("gy", m, to);
 }
-function evHear(m) {
-  if (!EM || !m || m.app !== "erggrind") return; if (m.cfg) evCfg(m.cfg); if (!EM.cfg.run || m.run !== EM.cfg.run || !m.gyms || typeof m.gyms !== "object") return;
+function evHear(m, p) {
+  if (!EM || !m || m.app !== "erggrind") return; if (m.cfg) { evCfg(m.cfg); if (m.cfg.logo === CE.logo) Logo.need(CE.logo, evNet, p); } if (!EM.cfg.run || m.run !== EM.cfg.run || !m.gyms || typeof m.gyms !== "object") return;
   for (const id of Object.keys(m.gyms).slice(0, 24)) evGym(id, m.gyms[id]); evSave(); chSend(); chStat();
 }
 function evConnect() {
   if (evNet) { const n = evNet; evNet = null; setTimeout(() => n.leave(), 100); } clearInterval(evTimer); evPeers = 0; evJoined = Date.now(); if (!evIn()) return;
   let n; try { n = evNet = netJoin("C" + EM.code.slice(1)); } catch (e) { dlog("event join failed " + e); return; } const ps = new Set(); let alone = Date.now(); dlog("event " + EM.code);
-  n.on("gy", m => { if (evNet === n) evHear(m); }); n.onErr(e => dlog("event net " + (e && (e.code || e.message) || e)));
+  n.on("gy", (m, p) => { if (evNet === n) evHear(m, p); }); n.on("lg", (m, p) => { if (evNet === n) Logo.hear(m, n, p, CE.logo); }); n.onErr(e => dlog("event net " + (e && (e.code || e.message) || e)));
   n.onJoin(p => { ps.add(p); if (evNet !== n) return; evPeers = ps.size; dlog("event peers " + evPeers); evSend(true, p); chStat(); }); n.onLeave(p => { ps.delete(p); if (evNet !== n) return; evPeers = ps.size; chStat(); });
   evTimer = setInterval(() => { if (ps.size) alone = Date.now(); else if (Date.now() - alone > (EM.main ? 45000 : 20000)) return evConnect(); evSend(++evTick % 3 === 0); chStat(); }, 1500);
 }

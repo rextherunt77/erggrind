@@ -17,7 +17,7 @@ function chStep1() {
   if (chJoined()) return `<h3>${T("The main screen of the event sets the goal")}</h3><p style="font-size:20px"><b>${chGoalText(chView())} · ${esc(chView().food)}</b></p>`;
   return `<h3>${T("How much do you want to bike together?")}</h3>${chChoice("chTu", [["kcal", "In calories"], ["kg", "In kilos of food"]], CE.tu)}${CE.tu === "kg" ? chFld("chGoal", T("Target (kg)"), CE.goalKg, 1) : chFld("chGoal", T("Target (kcal)"), CE.goalK, 1)}
     <h3>${T("Which food?")}</h3><div class="chips" id="chKind">${Object.keys(FOODS).map(k => `<button data-v="${k}" class="${CE.kind === k ? "sel" : ""}">${T(FOODS[k][0])}</button>`).join("")}</div><p id="chMeans" style="font-weight:700"></p>
-    <details id="chMore"><summary class="note">${T("Title, sponsor and food weight (optional)")}</summary>${chFld("chTitle", T("Title"), CE.title)}${chFld("chSponsor", T("Sponsor"), CE.sponsor)}${chFld("chLink", T("Donation link"), CE.link)}${chFld("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${chFld("chG", T("One piece (g)"), CE.g, 1)}${chFld("chK", T("kcal in 100 g"), CE.k, 1)}<p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p></details>`;
+    <details id="chMore"><summary class="note">${T("Title and food weight (optional)")}</summary>${chFld("chTitle", T("Title"), CE.title)}${chFld("chFood", T("Food"), CE.food || T(FOODS[CE.kind][0]))}${chFld("chG", T("One piece (g)"), CE.g, 1)}${chFld("chK", T("kcal in 100 g"), CE.k, 1)}<p class="note">${T("Weights and calories are estimates. Weigh a few pieces and check the package.")}</p></details>`;
 }
 function chStep2() {
   const gyms = evIn() ? `<h3>${EM.main ? T("Code for the other gyms' coaches") : T("Gyms in the event")}</h3><div class="wodbig ev4">${EM.code}</div>${EM.main ? `<p class="note">${T("Each coach opens the link, types the gym's name and gets an own code for the riders. Don't give this code to riders.")}</p>` : ""}<div class="row"><button id="evShare" class="${EM.main ? "p" : ""}">${T("Share the event code")}</button><button id="evName">${T("Gym name")} ✎</button></div><div id="evList"></div>` : "";
@@ -26,7 +26,7 @@ function chStep2() {
 }
 function chStep3() {
   return `<h3>${T("Put the picture on your live stream")}</h3><div class="row"><button class="p" id="chShare">${T("Share the stream link")}</button><button data-view="stream">${T("Open the stream view")}</button></div><p class="note">${T("Add the link as a web widget in PRISM Live or as a browser source in OBS.")} ${T("No stream? Skip this step.")}</p>${Rehearse.html()}
-    <details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
+    ${giveForm()}<details id="chLook"><summary class="note">${T("Towers and sound")}</summary><div class="note">${T("Food towers on the stream")}</div>${chChoice("chTow", [["auto", "Now and then"], ["on", "Always"], ["off", "Off"]], CE.tow)}<div class="note" style="margin-top:12px">${T("Boing when food lands")}</div>${chChoice("chSnd", [["on", "Loud"], ["soft", "Quiet"], ["off", "Off"]], CE.snd)}<p class="note">${T("If the stream view is silent in a browser, tap it once.")}</p></details>`;
 }
 function chRide() {
   const row = (h, v) => `<div class="csum"><span>${T(h)}</span><b>${v}</b></div>`;
@@ -34,7 +34,7 @@ function chRide() {
     + chCard("Eaten", `<div class="row"><button class="p" data-eat="1">${T("+1 eaten")}</button><button data-eat="5">+5</button><button data-eat="-1">−1</button></div>`)
     + chCard("Who earned the most", `${chChoice("chTb", [...(evIn() ? [["gym", "Gyms"]] : []), ["athlete", "Athletes"], ["team", "Teams"]], CE.tb)}<div id="chTeam"></div><p class="note">${T("Set a team by tapping the athlete's name on the WOD Code tab.")}</p>`)
     + (evIn() ? chCard("Gyms in the event", `<div id="evList"></div>`) : "")
-    + chCard("Setup of the ride", row("Goal", `${chGoalText(chView())} · ${esc(chView().food)}`) + row("Code for the riders", esc(Wod.code || "–")) + (evIn() ? row("Event code", EM.code) : "") + `<div class="row"><button data-step="1">${T("Change the setup")}</button></div>`, "chCard2")
+    + chCard("Setup of the ride", row("Goal", `${chGoalText(chView())} · ${esc(chView().food)}`) + row("Code for the riders", esc(Wod.code || "–")) + (evIn() ? row("Event code", EM.code) : "") + (giveRow(chView()) ? row("Donations and sponsor", giveRow(chView())) : "") + `<div class="row"><button data-step="1">${T("Change the setup")}</button></div>`, "chCard2")
     + chCard("Rehearse the stream", Rehearse.html())
     + `<details class="card" id="chFix"><summary class="note">${T("Backup and corrections")}</summary>
       <h3>${T("Backup")}</h3><p class="note">${T("Totals are saved on this phone all the time. In an event every coach's phone also keeps every gym's total. A file is for the case that this phone breaks: open it on another phone, and that phone takes its place.")}</p><div class="row"><button id="bkSave">${T("Save a backup file")}</button><button id="bkLoad">${T("Open a backup file")}</button></div>
@@ -81,9 +81,9 @@ function renderChar() {
   on("chGoOn", "onclick", () => chTurn(true));
   on("chOff", "onclick", async () => { if (CE.step) chTurn(false); else chSwitch(false); });
   if (!CE.on) return;
-  for (const [id, k, n] of [["chTitle", "title", 60], ["chSponsor", "sponsor", 60], ["chLink", "link", 80], ["chFood", "food", 30]]) on(id, "onchange", e => up({ [k]: e.target.value.trim().slice(0, n) }));
+  for (const [id, k, n] of [["chTitle", "title", 60], ["chFood", "food", 30]]) on(id, "onchange", e => up({ [k]: e.target.value.trim().slice(0, n) }));
   for (const [id, k, a, b] of [CE.tu === "kg" ? ["chGoal", "goalKg", .01, 1e4] : ["chGoal", "goalK", 10, 1e7], ["chG", "g", .1, 1e4], ["chK", "k", 1, 900]]) on(id, "onchange", e => { up({ [k]: chNum(num(e.target.value), a, b, CE[k]) }); e.target.value = CE[k]; });
-  on("chGoal", "oninput", e => chMeans(num(e.target.value)));
+  giveBind(on); on("chGoal", "oninput", e => chMeans(num(e.target.value)));
   on("chSet", "onclick", () => {                                   // the total becomes what was typed; an empty field stays as it is
     const a = num($("chDoneV").value), e = num($("chDoneE").value), o = {}; if (a >= 0) { o.base = (CE.tu === "kg" ? a * CE.k * 10 : a) - (chSumUp() - CE.base); o.floor = 0; } if (e >= 0) o.eaten = Math.round(e);
     if (!("base" in o) && !("eaten" in o)) return; up(o); dlog("already done set by hand: " + chWhole() + " kcal, eaten " + CE.eaten); chOpen.chFix = false; renderChar(); scrollTo(0, 0);

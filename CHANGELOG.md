@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.20.0
+- Charity: the donation link shows as a QR code on the stream picture, and the sponsor can have a logo. Both are optional and are set in the Stream step, where the code can be tried before the event. The donation link and the sponsor's name moved there from the Goal step.
+- The QR code is made in the app and holds the link as it was typed. A donation link can now have 200 characters (before 80). Anything that is not a web address, such as a MobilePay number, still shows as text.
+- The logo is made small on the coach's phone and is asked for once by each screen that needs it. In an event every coach's phone keeps a copy, so it is still there when the stream moves to another gym. It is in the backup file too. Every coach's phone needs 0.20.0.
+
 ## v0.19.0
 - Charity: "Rehearse the stream" replaces "Try with test data". A whole ride in four minutes with made-up riders who get on and off: slow at first, then fast to the goal, the full jar for 20 seconds, and again from the start. The picture says all the time that it is a rehearsal.
 - "Share the rehearsal link" gives a link for PRISM Live or OBS that carries the goal, food, texts, towers and sound of the setup. It needs no coach's phone, so it does not try the connection between phones.

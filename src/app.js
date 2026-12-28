@@ -1,4 +1,4 @@
-const VERSION = "0.19.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
+const VERSION = "0.20.0", KEY = "erggrind", $ = id => document.getElementById(id), qp = new URLSearchParams(location.search);
 const dlog = m => { try { GrindDiag.log(m); } catch (e) { } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -273,7 +273,7 @@ function netJoin(code) {
   }
   if (!window.Trystero || !window.RTCPeerConnection) throw new Error("no WebRTC");
   const room = Trystero.joinRoom({ appId: APP_ID, password: "eg-" + code, relayConfig: { urls: RELAYS }, turnConfig: TURN }, "wod-" + code), A = {}, pid = c => c && c.peerId !== undefined ? c.peerId : c;
-  for (const n of ["hello", "st", "ping", "pong", "d", "nm", "ch", "gy"]) A[n] = room.makeAction(n);
+  for (const n of ["hello", "st", "ping", "pong", "d", "nm", "ch", "gy", "lg"]) A[n] = room.makeAction(n);
   return { send: (a, d, to) => { try { const r = A[a].send(d, to ? { target: to } : undefined); r && r.catch && r.catch(() => { }); } catch (e) { } }, on: (a, f) => A[a].onMessage((d, c) => { try { f(d, pid(c)); } catch (e) { console.warn(e); } }), onJoin: f => room.onPeerJoin(c => f(pid(c))), onLeave: f => room.onPeerLeave(c => f(pid(c))), onErr: f => { if (room.onError) room.onError(f); }, leave: () => { try { room.leave(); } catch (e) { } } };
 }
 const Wod = {
@@ -292,7 +292,8 @@ const Wod = {
     n.on("ping", (d, p) => { if (this.role === "coach" && d) { this.seen[p] = Date.now(); n.send("pong", { t: d.t, tc: Date.now() }, p); } });
     n.on("pong", (d, p) => { if (p !== this.coach || !d) return; const t = Date.now(), rtt = t - d.t; if (!(rtt >= 0 && rtt < 10000) || !isFinite(d.tc)) return; if (!this.best || rtt <= this.best.rtt * 1.5 || t - this.best.at > 60000) { this.best = { rtt, at: t }; off = d.tc - (d.t + rtt / 2); } });
     n.on("st", (m, p) => this.onSt(m, p)); n.on("d", (d, p) => onLane(d, p));
-    n.on("ch", (d, p) => { if (this.role === "athlete" && p === this.coach) chHear(d); });
+    n.on("ch", (d, p) => { if (this.role === "athlete" && p === this.coach) { chHear(d); if (CV && (STREAM || $("stView"))) Logo.need(CV.logo, n, p); } });
+    n.on("lg", (d, p) => { if (this.role === "coach" ? d && d.ask : p === this.coach && d && !d.ask) Logo.hear(d, n, p, CV && CV.logo); });   // the sponsor's logo, for the stream picture
     n.on("nm", (d, p) => { if (this.role === "athlete" && p === this.coach && d && d.aid === aid) namedByCoach(d); });   // the coach names the athlete on this erg
     n.onJoin(p => { this.peers.add(p); dlog("peer in, relays " + this.relays()); role === "coach" ? this.publish(p) : hello(p); myTick(true); renderWod(); });
     n.onLeave(p => { this.peers.delete(p); delete this.seen[p]; if (p === this.coach) this.coach = null; renderWod(); draw(); });
