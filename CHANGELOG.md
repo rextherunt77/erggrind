@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.15.0
+- Two animated guides, closed until tapped: how hosting works in six steps (WOD Code tab) and how the charity ride works in seven (Charity tab). They play by themselves; Back, Pause, Next and the bars under the picture step through them.
+- With reduced motion set on the phone, the pictures stand still and don't change by themselves.
+
 ## v0.14.1
 - Mikko's Triangle is the last of the ready-made workouts, under Single and Intervals, instead of a row of its own.
 

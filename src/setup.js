@@ -50,7 +50,7 @@ function up(o) { Object.assign(CE, o); chSave(); evPush(); chSend(true); chStat(
 function chMeans(typed) { const e = $("chMeans"), v = chView(); if (typed > 0) chFull(Object.assign(v, { goalK: CE.tu === "kg" ? typed * CE.k * 10 : typed })); if (e && v) e.textContent = T("{0} kcal = {1} kg = {2} pieces of {3}", nf(v.goalK, 0), nf(v.goal, 1), nf(v.goalK / v.k * 100 / v.g, 0), v.food); }
 function chTurn(on, step) {                                         // on: the goal is the workout of every erg; off: the totals stay
   if (on) try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) { }
-  up({ on, step: step || 0, done: !step, ev: CE.ev || evId() }); renderChar(); renderSetup(); myTick(true);
+  up({ on, step: step || 0, done: !step, ev: CE.ev || evId() }); renderChar(); Guide.place(); renderSetup(); myTick(true);
   if (on ? !busy() && !(X.w.ch && X.phase === "set") : X.w.ch && X.phase === "set") on ? sendWorkout() : endWorkout(); else if (!on && X.w.ch && X.phase === "run") endWorkout();
 }
 function chGoStep(n) { if (n === 2 && Wod.role !== "coach") Wod.host(); up(n ? { step: n } : { step: 0, done: true }); document.activeElement && document.activeElement.blur(); renderChar(); scrollTo(0, 0); }
